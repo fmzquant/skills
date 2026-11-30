@@ -6595,7 +6595,7 @@ fn main() {
 
 - 该函数仅支持提供历史订单查询接口的交易所。
 
-不支持的交易所：`Bitstamp`、`Coincheck`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Futures_IB`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Bitstamp`、`Coincheck`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`OneInch`、`OKX_DEX`、`Futures_IB`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `Order`, `exchange.GetOrder`, `exchange.GetOrders`
 
@@ -9377,6 +9377,7 @@ fn main() {
 | ```broadcastSupportedChains``` | `OKX_DEX` |
 | ```calcOrderHashAndSign``` | `Futures_EdgeX` |
 | ```call``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
+| ```cancelMode``` | `KyberSwap` |
 | ```cancelTx``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```cancelWait``` | `Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch` |
 | ```cancelWithdraw``` | `Futures_Boros` |
@@ -9446,7 +9447,7 @@ fn main() {
 | ```multicall``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```negate``` | `Futures_Hyperliquid` |
 | ```nonce``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
-| ```orderExpiry``` | `Pendle` |
+| ```orderExpiry``` | `Pendle`、`KyberSwap` |
 | ```orderId``` | `Futures_IB` |
 | ```price``` | `Pendle` |
 | ```priorityFee``` | `Jupiter` |
@@ -28385,7 +28386,7 @@ fn main() {
 | `PancakeSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Aerodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Velodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
-| `KyberSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
+| `KyberSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OneInch` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Jupiter` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
@@ -33017,7 +33018,7 @@ function main() {
 
 ##### 函数支持差异
 
-不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.GetHistoryOrders`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`。
+不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`、`exchange.GetHistoryOrders`。
 
 以回退方式支持：
 
@@ -33194,7 +33195,7 @@ function main() {
 
 ##### 函数支持差异
 
-不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.GetHistoryOrders`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`。
+不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`、`exchange.GetHistoryOrders`。
 
 以回退方式支持：
 
@@ -33388,7 +33389,7 @@ See also: `Aerodrome / Velodrome`, `exchange.IO`, `exchange.IO("lp.stake")`, `ex
 
 #### KyberSwap
 
-接入KyberSwap聚合器：报价和交易数据来自KyberSwap Aggregator API（在众多DEX和做市商之间拆单选路，API Key可选，见下文「API Key与限频」），由托管者用配置的私钥签名后发给KyberSwap的路由合约MetaAggregationRouterV2（```0x6131B5fae19EA4f9D964eAc0408E4408b66337b5```）。一个交易所对象对应一条链，可选Ethereum、Arbitrum、Base、BNB Chain、Unichain、Polygon、OP Mainnet、Robinhood。
+接入KyberSwap聚合器：报价和交易数据来自KyberSwap Aggregator API（在众多DEX和做市商之间拆单选路，API Key可选，见下文「API Key与限频」），由托管者用配置的私钥签名后发给KyberSwap的路由合约MetaAggregationRouterV2（```0x6131B5fae19EA4f9D964eAc0408E4408b66337b5```）。一个交易所对象对应一条链，可选Ethereum、Arbitrum、Base、BNB Chain、Unichain、Polygon、OP Mainnet、Robinhood。除了立即兑换，还可以挂KyberSwap限价单（下单选项```tif```为```gtc```，不需要API Key），见下文「限价单」。
 
 它与`Uniswap`交易所对象是同一套实现的聚合器版本：代币表、余额、授权、订单、撤单、转账与包装的用法都相同，区别是兑换路径由KyberSwap给出。
 
@@ -33432,6 +33433,7 @@ See also: `Aerodrome / Velodrome`, `exchange.IO`, `exchange.IO("lp.stake")`, `ex
 | ```slippage``` | [ratio] | 市价单的滑点保护比例，范围```[0, 0.5)```，默认```0.005```（0.5%）。不传参数时查询。见子页`exchange.IO("slippage", ...)`。 | 当前滑点比例。 |
 | ```deadline``` | [seconds] | 交易有效期（秒），范围10到86400，默认120。不传参数时查询。生成兑换交易时把有效期传给KyberSwap。见子页`exchange.IO("deadline", ...)`。 | 当前截止时间（秒）。 |
 | ```cancelWait``` | [seconds] | 撤单时等待结果的最长时间（秒），范围0到600，默认30；0表示发出撤单交易后立即返回。不传参数时查询。见子页`exchange.IO("cancelWait", ...)`。 | 当前等待时间（秒）。 |
+| ```orderExpiry``` | [seconds] | 限价单（下单选项```tif```为```gtc```）的默认有效期（秒），范围60到31536000（1年），默认604800（7天）。下单附加参数```expiry```单独指定一笔订单的到期时间：秒或毫秒时间戳（是时间点，不是时长），已经过去的报错。不传参数时查询。 | 当前默认有效期（秒）。 |
 | ```gasMultiplier``` | [x] | gas上限倍数，范围1到5，默认1.2：交易的gasLimit为节点估算的gas乘以该倍数。gasLimit只是上限，实际按用量扣费。不传参数时查询。见子页`exchange.IO("gasMultiplier", ...)`。 | 当前倍数。 |
 | ```base``` | [url] | 不传参数时返回当前节点地址；传入地址时切换节点。多个节点写成逗号分隔的字符串（传数组时只使用第一个地址）。换节点后第一次请求会核对节点所在的链，与配置的链不一致时报错。 | 切换前的地址。 |
 | ```sendBase``` | url | 设置只用来广播交易的节点（私有交易通道）。与Web3不同：不返回设置前的地址，不传参数时不查询，传空字符串不会清除设置。 | ```true``` |
@@ -33464,6 +33466,7 @@ See also: `Aerodrome / Velodrome`, `exchange.IO`, `exchange.IO("lp.stake")`, `ex
 | ```uniswapV3``` | fn, ...args | 集中流动性计算：```tickToPrice```、```priceToTick```、```sqrtPriceToPrice```、```tickToSqrtPrice```、```sqrtPriceToTick```、```nearestUsableTick```、```amountsForLiquidity```、```liquidityForAmounts```；精度参数可以是数字或代币地址。见子页`exchange.IO("uniswapV3", ...)`。 | — |
 | ```clientId``` | [id] | 设置请求KyberSwap Aggregator API时携带的客户端标识（请求头```x-client-id```，设置了API Key时也照发），只能是字母、数字、```.```、```_```、```-```，1到64个字符。（详见表下） | 当前的客户端标识。 |
 | ```kyberApiKey``` | [key] | 设置KyberSwap的API Key（只对本交易所对象生效，不回显），与配置项```KyberSwap Api Key```相同：设置后报价与生成交易改走KyberSwap的API网关```https://api.kyberswap.com/swap```，请求头带```X-Api-Key```，限频更高；传```""```清除，回到公开端点。（详见表下） | 是否已设置Key（布尔值）。 |
+| ```cancelMode``` | [mode] | 限价单的撤单方式：```gasless```（默认）不花gas，由KyberSwap停止为这张单签字，可能要等几分钟才真正撤掉；```onchain```发送链上撤单交易，上链即撤，要付gas。两者的差别见下文「限价单」。不传参数时查询。 | 当前的撤单方式。 |
 
 表中长说明的其余部分：
 
@@ -33491,9 +33494,28 @@ function main() {
 }
 ```
 
+###### 挂KyberSwap限价单：下单、查询、撤单
+
+```javascript
+function main() {
+    // 卖出0.01 WETH，限价5000 USDC，1小时后到期；原生币要先 exchange.IO("wrap", 0.01) 换成WETH并等交易上链
+    var expiry = Math.floor(Date.now() / 1000) + 3600
+    var id = exchange.CreateOrder("WETH_USDC", "sell", 5000, 0.01, {tif: "gtc", expiry: expiry})
+    if (!id) {
+        return
+    }
+    Log("限价单:", id)
+    var order = exchange.GetOrder(id)
+    Log("状态:", order.Status, "已成交:", order.DealAmount)
+    Log("挂单数:", exchange.GetOrders("WETH_USDC").length)
+    // 缺省是免gas撤单：新挂的单可能要等两三分钟才真正撤掉；要立即撤掉用 exchange.IO("cancelMode", "onchain")
+    Log("撤单:", exchange.CancelOrder(id))
+}
+```
+
 ##### 函数支持差异
 
-不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.GetHistoryOrders`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`、`exchange.GetTrades`。
+不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`、`exchange.GetTrades`。
 
 以回退方式支持：
 
@@ -33507,10 +33529,10 @@ function main() {
 | exchange.GetDepth() | 由KyberSwap在逐档递增规模上的报价推算（每档买卖各询价一次，询价之间排队、限流时退避重试，档数多时耗时相应增加，10档约20秒）；中途询价失败时返回已经拿到的档位（不补档），```Info.partial```说明原因，一档都没拿到才报错；买卖两边的最优来源不同而交叉时，交叉的价格按中间价给出、数量不变，```Info.crossed```写明中间价与交叉幅度 |
 | exchange.GetRecords() | K线来自GeckoTerminal的池子级数据：聚合器没有自己的池子，取GeckoTerminal上该交易对（不限DEX）美元流动性最深的池子（在两个代币各自靠前的20个池子里找两边正好是这对币的，选中的池子缓存1小时）。价格为该池子的逐笔成交价（含池子手续费，与```exchange.GetTicker()```的中间价可能相差约一个池子费率），单位为计价币/基础币，```Volume```为基础币数量；没有成交的周期按上一根收盘价补平、成交量为0，最后一根可能尚未收盘。GeckoTerminal的数据有几十秒到1分钟的延迟，公开接口约每分钟10次：同一周期的K线缓存1分钟，请求在托管者内排队，被限频时等待重试，仍不行时报错。GeckoTerminal上找不到该交易对的池子时报错 |
 | exchange.GetAssets() | 原生币和代币表中各代币的钱包余额 |
-| exchange.CreateOrder() | 立即在链上兑换：限价为最差成交价，市价按滑点保护；市价买入时数量为要花费的计价币。KyberSwap只支持精确输入：限价买入按“最多花费数量×价格、至少买到数量”执行，实际买到的数量可能略多于下单数量。下单附加参数```slippage```覆盖本单滑点；```route```对聚合器不适用，传入会报错```route is not applicable to the KyberSwap aggregator``` |
-| exchange.GetOrder() | 订单ID形如```ETH_USDC,0x…```（交易对、逗号、交易哈希），状态来自交易回执；原交易的nonce已被撤单交易（或其它交易）占用时显示为已撤销。成交量取路由合约的```Swapped```事件（原生币进出也在其中） |
-| exchange.GetOrders() | 只列出本交易所对象在本次运行中发出、尚未上链的兑换交易 |
-| exchange.CancelOrder() | 发送同nonce的替换交易（向自己转0金额），并等待结果（默认最多30秒，见```exchange.IO("cancelWait", ...)```）：撤单交易先上链返回```true```；原订单已经上链或先于撤单上链时返回```false```（撤单没成功，但不是调用错误），原因见```exchange.GetLastError()```；等待超时返回```true```，表示撤单已提交，最终状态以```exchange.GetOrder()```为准 |
+| exchange.CreateOrder() | 立即在链上兑换：限价为最差成交价，市价按滑点保护；市价买入时数量为要花费的计价币。KyberSwap只支持精确输入：限价买入按“最多花费数量×价格、至少买到数量”执行，实际买到的数量可能略多于下单数量。下单附加参数```slippage```覆盖本单滑点；```route```对聚合器不适用，传入会报错```route is not applicable to the KyberSwap aggregator```。下单选项```tif```为```gtc```时不立即兑换，改为挂KyberSwap限价单，见下文「限价单」 |
+| exchange.GetOrder() | 订单ID形如```ETH_USDC,0x…```（交易对、逗号、交易哈希），状态来自交易回执；原交易的nonce已被撤单交易（或其它交易）占用时显示为已撤销。成交量取路由合约的```Swapped```事件（原生币进出也在其中）。限价单的订单ID形如```WETH_USDC,lo-61053928```（```lo-```加KyberSwap的订单号），状态与成交数量来自KyberSwap，见下文「限价单」 |
+| exchange.GetOrders() | 只列出本交易所对象在本次运行中发出、尚未上链的兑换交易，以及钱包挂着的全部KyberSwap限价单（不限于本程序挂的） |
+| exchange.CancelOrder() | 发送同nonce的替换交易（向自己转0金额），并等待结果（默认最多30秒，见```exchange.IO("cancelWait", ...)```）：撤单交易先上链返回```true```；原订单已经上链或先于撤单上链时返回```false```（撤单没成功，但不是调用错误），原因见```exchange.GetLastError()```；等待超时返回```true```，表示撤单已提交，最终状态以```exchange.GetOrder()```为准。限价单的撤单见下文「限价单」 |
 
 ##### API Key与限频
 
@@ -33519,6 +33541,22 @@ function main() {
 - 获取Key：KyberSwap不提供自助申请，需发邮件给KyberSwap商务团队```business@kyber.network```申请；KyberSwap已不再为```x-client-id```开白名单，提高限频只能通过API Key。
 - 被限频（HTTP 429）时，按应答头```x-ratelimit-reset-after```给出的时间（最多10秒）或1、2、4秒退避，最多重试3次；仍被限频时报错```rate limited (HTTP 429) after 4 attempts```，没有Key时报错里提示设置API Key。```exchange.GetDepth()```逐档询价，档数多时最容易触发限频。
 - Key缺失、无效或过期时网关返回HTTP 401，报错```KyberSwap API key rejected (HTTP 401: …)```；不会自动退回公开端点，可用```exchange.IO("kyberApiKey", "")```清除Key。
+
+##### 限价单（tif gtc）
+
+```exchange.CreateOrder(symbol, side, price, amount, {tif: "gtc"})```（或```exchange.Buy```、```exchange.Sell```带同样的下单选项）不立即兑换，而是挂一张KyberSwap限价单，价格到达后由吃单方上链成交。不带```tif```或```tif```为其它值时行为不变（立即兑换）。限价单不需要API Key。
+
+- 交易对的两种币都必须是ERC-20代币：原生币（ETH、BNB、POL）要先换成包装币（```exchange.IO("wrap", amount)```，等这笔交易上链后再挂单），交易对写```WETH_USDC```；写```ETH_USDC```会报错。
+- 买单付出```amount```×价格的计价币，卖单付出```amount```个基础币。挂单本身不上链、不花gas，付出的代币仍在钱包里，成交时才转出。挂单前检查钱包余额（要覆盖已经挂着的限价单加上这一张），并自动把付出的代币授权给KyberSwap限价单合约（```0xcab2FA2eeab7065B45CBcF6E3936dDE2506b4f6C```，额度按```exchange.IO("approve", ...)```的设置，授权是一笔链上交易）。
+- 可以部分成交。手续费由KyberSwap按交易对决定（常见为0.1%），不从挂单方的成交数量里扣：挂单方付出下单数量、收到按限价计算的数量。这笔手续费由吃单方承担，所以市场价要越过限价约一个费率后订单才会成交。```AvgPrice```按实际成交的两边数量计算。
+- 有效期默认7天（见```exchange.IO("orderExpiry", ...)```），下单附加参数```expiry```单独指定一笔订单的到期时间（秒或毫秒时间戳）。到期后订单自动失效，显示为已撤销，不需要撤单。
+- 订单ID形如```WETH_USDC,lo-61053928```（```lo-```加KyberSwap的订单号）。```exchange.GetOrder()```只能查本钱包的限价单：先在挂着的订单里找，再在最近结束的2000张订单里找，更早的订单查不到会报错。
+- ```exchange.GetOrders()```除了未上链的兑换，还列出钱包挂着的全部限价单（不限于本程序挂的）。```exchange.GetHistoryOrders()```列出已结束（全部成交、撤销、过期）的限价单，按创建时间倒序，不含兑换单。
+- 撤单有两种方式，用```exchange.IO("cancelMode", ...)```选择：
+  - ```gasless```（默认）：不花gas。KyberSwap停止为这张单签字，订单随即撤掉；但它已经为这张单签出、还没过期的签字仍然有效（新挂的单在挂出后的两三分钟内，或有吃单方正准备成交时），这时订单进入撤销中，最长约5分钟后才真正撤掉，期间仍可能成交。```exchange.CancelOrder()```最多等待```exchange.IO("cancelWait", ...)```设置的时间：撤掉了返回```true```；等待期间成交完返回```false```；等待超时也返回```true```，表示撤单已提交，这时```exchange.GetOrder()```仍显示为未完成（```Info.status```为```cancelling```），最终状态以它为准。
+  - ```onchain```：发送一笔链上撤单交易并等待上链，上链即撤，要付gas。
+- 订单已经全部成交、已撤销或已过期时，```exchange.CancelOrder()```返回```false```，原因见```exchange.GetLastError()```。
+- 同一种代币既挂限价单又做兑换时，兑换后钱包余额低于挂单需要的数量，挂着的单无法成交。不支持改单，撤单后重新挂。
 
 可以直接运行的完整策略（DEX与CEX搬砖、定投）见`DEX策略示例`。
 

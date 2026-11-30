@@ -6671,7 +6671,7 @@ fn main() {
 
 - This function is only supported by exchanges that provide a historical order query interface.
 
-Exchanges that do not support this function: `Bitstamp`, `Coincheck`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Futures_IB`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Bitstamp`, `Coincheck`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `OneInch`, `OKX_DEX`, `Futures_IB`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `Order`, `exchange.GetOrder`, `exchange.GetOrders`
 
@@ -9473,6 +9473,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```broadcastSupportedChains``` | `OKX_DEX` |
 | ```calcOrderHashAndSign``` | `Futures_EdgeX` |
 | ```call``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
+| ```cancelMode``` | `KyberSwap` |
 | ```cancelTx``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```cancelWait``` | `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch` |
 | ```cancelWithdraw``` | `Futures_Boros` |
@@ -9542,7 +9543,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```multicall``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```negate``` | `Futures_Hyperliquid` |
 | ```nonce``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
-| ```orderExpiry``` | `Pendle` |
+| ```orderExpiry``` | `Pendle`, `KyberSwap` |
 | ```orderId``` | `Futures_IB` |
 | ```price``` | `Pendle` |
 | ```priorityFee``` | `Jupiter` |
@@ -28500,7 +28501,7 @@ Support of the standard functions and trading-mode commands per exchange object.
 | `PancakeSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Aerodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Velodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
-| `KyberSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
+| `KyberSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OneInch` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Jupiter` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
@@ -33152,7 +33153,7 @@ function main() {
 
 ##### Function Support
 
-Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.GetHistoryOrders`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`.
+Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`, `exchange.GetHistoryOrders`.
 
 Served through a fallback:
 
@@ -33329,7 +33330,7 @@ function main() {
 
 ##### Function Support
 
-Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.GetHistoryOrders`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`.
+Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`, `exchange.GetHistoryOrders`.
 
 Served through a fallback:
 
@@ -33523,7 +33524,7 @@ See also: `Aerodrome / Velodrome`, `exchange.IO`, `exchange.IO("lp.stake")`, `ex
 
 #### KyberSwap
 
-Connects to the KyberSwap aggregator: quotes and transaction data come from the KyberSwap Aggregator API (which splits and routes orders across many DEXs and market makers; an API key is optional, see "API key and rate limits" below), and the docker signs them with the configured private key and sends them to KyberSwap's router contract MetaAggregationRouterV2 (```0x6131B5fae19EA4f9D964eAc0408E4408b66337b5```). One exchange object covers one chain: Ethereum, Arbitrum, Base, BNB Chain, Unichain, Polygon, OP Mainnet or Robinhood.
+Connects to the KyberSwap aggregator: quotes and transaction data come from the KyberSwap Aggregator API (which splits and routes orders across many DEXs and market makers; an API key is optional, see "API key and rate limits" below), and the docker signs them with the configured private key and sends them to KyberSwap's router contract MetaAggregationRouterV2 (```0x6131B5fae19EA4f9D964eAc0408E4408b66337b5```). One exchange object covers one chain: Ethereum, Arbitrum, Base, BNB Chain, Unichain, Polygon, OP Mainnet or Robinhood. Besides immediate swaps, KyberSwap limit orders can be placed (order option ```tif``` set to ```gtc```; no API key needed); see "Limit orders" below.
 
 It is the aggregator version of the same implementation as the `Uniswap` exchange object: the token table, balances, approvals, orders, cancels, transfers and wrapping work the same way; the difference is that the swap route comes from KyberSwap.
 
@@ -33567,6 +33568,7 @@ The token table is the one of the `Uniswap` exchange object on the same chain; o
 | ```slippage``` | [ratio] | Slippage protection of market orders, range ```[0, 0.5)```, default ```0.005``` (0.5%). Queries when called without an argument. See the sub-page `exchange.IO("slippage", ...)`. | The current slippage ratio. |
 | ```deadline``` | [seconds] | Transaction deadline in seconds, 10 to 86400, default 120. Queries when called without an argument. The deadline is passed to KyberSwap when the swap transaction is built. See the sub-page `exchange.IO("deadline", ...)`. | The current deadline (seconds). |
 | ```cancelWait``` | [seconds] | How long a cancel waits for the result, in seconds, 0 to 600, default 30; 0 returns right after the cancel transaction is sent. Queries when called without an argument. See the sub-page `exchange.IO("cancelWait", ...)`. | The current wait time (seconds). |
+| ```orderExpiry``` | [seconds] | Default lifetime of limit orders (order option ```tif``` set to ```gtc```) in seconds, 60 to 31536000 (1 year), default 604800 (7 days). The order extra parameter ```expiry``` sets the expiry of a single order: a Unix timestamp in seconds or milliseconds (a point in time, not a duration); one in the past fails. Queries when called without an argument. | The current default lifetime (seconds). |
 | ```gasMultiplier``` | [x] | Gas limit multiplier, 1 to 5, default 1.2; a transaction's gasLimit is the node's gas estimate times this value. The gasLimit is only a cap; the gas actually used is what is charged. Queries when called without an argument. See the sub-page `exchange.IO("gasMultiplier", ...)`. | The current multiplier. |
 | ```base``` | [url] | Without an argument, returns the current node address; with an address, switches the node. Several nodes are written as one comma-separated string (with an array only the first address is used). After a switch, the first request checks which chain the node is on and fails if it is not the configured chain. | The previous address. |
 | ```sendBase``` | url | Set a node used only to broadcast transactions (a private transaction channel). Unlike Web3, it does not return the previous address, does not query when called without an argument, and an empty string does not clear the setting. | ```true``` |
@@ -33599,6 +33601,7 @@ The token table is the one of the `Uniswap` exchange object on the same chain; o
 | ```uniswapV3``` | fn, ...args | Concentrated-liquidity math: ```tickToPrice```, ```priceToTick```, ```sqrtPriceToPrice```, ```tickToSqrtPrice```, ```sqrtPriceToTick```, ```nearestUsableTick```, ```amountsForLiquidity```, ```liquidityForAmounts```; precision arguments may be numbers or token addresses. See the sub-page `exchange.IO("uniswapV3", ...)`. | — |
 | ```clientId``` | [id] | Set the client id sent with KyberSwap Aggregator API requests (the ```x-client-id``` header, also sent when an API key is set), 1 to 64 letters, digits, ```.```, ```_``` or ```-```. (more below the table) | The current client id. |
 | ```kyberApiKey``` | [key] | Sets the KyberSwap API key (for this exchange object only, never echoed), the same as the ```KyberSwap Api Key``` setting: with a key, quotes and swap builds go to KyberSwap's API gateway ```https://api.kyberswap.com/swap``` with the ```X-Api-Key``` header and a higher rate limit; ```""``` clears it and returns to the public endpoint. (more below the table) | Whether a key is set (a boolean). |
+| ```cancelMode``` | [mode] | How limit orders are canceled: ```gasless``` (default) costs no gas, KyberSwap stops co-signing the order, and it may take a few minutes to take effect; ```onchain``` sends an on-chain cancel transaction that cancels the order once mined and costs gas. See "Limit orders" below for the difference. Queries when called without an argument. | The current cancel mode. |
 
 The rest of the longer descriptions in the table:
 
@@ -33626,9 +33629,28 @@ function main() {
 }
 ```
 
+###### KyberSwap limit orders: place, query and cancel
+
+```javascript
+function main() {
+    // Sell 0.01 WETH at 5000 USDC, expiring in an hour; wrap the native coin first with exchange.IO("wrap", 0.01) and wait for it to be mined
+    var expiry = Math.floor(Date.now() / 1000) + 3600
+    var id = exchange.CreateOrder("WETH_USDC", "sell", 5000, 0.01, {tif: "gtc", expiry: expiry})
+    if (!id) {
+        return
+    }
+    Log("limit order:", id)
+    var order = exchange.GetOrder(id)
+    Log("status:", order.Status, "filled:", order.DealAmount)
+    Log("open orders:", exchange.GetOrders("WETH_USDC").length)
+    // Gasless cancel is the default: a fresh order may take two or three minutes to be really canceled; use exchange.IO("cancelMode", "onchain") to cancel at once
+    Log("cancel:", exchange.CancelOrder(id))
+}
+```
+
 ##### Function Support
 
-Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.GetHistoryOrders`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`, `exchange.GetTrades`.
+Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`, `exchange.GetTrades`.
 
 Served through a fallback:
 
@@ -33642,10 +33664,10 @@ Served through a fallback:
 | exchange.GetDepth() | Derived from KyberSwap quotes at increasing sizes (one quote per level and side, queued with back-off and retries when rate-limited, so more levels take longer: about 20 seconds for 10); if a quote fails midway, the levels already obtained are returned (none are made up) with the reason in ```Info.partial```, and it fails only when no level was obtained; when the two sides' best sources differ and cross, crossed prices are reported at the mid price with quantities unchanged, and ```Info.crossed``` gives the mid price and how far it crossed |
 | exchange.GetRecords() | K-lines come from GeckoTerminal's pool-level data: an aggregator has no pools of its own, so the pair's pool (on any DEX) with the largest USD liquidity on GeckoTerminal is used (searched among the top 20 pools of each of the two tokens for one holding exactly this pair; the chosen pool is cached for an hour). Prices are that pool's trade prices (including the pool fee, so they may differ from the mid price of ```exchange.GetTicker()``` by about one pool fee) in quote per base, and ```Volume``` is in the base token; periods without trades repeat the previous close with zero volume, and the last bar may still be open. GeckoTerminal data lags by tens of seconds up to a minute and its public API allows about 10 requests per minute: bars of the same period are cached for a minute, requests queue inside the docker and wait and retry when rate-limited, and fail if that still does not succeed. Fails when GeckoTerminal has no pool of the pair |
 | exchange.GetAssets() | Wallet balances of the native coin and of the tokens in the token table |
-| exchange.CreateOrder() | Swaps on chain immediately: a limit price is the worst acceptable fill, market orders are protected by the slippage setting; a market buy is sized in the quote currency. KyberSwap supports exact input only: a limit buy is executed as "spend at most amount × price and receive at least amount", so the amount actually bought may be slightly more than the order amount. The order extra parameter ```slippage``` overrides the slippage for that order; ```route``` does not apply to an aggregator and fails with ```route is not applicable to the KyberSwap aggregator``` |
-| exchange.GetOrder() | The order ID looks like ```ETH_USDC,0x…``` (the pair, a comma, then the transaction hash); the state comes from the transaction receipt, and the order is reported as canceled once the nonce of the original transaction has been taken by the cancel transaction (or another transaction). Filled amounts come from the router contract's ```Swapped``` event (which also covers the native coin) |
-| exchange.GetOrders() | Lists only the swap transactions sent by this exchange object during the current run that are not yet mined |
-| exchange.CancelOrder() | Sends a replacement transaction with the same nonce (a zero-amount transfer to itself) and waits for the result (at most 30 seconds by default, see ```exchange.IO("cancelWait", ...)```): returns ```true``` if the cancel transaction lands first; if the original order is already mined or lands first, it returns ```false``` (the cancel did not happen, but this is not a call error), with the reason in ```exchange.GetLastError()```; returns ```true``` on timeout, meaning the cancel has been submitted, and ```exchange.GetOrder()``` gives the final state |
+| exchange.CreateOrder() | Swaps on chain immediately: a limit price is the worst acceptable fill, market orders are protected by the slippage setting; a market buy is sized in the quote currency. KyberSwap supports exact input only: a limit buy is executed as "spend at most amount × price and receive at least amount", so the amount actually bought may be slightly more than the order amount. The order extra parameter ```slippage``` overrides the slippage for that order; ```route``` does not apply to an aggregator and fails with ```route is not applicable to the KyberSwap aggregator```. With the order option ```tif``` set to ```gtc``` the order is not swapped immediately but placed as a KyberSwap limit order; see "Limit orders" below |
+| exchange.GetOrder() | The order ID looks like ```ETH_USDC,0x…``` (the pair, a comma, then the transaction hash); the state comes from the transaction receipt, and the order is reported as canceled once the nonce of the original transaction has been taken by the cancel transaction (or another transaction). Filled amounts come from the router contract's ```Swapped``` event (which also covers the native coin). A limit order's ID looks like ```WETH_USDC,lo-61053928``` (```lo-``` plus the KyberSwap order number), and its state and filled amount come from KyberSwap; see "Limit orders" below |
+| exchange.GetOrders() | Lists only the swap transactions sent by this exchange object during the current run that are not yet mined, plus every KyberSwap limit order the wallet has resting (not only those placed by this program) |
+| exchange.CancelOrder() | Sends a replacement transaction with the same nonce (a zero-amount transfer to itself) and waits for the result (at most 30 seconds by default, see ```exchange.IO("cancelWait", ...)```): returns ```true``` if the cancel transaction lands first; if the original order is already mined or lands first, it returns ```false``` (the cancel did not happen, but this is not a call error), with the reason in ```exchange.GetLastError()```; returns ```true``` on timeout, meaning the cancel has been submitted, and ```exchange.GetOrder()``` gives the final state. For canceling a limit order see "Limit orders" below |
 
 ##### API key and rate limits
 
@@ -33654,6 +33676,22 @@ Served through a fallback:
 - Getting a key: there is no self-service sign-up; email the KyberSwap business team at ```business@kyber.network```. KyberSwap no longer whitelists ```x-client-id``` values, so a higher limit is only available through an API key.
 - When rate-limited (HTTP 429), requests back off for the time in the ```x-ratelimit-reset-after``` response header (at most 10 seconds) or 1, 2 and 4 seconds, retrying at most 3 times; if still limited the call fails with ```rate limited (HTTP 429) after 4 attempts```, and without a key the error suggests setting one. ```exchange.GetDepth()``` quotes level by level and is the most likely to hit the limit.
 - A missing, invalid or expired key makes the gateway answer HTTP 401 and the call fails with ```KyberSwap API key rejected (HTTP 401: …)```; it does not fall back to the public endpoint; clear the key with ```exchange.IO("kyberApiKey", "")```.
+
+##### Limit orders (tif gtc)
+
+```exchange.CreateOrder(symbol, side, price, amount, {tif: "gtc"})``` (or ```exchange.Buy``` / ```exchange.Sell``` with the same order option) does not swap immediately: it places a KyberSwap limit order, which takers fill on chain once the price is reached. Without ```tif```, or with any other value, the behavior is unchanged (an immediate swap). Limit orders need no API key.
+
+- Both tokens of the pair must be ERC-20 tokens: wrap the native coin (ETH, BNB, POL) first (```exchange.IO("wrap", amount)```, and place the order after that transaction is mined) and write the pair as ```WETH_USDC```; ```ETH_USDC``` fails.
+- A buy order pays ```amount``` × price of the quote token and a sell order pays ```amount``` of the base token. Placing the order is off chain and costs no gas; the tokens stay in the wallet until the order is filled. Before placing, the wallet balance is checked (it must cover the limit orders already resting plus this one) and the token being paid is approved to the KyberSwap limit order contract automatically (```0xcab2FA2eeab7065B45CBcF6E3936dDE2506b4f6C```; the allowance follows ```exchange.IO("approve", ...)```, and the approval is an on-chain transaction).
+- Orders can be filled partially. The fee is set by KyberSwap per pair (commonly 0.1%) and is not deducted from the maker's amounts: the maker pays the order amount and receives the amount implied by the limit price. The taker bears the fee, so an order fills only after the market has moved past the limit price by about one fee. ```AvgPrice``` is computed from the amounts actually filled on both sides.
+- Orders live 7 days by default (see ```exchange.IO("orderExpiry", ...)```); the order extra parameter ```expiry``` sets the expiry of a single order (a Unix timestamp in seconds or milliseconds). An expired order lapses by itself and is reported as canceled; it does not need a cancel.
+- The order ID looks like ```WETH_USDC,lo-61053928``` (```lo-``` plus the KyberSwap order number). ```exchange.GetOrder()``` finds this wallet's limit orders only: it looks among the resting orders first and then among the 2000 most recently ended ones; an older order is not found and the call fails.
+- Besides unmined swaps, ```exchange.GetOrders()``` lists every limit order the wallet has resting (not only those placed by this program). ```exchange.GetHistoryOrders()``` lists the limit orders that have ended (filled, canceled or expired), newest first, without swaps.
+- There are two ways to cancel, chosen with ```exchange.IO("cancelMode", ...)```:
+  - ```gasless``` (default): no gas. KyberSwap stops co-signing the order, which cancels it at once; but a signature it has already issued for the order and that has not expired yet stays valid (for the first two or three minutes after the order is placed, or while a taker is about to fill it). The order is then "cancelling" and is only really canceled up to about 5 minutes later, and it can still be filled meanwhile. ```exchange.CancelOrder()``` waits at most the time set with ```exchange.IO("cancelWait", ...)```: it returns ```true``` once the order is canceled, ```false``` if the order was filled meanwhile, and ```true``` on timeout as well, meaning the cancel has been submitted; ```exchange.GetOrder()``` then still reports the order as open (```Info.status``` is ```cancelling```) and gives the final state.
+  - ```onchain```: sends an on-chain cancel transaction and waits for it to be mined; the order is canceled once it is mined, and it costs gas.
+- When the order is already fully filled, canceled or expired, ```exchange.CancelOrder()``` returns ```false```, with the reason in ```exchange.GetLastError()```.
+- When the same token is used for both limit orders and swaps, resting orders cannot be filled if a swap leaves the wallet with less than they need. Orders cannot be modified: cancel and place again.
 
 Complete runnable strategies (DEX-CEX arbitrage, dollar-cost averaging) are in `DEX Strategy Examples`.
 
