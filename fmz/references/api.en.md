@@ -6671,7 +6671,7 @@ fn main() {
 
 - This function is only supported by exchanges that provide a historical order query interface.
 
-Exchanges that do not support this function: `Bitstamp`, `Coincheck`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `OneInch`, `OKX_DEX`, `Futures_IB`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Bitstamp`, `Coincheck`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `OKX_DEX`, `Futures_IB`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `Order`, `exchange.GetOrder`, `exchange.GetOrders`
 
@@ -9543,7 +9543,8 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```multicall``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```negate``` | `Futures_Hyperliquid` |
 | ```nonce``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
-| ```orderExpiry``` | `Pendle`, `KyberSwap` |
+| ```oneinchApi``` | `OneInch` |
+| ```orderExpiry``` | `Pendle`, `KyberSwap`, `OneInch` |
 | ```orderId``` | `Futures_IB` |
 | ```price``` | `Pendle` |
 | ```priorityFee``` | `Jupiter` |
@@ -28502,7 +28503,7 @@ Support of the standard functions and trading-mode commands per exchange object.
 | `Aerodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Velodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `KyberSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ |
-| `OneInch` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
+| `OneInch` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `Jupiter` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **Prediction Markets** |  |  |  |  |  |  |  |  |  |  |
@@ -33708,7 +33709,7 @@ Typical flow: ```bridge.quote``` for a quote → ```bridge.simulate``` to simula
 
 #### 1inch
 
-A OneInch exchange object connects to the 1inch aggregator: quotes and transaction data come from the 1inch Swap API v6.0 (which splits and routes orders across 1inch's many liquidity sources), and the docker signs them with the configured private key and sends them to 1inch's router contract AggregationRouterV6 (```0x111111125421cA6dc452d289314280a0f8842A65```). One exchange object covers one chain: Ethereum, Arbitrum, Base, BNB Chain, Unichain, Polygon or OP Mainnet. An API key from the 1inch developer portal is required in the exchange configuration.
+A OneInch exchange object connects to the 1inch aggregator: quotes and transaction data come from the 1inch Swap API v6.0 (which splits and routes orders across 1inch's many liquidity sources), and the docker signs them with the configured private key and sends them to 1inch's router contract AggregationRouterV6 (```0x111111125421cA6dc452d289314280a0f8842A65```). One exchange object covers one chain: Ethereum, Arbitrum, Base, BNB Chain, Unichain, Polygon or OP Mainnet. An API key from the 1inch developer portal is required in the exchange configuration. Besides immediate swaps, limit orders can rest on the 1inch order book (order option ```tif``` set to ```gtc```); see "Limit orders" below.
 
 It is the aggregator version of the same implementation as the `Uniswap` exchange object: the token table, balances, approvals, orders, cancels, transfers and wrapping work the same way; the difference is that the swap route comes from 1inch.
 
@@ -33750,6 +33751,7 @@ The token table is the one of the `Uniswap` exchange object on the same chain; o
 | ```slippage``` | [ratio] | Slippage protection of market orders, range ```[0, 0.5)```, default ```0.005``` (0.5%). Queries when called without an argument. See the sub-page `exchange.IO("slippage", ...)`. | The current slippage ratio. |
 | ```deadline``` | [seconds] | Transaction deadline in seconds, 10 to 86400, default 120. Queries when called without an argument. Transactions built by 1inch carry no deadline, so the setting has no effect on swaps of a OneInch exchange object. See the sub-page `exchange.IO("deadline", ...)`. | The current deadline (seconds). |
 | ```cancelWait``` | [seconds] | How long a cancel waits for the result, in seconds, 0 to 600, default 30; 0 returns right after the cancel transaction is sent. Queries when called without an argument. See the sub-page `exchange.IO("cancelWait", ...)`. | The current wait time (seconds). |
+| ```orderExpiry``` | [seconds] | Default lifetime of limit orders (order option ```tif``` set to ```gtc```) in seconds, 60 to 31536000 (1 year), default 604800 (7 days). The order extra parameter ```expiry``` sets the expiry of a single order: a Unix timestamp in seconds or milliseconds (a point in time, not a duration); one in the past fails. Queries when called without an argument. | The current default lifetime (seconds). |
 | ```gasMultiplier``` | [x] | Gas limit multiplier, 1 to 5, default 1.2; a transaction's gasLimit is the node's gas estimate times this value. The gasLimit is only a cap; the gas actually used is what is charged. Queries when called without an argument. See the sub-page `exchange.IO("gasMultiplier", ...)`. | The current multiplier. |
 | ```base``` | [url] | Without an argument, returns the current node address; with an address, switches the node. Several nodes are written as one comma-separated string (with an array only the first address is used). After a switch, the first request checks which chain the node is on and fails if it is not the configured chain. | The previous address. |
 | ```sendBase``` | url | Set a node used only to broadcast transactions (a private transaction channel). Unlike Web3, it does not return the previous address, does not query when called without an argument, and an empty string does not clear the setting. | ```true``` |
@@ -33780,6 +33782,11 @@ The token table is the one of the `Uniswap` exchange object on the same chain; o
 | ```toUnits``` | amount, decimals | Convert a readable amount into an on-chain integer with exact string arithmetic; ```decimals``` may be a number or a token contract address (its ```decimals()``` is read). More fractional digits than the precision fail. See the sub-page `exchange.IO("toUnits", ...)`. | A decimal string. |
 | ```fromUnits``` | amount, decimals | Convert an on-chain integer into a readable amount with exact string arithmetic; ```decimals``` as for ```toUnits```. See the sub-page `exchange.IO("fromUnits", ...)`. | A decimal string (trailing zeros removed). |
 | ```uniswapV3``` | fn, ...args | Concentrated-liquidity math: ```tickToPrice```, ```priceToTick```, ```sqrtPriceToPrice```, ```tickToSqrtPrice```, ```sqrtPriceToTick```, ```nearestUsableTick```, ```amountsForLiquidity```, ```liquidityForAmounts```; precision arguments may be numbers or token addresses. See the sub-page `exchange.IO("uniswapV3", ...)`. | — |
+| ```oneinchApi``` | method, path[, body] | Calls an endpoint of the 1inch developer portal (```https://api.1inch.dev```) with the 1inch API key from the exchange configuration, so the strategy does not have to keep its own copy of the key. (more below the table) | The JSON returned by the endpoint; a non-2xx HTTP status fails and returns null, with the status code and the 1inch message in the error. |
+
+The rest of the longer descriptions in the table:
+
+- ```oneinchApi```: ```method``` is ```GET``` or ```POST```; ```path``` is the endpoint path starting with ```/``` (query parameters go in the path), and ```{chain}``` in it is replaced with this exchange object's chain id, for example ```exchange.IO("oneinchApi", "GET", "/orderbook/v4.1/{chain}/count?statuses=1")```; ```body``` is the ```POST``` request body (an object or a JSON string). Only this one host can be reached; requests share the queue with swaps and limit orders (1 per second on the free tier).
 
 For the common command ```currency``` see `exchange.IO`.
 
@@ -33802,9 +33809,29 @@ function main() {
 }
 ```
 
+###### Limit orders on the 1inch order book: place, query and cancel
+
+```javascript
+function main() {
+    // Sell 0.01 WETH at 5000 USDC, expiring in an hour; wrap the native coin first with exchange.IO("wrap", 0.01) and wait for it to be mined
+    var expiry = Math.floor(Date.now() / 1000) + 3600
+    var id = exchange.CreateOrder("WETH_USDC", "sell", 5000, 0.01, {tif: "gtc", expiry: expiry})
+    if (!id) {
+        return
+    }
+    Log("limit order:", id)
+    Sleep(5000)
+    var order = exchange.GetOrder(id)
+    Log("status:", order.Status, "filled:", order.DealAmount)
+    Log("open orders:", exchange.GetOrders("WETH_USDC").length)
+    // Canceling is an on-chain transaction and costs gas
+    Log("cancel:", exchange.CancelOrder(id))
+}
+```
+
 ##### Function Support
 
-Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.GetHistoryOrders`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`, `exchange.GetTrades`.
+Not supported (the call fails with an error and returns null): `exchange.GetTickers`, `exchange.ModifyOrder`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`, `exchange.GetTrades`.
 
 Served through a fallback:
 
@@ -33818,12 +33845,26 @@ Served through a fallback:
 | exchange.GetDepth() | Derived from 1inch quotes at increasing sizes (one quote per level and side, queued with back-off and retries when rate-limited, one per second on the free plan, so 10 levels take about 25 seconds); if a quote fails midway, the levels already obtained are returned (none are made up) with the reason in ```Info.partial```, and it fails only when no level was obtained; when the two sides' best sources differ and cross, crossed prices are reported at the mid price with quantities unchanged, and ```Info.crossed``` gives the mid price and how far it crossed |
 | exchange.GetRecords() | K-lines come from GeckoTerminal's pool-level data: an aggregator has no pools of its own, so the pair's pool (on any DEX) with the largest USD liquidity on GeckoTerminal is used (searched among the top 20 pools of each of the two tokens for one holding exactly this pair; the chosen pool is cached for an hour). Prices are that pool's trade prices (including the pool fee, so they may differ from the mid price of ```exchange.GetTicker()``` by about one pool fee) in quote per base, and ```Volume``` is in the base token; periods without trades repeat the previous close with zero volume, and the last bar may still be open. GeckoTerminal data lags by tens of seconds up to a minute and its public API allows about 10 requests per minute: bars of the same period are cached for a minute, requests queue inside the docker and wait and retry when rate-limited, and fail if that still does not succeed. Fails when GeckoTerminal has no pool of the pair |
 | exchange.GetAssets() | Wallet balances of the native coin and of the tokens in the token table |
-| exchange.CreateOrder() | Swaps on chain immediately: a limit price is the worst acceptable fill, market orders are protected by the slippage setting; a market buy is sized in the quote currency. 1inch supports exact input only: a limit buy is executed as "spend at most amount × price and receive at least amount", so the amount actually bought may be slightly more than the order amount. The order extra parameter ```slippage``` overrides the slippage for that order; ```route``` does not apply to an aggregator and fails with ```route is not applicable to the 1inch aggregator``` |
-| exchange.GetOrder() | The order ID looks like ```ETH_USDC,0x…``` (the pair, a comma, then the transaction hash); the state comes from the transaction receipt, and the order is reported as canceled once the nonce of the original transaction has been taken by the cancel transaction (or another transaction). The 1inch router has no unified fill event: tokens are counted from the wallet's incoming and outgoing transfers in the transaction receipt; when the native coin is received, the amount is the wallet's balance difference between the transaction's block and the previous block plus the fee (inaccurate if the wallet has other transactions in the same block) |
-| exchange.GetOrders() | Lists only the swap transactions sent by this exchange object during the current run that are not yet mined |
-| exchange.CancelOrder() | Sends a replacement transaction with the same nonce (a zero-amount transfer to itself) and waits for the result (at most 30 seconds by default, see ```exchange.IO("cancelWait", ...)```): returns ```true``` if the cancel transaction lands first; if the original order is already mined or lands first, it returns ```false``` (the cancel did not happen, but this is not a call error), with the reason in ```exchange.GetLastError()```; returns ```true``` on timeout, meaning the cancel has been submitted, and ```exchange.GetOrder()``` gives the final state |
+| exchange.CreateOrder() | Swaps on chain immediately: a limit price is the worst acceptable fill, market orders are protected by the slippage setting; a market buy is sized in the quote currency. 1inch supports exact input only: a limit buy is executed as "spend at most amount × price and receive at least amount", so the amount actually bought may be slightly more than the order amount. The order extra parameter ```slippage``` overrides the slippage for that order; ```route``` does not apply to an aggregator and fails with ```route is not applicable to the 1inch aggregator```. With the order option ```tif``` set to ```gtc``` the order is not swapped immediately but placed as a 1inch limit order; see "Limit orders" below |
+| exchange.GetOrder() | The order ID looks like ```ETH_USDC,0x…``` (the pair, a comma, then the transaction hash); the state comes from the transaction receipt, and the order is reported as canceled once the nonce of the original transaction has been taken by the cancel transaction (or another transaction). The 1inch router has no unified fill event: tokens are counted from the wallet's incoming and outgoing transfers in the transaction receipt; when the native coin is received, the amount is the wallet's balance difference between the transaction's block and the previous block plus the fee (inaccurate if the wallet has other transactions in the same block). A limit order's ID looks like ```WETH_USDC,lo-0x…``` (```lo-``` plus the order hash), and its state and filled amount come from the 1inch order book; see "Limit orders" below |
+| exchange.GetOrders() | Lists only the swap transactions sent by this exchange object during the current run that are not yet mined, plus every 1inch limit order the wallet has resting (not only those placed by this program) |
+| exchange.CancelOrder() | Sends a replacement transaction with the same nonce (a zero-amount transfer to itself) and waits for the result (at most 30 seconds by default, see ```exchange.IO("cancelWait", ...)```): returns ```true``` if the cancel transaction lands first; if the original order is already mined or lands first, it returns ```false``` (the cancel did not happen, but this is not a call error), with the reason in ```exchange.GetLastError()```; returns ```true``` on timeout, meaning the cancel has been submitted, and ```exchange.GetOrder()``` gives the final state. For canceling a limit order see "Limit orders" below |
 
 The 1inch free tier allows 1 request per second; the connector queues requests automatically and waits and retries when rate-limited (HTTP 429).
+
+##### Limit orders (tif gtc)
+
+```exchange.CreateOrder(symbol, side, price, amount, {tif: "gtc"})``` (or ```exchange.Buy``` / ```exchange.Sell``` with the same order option) does not swap immediately: it places a limit order on the 1inch order book, which 1inch resolvers fill on chain once the price is reached. Without ```tif```, or with any other value, the behavior is unchanged (an immediate swap).
+
+- Both tokens of the pair must be ERC-20 tokens: wrap the native coin (ETH, BNB, POL) first (```exchange.IO("wrap", amount)```, and place the order after that transaction is mined) and write the pair as ```WETH_USDC```; ```ETH_USDC``` fails.
+- A buy order pays ```amount``` × price of the quote token and a sell order pays ```amount``` of the base token. Placing the order is off chain and costs no gas; the tokens stay in the wallet until the order is filled. Before placing, the wallet balance is checked (it must cover the limit orders already resting plus this one) and the token being paid is approved to the 1inch router contract automatically (the allowance follows ```exchange.IO("approve", ...)```; the approval is an on-chain transaction).
+- Orders can be filled partially. The fill price is the limit price: the 1inch fee is paid by the taker on top and is not deducted from the maker's amount.
+- Orders live 7 days by default (see ```exchange.IO("orderExpiry", ...)```); the order extra parameter ```expiry``` sets the expiry of a single order (a Unix timestamp in seconds or milliseconds). An expired order lapses by itself and is reported as canceled; it does not need a cancel.
+- The order ID looks like ```WETH_USDC,lo-0x…``` (```lo-``` plus the order hash). The state and filled amount of ```exchange.GetOrder()``` come from the 1inch order book; the order book indexes on-chain fills with a delay, so a partial fill that is on chain but not indexed yet is reported from the remaining amount on chain, with ```Info.indexed``` ```false```. When the balance or allowance is insufficient the order is temporarily invalid on 1inch (it recovers once topped up) and is still reported as open here.
+- Besides unmined swaps, ```exchange.GetOrders()``` lists every limit order the wallet has resting (not only those placed by this program). ```exchange.GetHistoryOrders()``` lists the limit orders that have ended (filled, canceled or expired), newest first, without swaps.
+- ```exchange.CancelOrder()``` sends an on-chain cancel transaction and waits for it to be mined (see ```exchange.IO("cancelWait", ...)```); it costs gas. When the order is already fully filled, canceled or expired no transaction is sent and it returns ```false```, with the reason in ```exchange.GetLastError()```.
+- When the same token is used for both limit orders and swaps, the resting orders become temporarily invalid if a swap leaves the wallet with less than they need.
+- A wallet can have at most 100 valid limit orders at a time (a 1inch limit). Orders cannot be modified: cancel and place again.
 
 Complete runnable strategies (DEX-CEX arbitrage, dollar-cost averaging) are in `DEX Strategy Examples`.
 

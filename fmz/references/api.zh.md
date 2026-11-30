@@ -6595,7 +6595,7 @@ fn main() {
 
 - 该函数仅支持提供历史订单查询接口的交易所。
 
-不支持的交易所：`Bitstamp`、`Coincheck`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`OneInch`、`OKX_DEX`、`Futures_IB`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Bitstamp`、`Coincheck`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`OKX_DEX`、`Futures_IB`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `Order`, `exchange.GetOrder`, `exchange.GetOrders`
 
@@ -9447,7 +9447,8 @@ fn main() {
 | ```multicall``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```negate``` | `Futures_Hyperliquid` |
 | ```nonce``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
-| ```orderExpiry``` | `Pendle`、`KyberSwap` |
+| ```oneinchApi``` | `OneInch` |
+| ```orderExpiry``` | `Pendle`、`KyberSwap`、`OneInch` |
 | ```orderId``` | `Futures_IB` |
 | ```price``` | `Pendle` |
 | ```priorityFee``` | `Jupiter` |
@@ -28387,7 +28388,7 @@ fn main() {
 | `Aerodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `Velodrome` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
 | `KyberSwap` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ |
-| `OneInch` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
+| `OneInch` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `Jupiter` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **预测市场** |  |  |  |  |  |  |  |  |  |  |
@@ -33573,7 +33574,7 @@ function main() {
 
 #### 1inch
 
-OneInch交易所对象接入1inch聚合器：报价和交易数据来自1inch Swap API v6.0（在1inch的众多流动性来源之间拆单选路），由托管者用配置的私钥签名后发给1inch的路由合约AggregationRouterV6（```0x111111125421cA6dc452d289314280a0f8842A65```）。一个交易所对象对应一条链，可选Ethereum、Arbitrum、Base、BNB Chain、Unichain、Polygon、OP Mainnet。使用前需要在1inch开发者门户申请API Key，填在交易所配置中（必填）。
+OneInch交易所对象接入1inch聚合器：报价和交易数据来自1inch Swap API v6.0（在1inch的众多流动性来源之间拆单选路），由托管者用配置的私钥签名后发给1inch的路由合约AggregationRouterV6（```0x111111125421cA6dc452d289314280a0f8842A65```）。一个交易所对象对应一条链，可选Ethereum、Arbitrum、Base、BNB Chain、Unichain、Polygon、OP Mainnet。使用前需要在1inch开发者门户申请API Key，填在交易所配置中（必填）。除了立即兑换，还可以在1inch订单簿上挂限价单（下单选项```tif```为```gtc```），见下文「限价单」。
 
 它与`Uniswap`交易所对象是同一套实现的聚合器版本：代币表、余额、授权、订单、撤单、转账与包装的用法都相同，区别是兑换路径由1inch给出。
 
@@ -33615,6 +33616,7 @@ OneInch交易所对象接入1inch聚合器：报价和交易数据来自1inch Sw
 | ```slippage``` | [ratio] | 市价单的滑点保护比例，范围```[0, 0.5)```，默认```0.005```（0.5%）。不传参数时查询。见子页`exchange.IO("slippage", ...)`。 | 当前滑点比例。 |
 | ```deadline``` | [seconds] | 交易有效期（秒），范围10到86400，默认120。不传参数时查询。1inch生成的交易不带有效期，设置对OneInch交易所对象的兑换不起作用。见子页`exchange.IO("deadline", ...)`。 | 当前截止时间（秒）。 |
 | ```cancelWait``` | [seconds] | 撤单时等待结果的最长时间（秒），范围0到600，默认30；0表示发出撤单交易后立即返回。不传参数时查询。见子页`exchange.IO("cancelWait", ...)`。 | 当前等待时间（秒）。 |
+| ```orderExpiry``` | [seconds] | 限价单（下单选项```tif```为```gtc```）的默认有效期（秒），范围60到31536000（1年），默认604800（7天）。下单附加参数```expiry```单独指定一笔订单的到期时间：秒或毫秒时间戳（是时间点，不是时长），已经过去的报错。不传参数时查询。 | 当前默认有效期（秒）。 |
 | ```gasMultiplier``` | [x] | gas上限倍数，范围1到5，默认1.2：交易的gasLimit为节点估算的gas乘以该倍数。gasLimit只是上限，实际按用量扣费。不传参数时查询。见子页`exchange.IO("gasMultiplier", ...)`。 | 当前倍数。 |
 | ```base``` | [url] | 不传参数时返回当前节点地址；传入地址时切换节点。多个节点写成逗号分隔的字符串（传数组时只使用第一个地址）。换节点后第一次请求会核对节点所在的链，与配置的链不一致时报错。 | 切换前的地址。 |
 | ```sendBase``` | url | 设置只用来广播交易的节点（私有交易通道）。与Web3不同：不返回设置前的地址，不传参数时不查询，传空字符串不会清除设置。 | ```true``` |
@@ -33645,6 +33647,11 @@ OneInch交易所对象接入1inch聚合器：报价和交易数据来自1inch Sw
 | ```toUnits``` | amount, decimals | 把可读数量换算为链上整数，按字符串精确计算；```decimals```可以是数字或代币合约地址（自动读取```decimals()```）。小数位多于精度时报错。见子页`exchange.IO("toUnits", ...)`。 | 十进制字符串。 |
 | ```fromUnits``` | amount, decimals | 把链上整数换算为可读数量，按字符串精确计算；```decimals```同```toUnits```。见子页`exchange.IO("fromUnits", ...)`。 | 十进制字符串（去掉末尾的0）。 |
 | ```uniswapV3``` | fn, ...args | 集中流动性计算：```tickToPrice```、```priceToTick```、```sqrtPriceToPrice```、```tickToSqrtPrice```、```sqrtPriceToTick```、```nearestUsableTick```、```amountsForLiquidity```、```liquidityForAmounts```；精度参数可以是数字或代币地址。见子页`exchange.IO("uniswapV3", ...)`。 | — |
+| ```oneinchApi``` | method, path[, body] | 用交易所配置里的1inch API Key直接调用1inch开发者门户（```https://api.1inch.dev```）的接口，策略不需要另外保存一份Key。（详见表下） | 接口返回的JSON；HTTP状态不是2xx时报错并返回空值，错误信息里有状态码与1inch的说明。 |
+
+表中长说明的其余部分：
+
+- ```oneinchApi```：```method```为```GET```或```POST```；```path```是以```/```开头的接口路径（查询参数写在路径里），其中的```{chain}```会换成本交易所对象的链号，例如```exchange.IO("oneinchApi", "GET", "/orderbook/v4.1/{chain}/count?statuses=1")```；```body```为```POST```的请求体（对象或JSON字符串）。只能访问这一个主机；请求与兑换、限价单共用排队（免费档每秒1次）。
 
 通用指令```currency```见`exchange.IO`。
 
@@ -33667,9 +33674,29 @@ function main() {
 }
 ```
 
+###### 在1inch订单簿上挂限价单：下单、查询、撤单
+
+```javascript
+function main() {
+    // 卖出0.01 WETH，限价5000 USDC，1小时后到期；原生币要先 exchange.IO("wrap", 0.01) 换成WETH并等交易上链
+    var expiry = Math.floor(Date.now() / 1000) + 3600
+    var id = exchange.CreateOrder("WETH_USDC", "sell", 5000, 0.01, {tif: "gtc", expiry: expiry})
+    if (!id) {
+        return
+    }
+    Log("限价单:", id)
+    Sleep(5000)
+    var order = exchange.GetOrder(id)
+    Log("状态:", order.Status, "已成交:", order.DealAmount)
+    Log("挂单数:", exchange.GetOrders("WETH_USDC").length)
+    // 撤单是一笔链上交易，要付gas
+    Log("撤单:", exchange.CancelOrder(id))
+}
+```
+
 ##### 函数支持差异
 
-不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.GetHistoryOrders`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`、`exchange.GetTrades`。
+不支持（调用时报错并返回空值）：`exchange.GetTickers`、`exchange.ModifyOrder`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`、`exchange.GetTrades`。
 
 以回退方式支持：
 
@@ -33683,12 +33710,26 @@ function main() {
 | exchange.GetDepth() | 由1inch在逐档递增规模上的报价推算（每档买卖各询价一次，询价之间排队、限流时退避重试，免费档每秒1次，10档约25秒）；中途询价失败时返回已经拿到的档位（不补档），```Info.partial```说明原因，一档都没拿到才报错；买卖两边的最优来源不同而交叉时，交叉的价格按中间价给出、数量不变，```Info.crossed```写明中间价与交叉幅度 |
 | exchange.GetRecords() | K线来自GeckoTerminal的池子级数据：聚合器没有自己的池子，取GeckoTerminal上该交易对（不限DEX）美元流动性最深的池子（在两个代币各自靠前的20个池子里找两边正好是这对币的，选中的池子缓存1小时）。价格为该池子的逐笔成交价（含池子手续费，与```exchange.GetTicker()```的中间价可能相差约一个池子费率），单位为计价币/基础币，```Volume```为基础币数量；没有成交的周期按上一根收盘价补平、成交量为0，最后一根可能尚未收盘。GeckoTerminal的数据有几十秒到1分钟的延迟，公开接口约每分钟10次：同一周期的K线缓存1分钟，请求在托管者内排队，被限频时等待重试，仍不行时报错。GeckoTerminal上找不到该交易对的池子时报错 |
 | exchange.GetAssets() | 原生币和代币表中各代币的钱包余额 |
-| exchange.CreateOrder() | 立即在链上兑换：限价为最差成交价，市价按滑点保护；市价买入时数量为要花费的计价币。1inch只支持精确输入：限价买入按“最多花费数量×价格、至少买到数量”执行，实际买到的数量可能略多于下单数量。下单附加参数```slippage```覆盖本单滑点；```route```对聚合器不适用，传入会报错```route is not applicable to the 1inch aggregator``` |
-| exchange.GetOrder() | 订单ID形如```ETH_USDC,0x…```（交易对、逗号、交易哈希），状态来自交易回执；原交易的nonce已被撤单交易（或其它交易）占用时显示为已撤销。1inch路由没有统一的成交事件：代币按交易回执中钱包的转入转出计算；得到原生币时按交易所在区块与上一区块的余额差加手续费计算（同一区块内钱包有其它交易时会不准） |
-| exchange.GetOrders() | 只列出本交易所对象在本次运行中发出、尚未上链的兑换交易 |
-| exchange.CancelOrder() | 发送同nonce的替换交易（向自己转0金额），并等待结果（默认最多30秒，见```exchange.IO("cancelWait", ...)```）：撤单交易先上链返回```true```；原订单已经上链或先于撤单上链时返回```false```（撤单没成功，但不是调用错误），原因见```exchange.GetLastError()```；等待超时返回```true```，表示撤单已提交，最终状态以```exchange.GetOrder()```为准 |
+| exchange.CreateOrder() | 立即在链上兑换：限价为最差成交价，市价按滑点保护；市价买入时数量为要花费的计价币。1inch只支持精确输入：限价买入按“最多花费数量×价格、至少买到数量”执行，实际买到的数量可能略多于下单数量。下单附加参数```slippage```覆盖本单滑点；```route```对聚合器不适用，传入会报错```route is not applicable to the 1inch aggregator```。下单选项```tif```为```gtc```时不立即兑换，改为挂1inch限价单，见下文「限价单」 |
+| exchange.GetOrder() | 订单ID形如```ETH_USDC,0x…```（交易对、逗号、交易哈希），状态来自交易回执；原交易的nonce已被撤单交易（或其它交易）占用时显示为已撤销。1inch路由没有统一的成交事件：代币按交易回执中钱包的转入转出计算；得到原生币时按交易所在区块与上一区块的余额差加手续费计算（同一区块内钱包有其它交易时会不准）。限价单的订单ID形如```WETH_USDC,lo-0x…```（```lo-```加订单哈希），状态与成交数量来自1inch订单簿，见下文「限价单」 |
+| exchange.GetOrders() | 只列出本交易所对象在本次运行中发出、尚未上链的兑换交易，以及钱包挂着的全部1inch限价单（不限于本程序挂的） |
+| exchange.CancelOrder() | 发送同nonce的替换交易（向自己转0金额），并等待结果（默认最多30秒，见```exchange.IO("cancelWait", ...)```）：撤单交易先上链返回```true```；原订单已经上链或先于撤单上链时返回```false```（撤单没成功，但不是调用错误），原因见```exchange.GetLastError()```；等待超时返回```true```，表示撤单已提交，最终状态以```exchange.GetOrder()```为准。限价单的撤单见下文「限价单」 |
 
 1inch免费档每秒1次请求，连接器自动排队，遇到限频（HTTP 429）会稍等重试。
+
+##### 限价单（tif gtc）
+
+```exchange.CreateOrder(symbol, side, price, amount, {tif: "gtc"})```（或```exchange.Buy```、```exchange.Sell```带同样的下单选项）不立即兑换，而是在1inch订单簿上挂一张限价单，价格到达后由1inch的resolver上链成交。不带```tif```或```tif```为其它值时行为不变（立即兑换）。
+
+- 交易对的两种币都必须是ERC-20代币：原生币（ETH、BNB、POL）要先换成包装币（```exchange.IO("wrap", amount)```，等这笔交易上链后再挂单），交易对写```WETH_USDC```；写```ETH_USDC```会报错。
+- 买单付出```amount```×价格的计价币，卖单付出```amount```个基础币。挂单本身不上链、不花gas，付出的代币仍在钱包里，成交时才转出。挂单前检查钱包余额（要覆盖已经挂着的限价单加上这一张），并自动把付出的代币授权给1inch路由合约（额度按```exchange.IO("approve", ...)```的设置，授权是一笔链上交易）。
+- 可以部分成交。成交价就是限价：1inch的手续费由吃单方另付，不从挂单方的成交数量里扣。
+- 有效期默认7天（见```exchange.IO("orderExpiry", ...)```），下单附加参数```expiry```单独指定一笔订单的到期时间（秒或毫秒时间戳）。到期后订单自动失效，显示为已撤销，不需要撤单。
+- 订单ID形如```WETH_USDC,lo-0x…```（```lo-```加订单哈希）。```exchange.GetOrder()```的状态与成交数量来自1inch订单簿；订单簿收录链上成交有延迟，已经上链、订单簿还没收录的部分成交按链上的剩余数量显示，```Info.indexed```为```false```。余额或授权不足时订单在1inch上暂时无效（补足后恢复），这里仍显示为未完成。
+- ```exchange.GetOrders()```除了未上链的兑换，还列出钱包挂着的全部限价单（不限于本程序挂的）。```exchange.GetHistoryOrders()```列出已结束（全部成交、撤销、过期）的限价单，按创建时间倒序，不含兑换单。
+- ```exchange.CancelOrder()```发送一笔链上撤单交易并等待上链（见```exchange.IO("cancelWait", ...)```），要付gas。订单已经全部成交、已撤销或已过期时不发交易，返回```false```，原因见```exchange.GetLastError()```。
+- 同一种代币既挂限价单又做兑换时，兑换后钱包余额低于挂单需要的数量，挂着的单会暂时无效。
+- 一个钱包最多同时挂100张有效限价单（1inch的限制）。不支持改单，撤单后重新挂。
 
 可以直接运行的完整策略（DEX与CEX搬砖、定投）见`DEX策略示例`。
 
