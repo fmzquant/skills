@@ -246,7 +246,7 @@ function main() {
 Polymarket、predict.fun的模拟交易规则如下：买入时须全额支付，不支持卖空；手续费按该市场的费率收取，仅由吃单方支付。市场停止交易或完成结算后撤销挂单，已结算份额按1或0自动兑付为现金，结算前按最新价格估值。预测市场不支持条件单。Polymarket的拆分、合并、赎回操作仅在模拟账户中记账，不提交至区块链。
 
 ##### 不能使用的功能
-- 通过交易所专用的```exchange.IO("api", ...)```等方式调用原始接口：此类调用可能直接访问真实账户的交易接口，模拟交易账户会拒绝此类调用（少数只读查询除外）。
+- 交易所专用的```exchange.IO```指令默认拒绝：它们可能直达真实账户的交易接口（少数只读的查询除外）。Uniswap、PancakeSwap、Aerodrome、Velodrome、KyberSwap的模拟交易账户可以使用不涉及账户的指令：代币登记与查询（```token```）、报价与选路（```route```、```simulate```）、池子查询与建仓计划（```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```、```lp.simulate```）、跨链查询（```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.simulate```、```bridge.status```）、合约只读调用与编解码（```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法），还有```slippage```、```deadline```等设置。这些指令读取的是链上的真实数据，其中```simulate```、```lp.plan```、```lp.simulate```、```bridge.simulate```按配置钱包的链上余额计算，不是模拟账户的余额。转账、包装与解包、添加或移除流动性、领取手续费、跨链发送、签名、合约的写入方法，以及读取钱包真实仓位的```lp.positions```仍然拒绝。
 - 逐仓保证金。
 
 #### 本地凭据文件

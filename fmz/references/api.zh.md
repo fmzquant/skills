@@ -32952,7 +32952,7 @@ PancakeSwap的Infinity CL没有固定费率档，连接器用```eth_getLogs```�
 | ```sendBase``` | url | 设置只用来广播交易的节点（私有交易通道）。与Web3不同：不返回设置前的地址，不传参数时不查询，传空字符串不会清除设置。 | ```true``` |
 | ```address``` | — | 配置的私钥对应的钱包地址（```0x```开头的小写地址）。 | — |
 | ```contracts``` | — | 本交易所在本链上的部署信息：合约地址、手续费档和内置代币列表快照。 | 对象：```dex```、```chainId```、```chain```、```router```、```quoterV2```、```v3Factory```、```v3Fees```、```positionManager```、```v2Factory```、```v2Fee```（百万分之一，3000即0.3%）、```wrappedNative```、```v4```、```tokenList```（代币列表快照的生成时间```embeddedAt```、代币数```tokens```、常用币数```core```）；本链没有的部署为```null```。（详见表下） |
-| ```lp.pools``` | token[, quote] | 列出代币的全部V3与V4/Infinity CL池子（指定计价币，或本链的包装币、USDC、USDT）：费率、tick间距、现价、流动性、池子两种代币的余额与TVL；24小时成交与手续费先取GeckoTerminal，它没有成交数据的池子（没收录、挂错DEX留空，例如OP上Velodrome的Slipstream 2池子、或请求失败）再取DexScreener，```volumeSource```标明来源（```geckoterminal```或```dexscreener```）；两边都取不到时```volume24hUsd```为```null```，```volumeNote```写明两边各自的原因，```lp.plan```的```estDailyFeesUsd```同样为```null```并带同一个```volumeNote```。见子页`exchange.IO("lp.pools", ...)`。 | ```[{id, protocol, dex, symbol, fee, feeRate, tickSpacing, tick, price, liquidity, reserveBase, reserveQuote, tvlQuote, tvlUsd, volume24hUsd, fees24hUsd, volumeSource, volumeNote?, empty}]```，```price```为计价币/代币。 |
+| ```lp.pools``` | token[, quote] | 列出代币的全部V3与V4/Infinity CL池子（指定计价币，或本链的包装币、USDC、USDT）：费率、tick间距、现价、流动性、池子两种代币的余额与TVL；24小时成交与手续费先取DexScreener，它没有数据的池子（没收录或请求失败）再取GeckoTerminal，```volumeSource```标明来源（```dexscreener```或```geckoterminal```）；两边都取不到时```volume24hUsd```为```null```，```volumeNote```写明两边各自的原因，```lp.plan```的```estDailyFeesUsd```同样为```null```并带同一个```volumeNote```。见子页`exchange.IO("lp.pools", ...)`。 | ```[{id, protocol, dex, symbol, fee, feeRate, tickSpacing, tick, price, liquidity, reserveBase, reserveQuote, tvlQuote, tvlUsd, tvlNote?, volume24hUsd, fees24hUsd, volumeSource, volumeNote?, empty}]```，```price```为计价币/代币。 |
 | ```lp.select``` | token, budget[, options] | 在```lp.pools```列出的池子里按规则自动选池：```options.fee```指定费率时该费率的池子满足流动性门槛就选它（```exact```为```true```时只用该费率）；否则在TVL不低于max(5000美元, 预算)的池子里选24小时成交最大的，没有成交数据时选TVL最大的。见子页`exchange.IO("lp.select", ...)`。 | ```lp.pools```的一行，另带```reason```（选择理由）。 |
 | ```lp.pool``` | poolId | 池子实时状态。见子页`exchange.IO("lp.pool", ...)`。 | ```{id, protocol, currency0, currency1, token0, token1, fee, tickSpacing, tick, sqrtPriceX96, price0, price1, liquidity}```，```price0```为1个token0值多少token1。（详见表下） |
 | ```lp.ticks``` | poolId, tickLower, tickUpper[, step] | tick区间内的流动性分布：每段的流动性和两种代币数量（按已初始化的tick细分求和），```step```为合并成的段宽（tick，默认等于tick间距）。区间超过120个位图字时报错。见子页`exchange.IO("lp.ticks", ...)`。 | ```{pool, tick, token0, token1, segments: [{tickLower, tickUpper, price0Lower, price0Upper, liquidity, amount0, amount1, current}]}``` |
@@ -33126,7 +33126,7 @@ Aerodrome与Velodrome两个交易所对象使用同一套合约，各连一条�
 | ```sendBase``` | url | 设置只用来广播交易的节点（私有交易通道）。与Web3不同：不返回设置前的地址，不传参数时不查询，传空字符串不会清除设置。 | ```true``` |
 | ```address``` | — | 配置的私钥对应的钱包地址（```0x```开头的小写地址）。 | — |
 | ```contracts``` | — | 本交易所在本链上的部署信息：合约地址、手续费档和内置代币列表快照。 | 对象：```dex```、```chainId```、```chain```、```router```、```quoterV2```、```v3Factory```、```v3Fees```、```positionManager```、```v2Factory```、```v2Fee```（百万分之一，3000即0.3%）、```wrappedNative```、```v4```、```tokenList```（代币列表快照的生成时间```embeddedAt```、代币数```tokens```、常用币数```core```）；本链没有的部署为```null```。（详见表下） |
-| ```lp.pools``` | token[, quote] | 列出代币的全部Slipstream与基础池子（指定计价币，或本链的包装币、USDC、USDT）：费率、tick间距、现价、流动性、池子两种代币的余额与TVL；24小时成交与手续费先取GeckoTerminal，它没有成交数据的池子（没收录、挂错DEX留空，例如OP上Velodrome的Slipstream 2池子、或请求失败）再取DexScreener，```volumeSource```标明来源（```geckoterminal```或```dexscreener```）；两边都取不到时```volume24hUsd```为```null```，```volumeNote```写明两边各自的原因，```lp.plan```的```estDailyFeesUsd```同样为```null```并带同一个```volumeNote```。见子页`exchange.IO("lp.pools", ...)`。 | ```[{id, protocol, dex, symbol, fee, feeRate, tickSpacing, tick, price, liquidity, reserveBase, reserveQuote, tvlQuote, tvlUsd, volume24hUsd, fees24hUsd, volumeSource, volumeNote?, empty}]```，```price```为计价币/代币。（详见表下） |
+| ```lp.pools``` | token[, quote] | 列出代币的全部Slipstream与基础池子（指定计价币，或本链的包装币、USDC、USDT）：费率、tick间距、现价、流动性、池子两种代币的余额与TVL；24小时成交与手续费先取DexScreener，它没有数据的池子（没收录或请求失败）再取GeckoTerminal，```volumeSource```标明来源（```dexscreener```或```geckoterminal```）；两边都取不到时```volume24hUsd```为```null```，```volumeNote```写明两边各自的原因，```lp.plan```的```estDailyFeesUsd```同样为```null```并带同一个```volumeNote```。见子页`exchange.IO("lp.pools", ...)`。 | ```[{id, protocol, dex, symbol, fee, feeRate, tickSpacing, tick, price, liquidity, reserveBase, reserveQuote, tvlQuote, tvlUsd, tvlNote?, volume24hUsd, fees24hUsd, volumeSource, volumeNote?, empty}]```，```price```为计价币/代币。（详见表下） |
 | ```lp.select``` | token, budget[, options] | 在```lp.pools```列出的池子里按规则自动选池：```options.fee```指定费率时该费率的池子满足流动性门槛就选它（```exact```为```true```时只用该费率）；否则在TVL不低于max(5000美元, 预算)的池子里选24小时成交最大的，没有成交数据时选TVL最大的。见子页`exchange.IO("lp.select", ...)`。 | ```lp.pools```的一行，另带```reason```（选择理由）。 |
 | ```lp.pool``` | poolId | 池子实时状态。见子页`exchange.IO("lp.pool", ...)`。 | ```{id, protocol, currency0, currency1, token0, token1, fee, tickSpacing, tick, sqrtPriceX96, price0, price1, liquidity}```，```price0```为1个token0值多少token1。 |
 | ```lp.ticks``` | poolId, tickLower, tickUpper[, step] | tick区间内的流动性分布：每段的流动性和两种代币数量（按已初始化的tick细分求和），```step```为合并成的段宽（tick，默认等于tick间距）。区间超过120个位图字时报错。见子页`exchange.IO("lp.ticks", ...)`。 | ```{pool, tick, token0, token1, segments: [{tickLower, tickUpper, price0Lower, price0Upper, liquidity, amount0, amount1, current}]}``` |
@@ -34278,7 +34278,7 @@ Parameters:
 - `token` (string, required): 代币名称或合约地址，例如```ETH```、```WETH```、```UNI```。池子的```symbol```按此处的写法显示。
 - `quote` (string, optional): 计价币，例如```USDC```，传入后只列出该交易对的池子。不传时，列出代币与本链包装币、USDC、USDT组成的池子。
 
-Returns (array / 空值): 池子数组```[{id, protocol, dex, symbol, fee, feeRate, tickSpacing, tick, price, liquidity, reserveBase, reserveQuote, tvlQuote, tvlUsd, volume24hUsd, fees24hUsd, empty}]```，各字段说明见备注。代币无法识别或节点出错时返回空值，可通过```GetLastError()```获取原因。
+Returns (array / 空值): 池子数组```[{id, protocol, dex, symbol, fee, feeRate, tickSpacing, tick, price, liquidity, reserveBase, reserveQuote, tvlQuote, tvlUsd, tvlNote, volume24hUsd, fees24hUsd, volumeSource, volumeNote, empty}]```，各字段说明见备注。代币无法识别或节点出错时返回空值，可通过```GetLastError()```获取原因。
 
 列出ETH/USDC的池子，查看TVL与成交额最大的几个。
 
@@ -34338,8 +34338,8 @@ function main() {
 | ```price``` | 现价，单位为计价币/代币 |
 | ```liquidity``` | 现价处的流动性（十进制字符串） |
 | ```reserveBase```、```reserveQuote``` | 池子中两种代币的余额；V4/Infinity CL为单例合约，均为```null``` |
-| ```tvlQuote```、```tvlUsd``` | 按计价币、美元折算的TVL（V4/Infinity CL的数据取自GeckoTerminal） |
-| ```volume24hUsd```、```fees24hUsd``` | 24小时成交额与手续费收入（美元），取自GeckoTerminal，获取不到时为```null``` |
+| ```tvlQuote```、```tvlUsd``` | 按计价币、美元折算的TVL（V4/Infinity CL取自DexScreener，它没有的取GeckoTerminal）。取不到时（池子余额没读到、数据源限频或请求失败）为```null```，```tvlNote```写明原因；不会是```0```，```0```只表示池子里确实没有币 |
+| ```volume24hUsd```、```fees24hUsd``` | 24小时成交额与手续费（美元），先取DexScreener，它没有的取GeckoTerminal，```volumeSource```标明来源（```dexscreener```或```geckoterminal```）；取不到时为```null```，```volumeNote```写明原因 |
 | ```empty``` | 为```true```时表示现价处没有流动性，现价无参考意义：```price```、```tvlQuote```、```tvlUsd```均为```null```，排在列表末尾 |
 
 Aerodrome、Velodrome的每一项还包含```stable```（基础池子是否为stable曲线，Slipstream池子为```null```）及gauge信息：```gauge```（gauge地址）、```gaugeAlive```（gauge是否仍在发放奖励）、```stakedShare```（现价处质押在gauge中的流动性占比）、```rewardsPerDay```、```rewardsPerDayUsd```（每天发放的奖励币数量及其美元价值）、```rewardAprPct```（按质押部分TVL折算的奖励年化收益率，%）。奖励年化按当前每秒奖励外推得出，会随奖励币价格和质押量变化，属于瞬时值：Slipstream池子的```stakedShare```是现价所在tick上质押的流动性占区间内总流动性的比例，价格一变动、仓位一进出区间就会跳变，```rewardAprPct```在几分钟内可能相差数倍；用它选池或估算收益时，建议间隔一段时间多次获取并取平均值。
@@ -34350,7 +34350,7 @@ Uniswap V4：原生币池子与包装币池子分开列出（如```ETH_USDC```�
 
 PancakeSwap Infinity CL：只列出手续费不超过1%的池子；列出的是兑换选路时从近期链上成交中收集到的池子以及本进程使用过的池子，其它池子可直接将PoolId传给```lp.pool```、```lp.plan```。
 
-GeckoTerminal的数据在进程内缓存5分钟，由```lp.select```、```lp.plan```共用；被限频时会等待片刻后重试一次，仍失败则相应字段为```null```。
+成交与流动性数据在进程内缓存5分钟，```lp.select```、```lp.plan```共用；数据源请求失败的结果不缓存，下次调用重新查询。```lp.select```不会把TVL取不到的池子当作流动性最大的池子选出来。
 
 KyberSwap、1inch交易所对象（聚合器）不支持LP指令，调用时报错```LP functions are not available for KyberSwap on Base```。
 
