@@ -250,18 +250,21 @@ Polymarket、predict.fun的模拟交易规则如下：买入时须全额支付�
 
 | 交易所 | 可以使用的指令 |
 | - | - |
-| Uniswap、PancakeSwap、Aerodrome、Velodrome、KyberSwap | 钱包地址```address```；代币```token```、```contracts```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```；包装与解包```wrap```、```unwrap```；做市```lp.add```、```lp.increase```、```lp.decrease```、```lp.remove```、```lp.collect```、```lp.positions```（见表下，KyberSwap没有LP指令）；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.status```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```deadline```、```gasMultiplier```等设置 |
-| Jupiter | 钱包地址```address```；代币```token```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```；Pump.fun查询```pump.new```、```pump.info```、```pump.quote```；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.status```；```receipt```；```slippage```、```priorityFee```、```dexes```、```rps```等设置 |
+| Uniswap、PancakeSwap、Aerodrome、Velodrome、KyberSwap | 钱包地址```address```；代币```token```、```contracts```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```；包装与解包```wrap```、```unwrap```；做市```lp.add```、```lp.increase```、```lp.decrease```、```lp.remove```、```lp.collect```、```lp.positions```，质押```lp.stake```、```lp.unstake```、```lp.claim```（见表下，KyberSwap没有LP指令）；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.status```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```deadline```、```gasMultiplier```等设置 |
+| Jupiter | 钱包地址```address```；代币```token```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```；Pump.fun查询```pump.new```、```pump.info```、```pump.quote```，买卖与持仓```pump.buy```、```pump.sell```、```pump.holdings```（见表下）；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.status```；```receipt```；```slippage```、```priorityFee```、```dexes```、```rps```等设置 |
 | Pendle | 钱包地址```address```；```market```、```apy```、```price```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```gasMultiplier```、```orderExpiry```等设置 |
 | Hyperliquid（现货与合约） | ```api```读取```/info```；```walletAddress```、```vaultAddress```、```source```、```expiresAfter```，合约另有```dex``` |
 
 - 模拟交易账户不配置钱包。托管者为每个模拟交易账户生成一个固定的钱包地址，重启实盘和调用```exchange.IO("paper.reset")```都不会改变它；```address```返回这个地址，```bridge.quote```用它询价。这个地址没有私钥，不要向它转入资产，转入的资产无法取回。
 - 生成的地址在链上没有余额，按钱包余额模拟执行的指令不可用：```simulate```、```lp.simulate```、```bridge.simulate```、```dca.simulate```、```trigger.simulate```。
 - Uniswap、PancakeSwap、Aerodrome、Velodrome的包装、解包和做市指令不发送交易，在模拟账户中记账：```wrap```、```unwrap```按1:1互换原生币与包装币；```lp.plan```按模拟账户的余额计划；```lp.add```、```lp.increase```从模拟账户扣除存入的两种币，需要换币时先按当时的最优报价兑换；```lp.decrease```、```lp.remove```、```lp.collect```把本金和手续费记回模拟账户。返回值与实盘相同，只是```txHash```为```null```，也没有gas费用。
-- 做市仓位保存在模拟账户中，```lp.positions```只列出这些仓位。仓位里两种币的数量和手续费按真实池子的实时状态计算：价格走出区间、手续费的累积都与链上一个同样的仓位一致。```exchange.IO("paper.reset")```同时清空这些仓位。
-- 模拟交易中的做市目前只支持V3池子和Slipstream池子；V4、Infinity CL池子、基础池，以及质押（```lp.stake```、```lp.unstake```、```lp.claim```）和仓位流水（```lp.history```）还不能使用。
+- 做市仓位保存在模拟账户中，```lp.positions```只列出这些仓位，```exchange.IO("paper.reset")```同时清空它们。仓位里两种币的数量按真实池子的实时价格计算，价格走出区间时的变化与链上一个同样的仓位一致。
+- 手续费按真实池子的手续费增长累计。区间两端的价位在池子里已有其它仓位使用时，结果与链上一个同样的仓位一致；否则只统计相邻两次查询或操作仓位时价格都在区间内的时段，是近似值，查询越频繁越准确。基础池的手续费与链上一致。
+- 模拟仓位的流动性并不在真实池子里，不影响其它人的成交，也不会摊薄手续费和奖励：资金占池子的比例较大时，模拟结果偏乐观。
+- 模拟交易中的做市支持V3、V4、Infinity CL、Slipstream池子和Aerodrome、Velodrome的基础池。质押（```lp.stake```、```lp.unstake```、```lp.claim```）同样在模拟账户中记账：质押中的仓位不收取交易手续费，改为累积奖励币，领取后记入模拟账户；池子的gauge已停止发放奖励时不能质押，与实盘相同。仓位流水（```lp.history```）还不能使用。
+- Jupiter的```pump.buy```、```pump.sell```不发送交易，按真实的联合曲线（已毕业的币按Jupiter的报价）成交，SOL和买到的币记入模拟账户；```pump.holdings```只列出模拟账户里的币。币在模拟账户中的资产名：用```exchange.IO("token", ...)```登记过的是登记的代币名，没登记的是mint地址。返回值与实盘相同，只是```txHash```为```null```，没有网络费；```dryRun```只计算、不记账。
 - Jupiter的```lp.plan```在模拟交易账户中按「只持有计价币、且数量充足」来计划：返回的```haveBase```为0，```haveQuote```为预算的2倍，区间、所需数量和需要兑换的数量照常给出。
-- 其它发送交易、签名和读取钱包真实持仓的指令仍然拒绝：转账、跨链发送、合约的写入方法、签名；Jupiter的添加或移除流动性、领取手续费、```lp.positions```、```pump.buy```、```pump.sell```、```pump.holdings```、定投的创建与取消、```dca.list```、```trigger.vault```。Hyperliquid的```api```只能读取```/info```。
+- 其它发送交易、签名和读取钱包真实持仓的指令仍然拒绝：转账、跨链发送、合约的写入方法、签名；Jupiter的添加或移除流动性、领取手续费、```lp.positions```、定投的创建与取消、```dca.list```、```trigger.vault```。Hyperliquid的```api```只能读取```/info```。
 
 ##### 不能使用的功能
 - 上一节没有列出的交易所专用```exchange.IO```指令。
