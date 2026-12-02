@@ -245,8 +245,22 @@ function main() {
 ##### 预测市场
 Polymarket、predict.fun的模拟交易规则如下：买入时须全额支付，不支持卖空；手续费按该市场的费率收取，仅由吃单方支付。市场停止交易或完成结算后撤销挂单，已结算份额按1或0自动兑付为现金，结算前按最新价格估值。预测市场不支持条件单。Polymarket的拆分、合并、赎回操作仅在模拟账户中记账，不提交至区块链。
 
+##### 交易所专用指令
+交易所专用的```exchange.IO```指令默认拒绝：它们可能直达真实账户的交易接口。下面这些交易所的模拟交易账户可以使用不涉及账户的指令（读取公开数据、本地换算、连接器自己的设置），读到的是真实的链上数据和行情。
+
+| 交易所 | 可以使用的指令 |
+| - | - |
+| Uniswap、PancakeSwap、Aerodrome、Velodrome、KyberSwap | 代币```token```、```contracts```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```（KyberSwap没有LP指令）；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.status```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```deadline```、```gasMultiplier```等设置 |
+| Jupiter | 代币```token```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```；Pump.fun查询```pump.new```、```pump.info```、```pump.quote```；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.status```；```receipt```；```slippage```、```priorityFee```、```dexes```、```rps```等设置 |
+| Pendle | ```market```、```apy```、```price```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```gasMultiplier```、```orderExpiry```等设置 |
+| Hyperliquid（现货与合约） | ```api```读取```/info```；```walletAddress```、```vaultAddress```、```source```、```expiresAfter```，合约另有```dex``` |
+
+- 模拟交易账户不配置钱包，需要钱包地址或钱包余额的指令不可用：```address```、```simulate```、```lp.simulate```、```bridge.quote```、```bridge.simulate```、```dca.simulate```、```trigger.simulate```。
+- ```lp.plan```在模拟交易账户中按「只持有计价币、且数量充足」来计划：返回的```haveBase```为0，```haveQuote```为预算的2倍，区间、所需数量和需要兑换的数量照常给出。
+- 发送交易、签名和读取钱包真实持仓的指令仍然拒绝：转账、包装与解包、添加或移除流动性、领取手续费、跨链发送、```pump.buy```、```pump.sell```、定投的创建与取消、合约的写入方法、签名，以及```lp.positions```、```pump.holdings```、```dca.list```、```trigger.vault```。Hyperliquid的```api```只能读取```/info```。
+
 ##### 不能使用的功能
-- 交易所专用的```exchange.IO```指令默认拒绝：它们可能直达真实账户的交易接口（少数只读的查询除外）。Uniswap、PancakeSwap、Aerodrome、Velodrome、KyberSwap的模拟交易账户可以使用不涉及账户的指令：代币登记与查询（```token```）、报价与选路（```route```、```simulate```）、池子查询与建仓计划（```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```、```lp.simulate```）、跨链查询（```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.simulate```、```bridge.status```）、合约只读调用与编解码（```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法），还有```slippage```、```deadline```等设置。这些指令读取的是链上的真实数据，其中```simulate```、```lp.plan```、```lp.simulate```、```bridge.simulate```按配置钱包的链上余额计算，不是模拟账户的余额。转账、包装与解包、添加或移除流动性、领取手续费、跨链发送、签名、合约的写入方法，以及读取钱包真实仓位的```lp.positions```仍然拒绝。
+- 上一节没有列出的交易所专用```exchange.IO```指令。
 - 逐仓保证金。
 
 #### 本地凭据文件
