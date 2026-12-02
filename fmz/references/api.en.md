@@ -9445,8 +9445,9 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | Command | Exchanges |
 | - | - |
 | ```abi``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
+| ```account``` | `Web3` |
 | ```accountId``` | `Futures_Crypto`, `Poloniex` |
-| ```accounts``` | `Futures_Futu`, `Futures_IB` |
+| ```accounts``` | `Futures_Futu`, `Futures_IB`, `Web3` |
 | ```accountType``` | `Bybit`, `Futures_Bybit` |
 | ```address``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_PredictFun`, `Web3` |
 | ```addresses``` | `OKX_DEX` |
@@ -9458,6 +9459,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```approve``` | `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX` |
 | ```approveAgent``` | `Futures_Boros` |
 | ```apy``` | `Pendle` |
+| ```ata``` | `Web3` |
 | ```autoTopUp``` | `Futures_Boros` |
 | ```balanceSupportedChains``` | `OKX_DEX` |
 | ```base``` | `Futures_Binance`, `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `Futures_Polymarket`, `Web3` |
@@ -9512,6 +9514,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```instrument``` | `Futures_Futu` |
 | ```io``` | `Exchange` |
 | ```isolatedTransfer``` | `Futures_Boros` |
+| ```ix``` | `Web3` |
 | ```key``` | `OKX_DEX`, `Web3` |
 | ```kyberApiKey``` | `KyberSwap` |
 | ```lock``` | `Futures_Futu` |
@@ -9546,8 +9549,9 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```oneinchApi``` | `OneInch` |
 | ```orderExpiry``` | `Pendle`, `KyberSwap`, `OneInch` |
 | ```orderId``` | `Futures_IB` |
+| ```pda``` | `Web3` |
 | ```price``` | `Pendle` |
-| ```priorityFee``` | `Jupiter` |
+| ```priorityFee``` | `Jupiter`, `Web3` |
 | ```proxyWalletAddress``` | `Futures_Polymarket` |
 | ```pump.buy``` | `Jupiter` |
 | ```pump.holdings``` | `Jupiter` |
@@ -9556,7 +9560,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```pump.quote``` | `Jupiter` |
 | ```pump.sell``` | `Jupiter` |
 | ```quote``` | `OKX_DEX` |
-| ```receipt``` | `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter` |
+| ```receipt``` | `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `Web3` |
 | ```redeem``` | `Futures_Polymarket` |
 | ```refresh``` | `Futures_Futu` |
 | ```regChain``` | `OKX_DEX` |
@@ -9574,7 +9578,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```signMessage``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```signTx``` | `OKX_DEX` |
 | ```signTypedData``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
-| ```simulate``` | `Bitget`, `Futures_Bitget`, `Futures_DigiFinex`, `OKEX`, `Futures_OKCoin`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch` |
+| ```simulate``` | `Bitget`, `Futures_Bitget`, `Futures_DigiFinex`, `OKEX`, `Futures_OKCoin`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Web3` |
 | ```slippage``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX` |
 | ```source``` | `Hyperliquid`, `Futures_Hyperliquid` |
 | ```speedUp``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
@@ -9599,6 +9603,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```trigger.api``` | `Jupiter` |
 | ```trigger.simulate``` | `Jupiter` |
 | ```trigger.vault``` | `Jupiter` |
+| ```tx``` | `Web3` |
 | ```unified``` | `Binance`, `Futures_Binance`, `GateIO`, `Futures_GateIO`, `Futures_HuobiDM` |
 | ```uniswapV3``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```unlock``` | `Futures_Futu` |
@@ -28340,7 +28345,7 @@ An exchange object is named by the value of ```exchange.GetName()```; click a na
 | `Futures_Futu` | Futu Securities | Securities and futures | Futu |
 | `Futures_IB` | Interactive Brokers | Securities and futures | IB |
 | `Exchange` | General Protocol | Custom access | Custom Exchange |
-| `Web3` | Web3 | Custom access | Ethereum, TRON |
+| `Web3` | Web3 | Custom access | Ethereum, TRON, Solana |
 
 ### Capability Matrix
 
@@ -28727,6 +28732,8 @@ Support of the ```exchange.IO()``` trading-mode commands: ✓ supported, ✗ not
 | `Velodrome` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `KyberSwap` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `OneInch` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| **On-chain & Custom** |  |  |  |  |  |  |  |  |
+| `Web3` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 ### Centralized Exchanges
 
@@ -39846,31 +39853,31 @@ Served through a fallback:
 
 #### Web3
 
-Connects to an EVM or TRON chain node (the ChainType option: an EVM chain or TRON) and reads and writes on-chain data through the commands of ```exchange.IO()```: calling contracts after registering their ABI, encoding and decoding, signing, batched reads, event logs, sending transactions and managing nonces. On EVM it uses the node's JSON-RPC, and the chain is whatever chain the node serves (Ethereum, BNB Smart Chain, Base, Arbitrum or any other EVM chain); on TRON it uses the full node's HTTP interface (```/wallet/*```).
+Connects to an EVM, TRON or Solana node (the ChainType option: an EVM chain, TRON or Solana) and reads and writes on-chain data through the commands of ```exchange.IO()```: calling contracts after registering their ABI, encoding and decoding, signing, batched reads, event logs, sending transactions and managing nonces. On EVM it uses the node's JSON-RPC, and the chain is whatever chain the node serves (Ethereum, BNB Smart Chain, Base, Arbitrum or any other EVM chain); on TRON it uses the full node's HTTP interface (```/wallet/*```); on Solana it uses the node's JSON-RPC, a program's interface description is its Anchor IDL, and the use of each command on Solana is described on the Solana page of the Web3 chapter under Advanced Topics in the user guide.
 
 Of the standard trading functions only ```exchange.GetAssets()``` and ```exchange.GetAccount()``` (the wallet's native coin balance) are supported. To swap tokens on a decentralized exchange, use the Uniswap exchange object instead: it supports the standard functions such as ```exchange.GetTicker()``` and ```exchange.CreateOrder()```.
 
 ##### Names and Configuration
 
-```exchange.GetName()```: ```Web3``` (Custom access); aliases: Ethereum, TRON.
+```exchange.GetName()```: ```Web3``` (Custom access); aliases: Ethereum, TRON, Solana.
 
 | Field | Required | Default | Description |
 | - | - | - | - |
 | Chain | Yes | ```ETH``` | Picking an EVM chain (Ethereum, BNB Chain, Base, Arbitrum, OP Mainnet, Polygon, Avalanche C-Chain or Unichain) fills in that chain's public nodes; for any other EVM chain pick "Other EVM" and enter the node address yourself; TRON is the TRON chain. (more below the table) |
-| Private Key | Yes | — | Wallet private key (hex, ```0x``` prefix optional). It can be left empty for read-only use and switched at run time with ```exchange.IO("key", ...)```. |
+| Private Key | Yes | — | Wallet private key (hex, ```0x``` prefix optional). It can be left empty for read-only use and switched at run time with ```exchange.IO("key", ...)```. On Solana, the base58 private key exported by the wallet, or the JSON byte array from a key file. |
 | Rpc Address | No | ```https://ethereum-rpc.publicnode.com,https://eth.drpc.org``` | The JSON-RPC node address on EVM, with several nodes separated by commas backing each other up; left empty, the selected chain's public nodes are used ("Other EVM" requires one). (more below the table) |
-| Rpc Api Key | No | — | EVM: a ```Header-Name: value``` header or a Basic auth value; TRON: sent as the ```TRON-PRO-API-KEY``` header. |
+| Rpc Api Key | No | — | EVM: a ```Header-Name: value``` header or a Basic auth value; TRON: sent as the ```TRON-PRO-API-KEY``` header. Not used on Solana. |
 
 The rest of the longer descriptions in the table:
 
-- Chain: On EVM the chain actually used is still the node's chainId (the option only sets the default nodes), so existing configurations of ETH plus a custom node keep working on any EVM chain. Options: ```Ethereum```, ```BNB Chain```, ```Base```, ```Arbitrum```, ```OP Mainnet```, ```Polygon```, ```Avalanche C-Chain```, ```Unichain```, ```Other EVM (custom RPC)```, ```TRON```
-- Rpc Address: Public nodes are rate-limited, so use your own node for frequent calls or historical log queries. On TRON, the full-node HTTP address (only one; empty means ```https://api.trongrid.io```, and legacy gRPC addresses are mapped to their HTTP counterparts).
+- Chain: On EVM the chain actually used is still the node's chainId (the option only sets the default nodes), so existing configurations of ETH plus a custom node keep working on any EVM chain. Solana connects to a Solana node. Options: ```Ethereum```, ```BNB Chain```, ```Base```, ```Arbitrum```, ```OP Mainnet```, ```Polygon```, ```Avalanche C-Chain```, ```Unichain```, ```Other EVM (custom RPC)```, ```TRON```, ```Solana```
+- Rpc Address: Public nodes are rate-limited, so use your own node for frequent calls or historical log queries. On TRON, the full-node HTTP address (only one; empty means ```https://api.trongrid.io```, and legacy gRPC addresses are mapped to their HTTP counterparts). On Solana, the JSON-RPC address of a node; several can be given as backups, and a node provider's key usually goes into the address.
 
 ##### Trading Pairs and Contract Codes
 
 Pair examples: ```ETH_USDT```
 
-The trading pair plays no part in on-chain operations; any ```BASE_QUOTE``` form can be set. Contracts and tokens are given by address: ```0x```-prefixed on EVM, ```T```-prefixed on TRON.
+The trading pair plays no part in on-chain operations; any ```BASE_QUOTE``` form can be set. Contracts and tokens are given by address: ```0x```-prefixed on EVM, ```T```-prefixed on TRON, base58 on Solana.
 
 ##### Exchange-specific IO Commands
 
@@ -39880,7 +39887,7 @@ The trading pair plays no part in on-chain operations; any ```BASE_QUOTE``` form
 | ```api``` | address \| "eth" \| "tron", method, ...args[, options] | With a contract address as the first argument, calls a contract method; read-only methods (```view```, ```pure```) return the decoded value, and write methods are signed and broadcast and return the transaction hash (```options``` may set ```gasLimit```, ```gasPrice```, ```nonce```, ```dryRun```). See the sub-page `exchange.IO("api", ...)`. | — |
 | ```call``` | address, method \| calldata, ...args[, options] | Simulate any contract method (including write methods) with ```eth_call```, without signing, broadcasting or spending gas, for quotes and dry runs; ```options``` is ```{from, value, block, gasLimit}```. EVM only. See the sub-page `exchange.IO("call", ...)`. | The decoded value when called by method name (```true``` for a method without return values); the raw return data (a hex string) when called with calldata. |
 | ```multicall``` | calls[, options] | Read several contract calls in one request on the same block state through the Multicall3 contract; each item of ```calls``` is ```[address, method, ...args]```, and ```options``` is ```{allowFailure, block, multicall}```. See the sub-page `exchange.IO("multicall", ...)`. | An array of results in the order of ```calls```. By default any failing item fails the whole call (with its index and reason); with ```allowFailure``` ```true```, failed items are null. |
-| ```logs``` | query | Query a contract's event logs (```eth_getLogs```) and decode them by ABI; ```query``` is ```{address, event, filter, fromBlock, toBlock, topics, blockHash}```. EVM only. See the sub-page `exchange.IO("logs", ...)`. | An array of logs, each with ```event``` and ```args``` when it can be decoded. |
+| ```logs``` | query | Query a contract's event logs (```eth_getLogs```) and decode them by ABI; ```query``` is ```{address, event, filter, fromBlock, toBlock, topics, blockHash}```. See the sub-page `exchange.IO("logs", ...)`. | An array of logs, each with ```event``` and ```args``` when it can be decoded. |
 | ```waitReceipt``` | txHash[, options] | Wait until a transaction is mined and has the required confirmations; ```options``` is ```{timeout, confirmations, interval}```: ```timeout``` and ```interval``` are in milliseconds, 120000 (1000 to 600000) and 1500 by default, and ```confirmations``` defaults to 1. See the sub-page `exchange.IO("waitReceipt", ...)`. | The transaction receipt (```status``` as a number, ```events``` decoded); an error and null on timeout. |
 | ```nonce``` | ["sync" \| number] | Show the nonce counter used for sending transactions; ```sync``` resyncs it from the node's pending count, and a number sets the next local nonce. EVM only. See the sub-page `exchange.IO("nonce", ...)`. | ```{address, latest, pending, local}``` (all values are strings; ```local``` is null before any transaction has been sent). |
 | ```speedUp``` | txHash[, options] | Resend a pending transaction with a higher fee (same nonce, recipient, amount, call data and gas limit); ```options``` is ```{multiplier, dryRun}```, ```multiplier``` 1.1 to 10, default 1.125. EVM only. See the sub-page `exchange.IO("speedUp", ...)`. | The replacement transaction's hash; its content with ```dryRun```. |
@@ -39889,7 +39896,7 @@ The trading pair plays no part in on-chain operations; any ```BASE_QUOTE``` form
 | ```encodePacked``` | dataFormat, ...args | Packed encoding by a type list (like Solidity's ```abi.encodePacked```). See the sub-page `exchange.IO("encodePacked", ...)`. | A hex string without ```0x```. |
 | ```decode``` | dataFormat, data | Decode hex data by a type list. See the sub-page `exchange.IO("decode", ...)`. | The value itself for a single type, an array for several. |
 | ```hash``` | algo, inputFormat, outputFormat, data[, keyFormat, key] | Compute hash digests and HMACs, sign with the configured private key and so on, with the same parameters as the `Encode` function; commonly used for ```keccak256```. See the sub-page `exchange.IO("hash", ...)`. | — |
-| ```key``` | privateKey | Switch the private key used by the exchange object (hex, ```0x``` prefix optional); an invalid key fails and nothing is switched. Do not switch concurrently. See the sub-page `exchange.IO("key", ...)`. | — |
+| ```key``` | privateKey | Switch the private key used by the exchange object (hex, ```0x``` prefix optional); an invalid key fails and nothing is switched. Do not switch concurrently. On Solana, the base58 private key exported by the wallet or a JSON byte array. See the sub-page `exchange.IO("key", ...)`. | — |
 | ```sign``` | hash[, key] | Sign a 32-byte hash with a secp256k1 private key (no further hashing), for off-chain signatures such as EIP-712; the configured key is used when ```key``` is omitted. See the sub-page `exchange.IO("sign", ...)`. | ```{r, s, v, signature, vs}``` (```v``` is 27 or 28, ```vs``` the EIP-2098 compact signature). |
 | ```signTypedData``` | typedData[, key] \| domain, types, message[, key] | Sign structured data per EIP-712, computing the type hash, domain separator, struct hash and digest in one call. See the sub-page `exchange.IO("signTypedData", ...)`. | As for ```sign```, plus ```digest``` (the EIP-712 digest). |
 | ```signMessage``` | message[, key] | Sign a message per EIP-191 (```personal_sign```); a string is signed as UTF-8, raw bytes are passed as ```{hex: "0x..."}```. See the sub-page `exchange.IO("signMessage", ...)`. | As for ```sign```, plus ```digest``` (the EIP-191 message hash). |
@@ -39897,9 +39904,22 @@ The trading pair plays no part in on-chain operations; any ```BASE_QUOTE``` form
 | ```fromUnits``` | amount, decimals | Convert an on-chain integer into a readable amount with exact string arithmetic; ```decimals``` as for ```toUnits```. See the sub-page `exchange.IO("fromUnits", ...)`. | A decimal string (trailing zeros removed). |
 | ```uniswapV3``` | fn, ...args | Concentrated-liquidity math: ```tickToPrice```, ```priceToTick```, ```sqrtPriceToPrice```, ```tickToSqrtPrice```, ```sqrtPriceToTick```, ```nearestUsableTick```, ```amountsForLiquidity```, ```liquidityForAmounts```; precision arguments may be numbers or token addresses. See the sub-page `exchange.IO("uniswapV3", ...)`. | — |
 | ```contracts``` | [chainId] | Common contract addresses of the current (or given) chain: major tokens, Multicall3, Permit2, and the Factory, router, QuoterV2 and position manager of Uniswap V3 and PancakeSwap V3. See the sub-page `exchange.IO("contracts", ...)`. | ```{chainId, name, wrappedNative, tokens, multicall3, permit2, uniswapV3, pancakeV3}``` |
-| ```address``` | [key] | The configured wallet address (lowercase ```0x``` on EVM, ```T```-prefixed on TRON); with a private key, returns that key's address without switching keys. See the sub-page `exchange.IO("address")`. | — |
-| ```base``` | [address] | Query or set the RPC node address. On EVM several nodes back each other up (an array or a comma-separated string), and each node's chainId is checked on first use; on TRON only one full-node HTTP address is supported, and legacy gRPC addresses such as ```grpc.trongrid.io:50051``` are mapped to their HTTP counterparts. See the sub-page `exchange.IO("base", ...)`. | The previous node address; the current one when called without an argument. |
-| ```sendBase``` | [url] | Set a node used only to broadcast transactions (private channels such as Flashbots Protect or MEV Blocker); reads, nonce queries and gas estimates still use the configured node; an empty string clears it. EVM only. See the sub-page `exchange.IO("sendBase", ...)`. | The previous broadcast node, or an empty string if none was set. |
+| ```address``` | [key] | The configured wallet address (lowercase ```0x``` on EVM, ```T```-prefixed on TRON, base58 on Solana); with a private key, returns that key's address without switching keys. See the sub-page `exchange.IO("address")`. | — |
+| ```base``` | [address] | Query or set the RPC node address. See the sub-page `exchange.IO("base", ...)`. | The previous node address; the current one when called without an argument. |
+| ```sendBase``` | [url] | Set a node used only to broadcast transactions (private channels such as Flashbots Protect or MEV Blocker); reads, nonce queries and gas estimates still use the configured node; an empty string clears it. Not supported on TRON. See the sub-page `exchange.IO("sendBase", ...)`. | The previous broadcast node, or an empty string if none was set. |
+| ```tx``` | instructions[, options] | Solana only. (more below the table) | The transaction signature; ```{signature, raw}``` with ```dryRun```. |
+| ```simulate``` | instructions[, options] | Solana only. Only simulates the instructions on the node, without signing or broadcasting; ```options``` is ```{payer}```, the paying account for the simulation. | ```{ok, err, message, logs, events, unitsConsumed, txBytes}``` |
+| ```ix``` | programId, instruction, accounts, ...args | Solana only. Builds an instruction from the registered IDL without sending it, to be passed to ```tx``` together with other instructions. | ```{program, accounts, data}``` |
+| ```account``` | address | Solana only. Reads an account; token accounts, mints and accounts of programs with a registered IDL also carry ```type``` and ```decoded```. | ```{address, lamports, owner, executable, space, data}```, or null when the account does not exist. |
+| ```accounts``` | addresses | Solana only. Reads several accounts at once. | An array in the order of ```addresses```, each item as returned by ```account```. |
+| ```pda``` | programId, seeds | Solana only. Computes a program derived address; a seed can be a string, ```{pubkey}```, ```{hex}```, ```{u8}``` to ```{u64}```, or a byte array. | ```{address, bump}``` |
+| ```ata``` | owner, mint[, tokenProgram] | Solana only. The associated token account address of a wallet for a token. | — |
+| ```receipt``` | signature | Solana only. Queries the result of a transaction immediately, without waiting for confirmation. | The same fields as ```waitReceipt```; null while the transaction cannot be found yet. |
+| ```priorityFee``` | [sol] | Solana only. Queries or sets the priority fee cap per transaction, in SOL; 0.001 by default, and 0 means no priority fee. | The previous cap. |
+
+The rest of the longer descriptions in the table:
+
+- ```tx```: Puts one or more instructions (```{program, accounts, data}```) into a transaction, simulates it, then signs and broadcasts it; ```options``` is ```{priorityFee, computeUnits, signers, dryRun}```. If the simulation fails an error is reported and nothing is sent.
 
 For the common command ```currency``` see `exchange.IO`.
 
@@ -39910,6 +39930,7 @@ Not supported (the call fails with an error and returns null): `exchange.GetTick
 ##### Notes
 
 - ```exchange.GetAssets()``` returns the wallet's native coin balance: on EVM the coin is named from the node's chainId (ETH, BNB, POL, AVAX and so on; an unknown chain fails), on TRON it is TRX; ```exchange.GetAccount()``` picks from it by the current pair (with ```ETH_USDT```, ```Stocks``` is the ETH balance). Query token balances with ```exchange.IO("api", tokenAddress, "balanceOf", address)```.
+- On Solana ```exchange.GetAssets()``` and ```exchange.GetAccount()``` return the wallet's SOL balance; query token balances with ```exchange.IO("api", mintAddress, "balanceOf", walletAddress)```. ```call```, ```multicall```, ```nonce```, ```speedUp```, ```cancelTx```, ```contracts```, ```uniswapV3```, ```signTypedData``` and ```encodePacked``` are not available on Solana.
 
 ##### exchange.IO("abi", ...)
 

@@ -4763,7 +4763,7 @@ See also: `exchange.SetContractType`, `exchange.SetDirection`, `exchange.GetPosi
 | 在EVM链的DEX上兑换代币 | ```Uniswap```（Uniswap、PancakeSwap、Aerodrome）、```KyberSwap```、```OneInch```（1inch） | 用现货交易函数下单，见`EVM链上兑换（Uniswap、KyberSwap、1inch）` |
 | 在Solana上兑换代币 | ```Jupiter``` | 见`Solana兑换（Jupiter）` |
 | 通过OKX DEX聚合器在多条链上兑换 | ```OKX_DEX``` | 用助记词配置；交易对写作```{链编号}:{代币}_USD```，代币名区分大小写，见`OKX_DEX`交易所页 |
-| 查询链上数据、调用智能合约、发送自定义交易 | ```Web3``` | 支持以太坊等EVM兼容链（见`以太坊（EVM）`）和波场（见`波场（TRON）`） |
+| 查询链上数据、调用智能合约、发送自定义交易 | ```Web3``` | 支持以太坊等EVM兼容链（见`以太坊（EVM）`）、波场（见`波场（TRON）`）和Solana（见`Solana`） |
 
 Hyperliquid、Lighter、EdgeX、Aster、Polymarket等链上交易所与中心化交易所一样，用标准交易函数操作，配置见语法手册`去中心化交易所`、`预测市场`中的交易所页。
 
@@ -5240,6 +5240,215 @@ function main() {
     Log("name:", exchange.IO("decode", "string", ret.returnData[0]))
     Log("decimals:", exchange.IO("decode", "uint8", ret.returnData[1]))
     Log("balanceOf:", exchange.IO("decode", "uint256", ret.returnData[2]))
+}
+```
+
+See also: `Web3`, `exchange.IO`
+
+#### Solana
+
+Web3交易所对象选择```ChainType```为```Solana```时连接Solana节点。指令的名称和用法尽量与`以太坊（EVM）`保持一致：```exchange.IO("api", ...)```调用节点方法、代币和程序，```abi```登记程序的接口描述，```waitReceipt```等待交易确认。Solana上的程序接口描述是Anchor IDL，相当于以太坊的ABI。
+
+##### 配置交易所对象
+
+- ```ChainType```：选择```Solana```
+- ```Private Key```：钱包导出的base58私钥，或密钥文件里的JSON字节数组。支持把私钥本地化部署在托管者上，参看`密钥安全性`
+- ```Rpc Address```：Solana节点的HTTP地址，可以填写多个（逗号分隔），互为备用；不填时使用公共节点。节点服务商的Key一般直接写在地址中
+- ```Rpc Api Key```：Solana不使用这一项
+
+运行中可以用```exchange.IO("base", 节点地址)```切换节点，用```exchange.IO("key", 私钥)```切换钱包，用```exchange.IO("address")```获取当前钱包地址。标准函数```exchange.GetAccount()```、```exchange.GetAssets()```返回钱包的SOL余额。
+
+##### 调用节点的方法
+
+```exchange.IO("api", "sol", 方法, ...参数)```调用节点的JSON-RPC方法，参数按节点接口的顺序填写，返回节点应答中的```result```：
+
+```javascript
+exchange.IO("api", "sol", "getSlot")
+exchange.IO("api", "sol", "getBalance", "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1")   // {context: {...}, value: lamports}
+exchange.IO("api", "sol", "getProgramAccounts", 程序地址, {encoding: "base64", filters: [{dataSize: 165}]})
+```
+
+```exchange.IO("api", "sol", "send", 收款地址, 数量)```从当前钱包转出SOL，数量的单位是lamports（1 SOL = 1000000000 lamports），返回交易签名。
+
+##### SPL代币
+
+代币用mint地址表示，调用方式与ERC20相同，Token和Token-2022两种代币程序都支持：
+
+| 调用 | 说明 |
+| - | - |
+| ```exchange.IO("api", mint, "decimals")``` | 精度 |
+| ```exchange.IO("api", mint, "totalSupply")``` | 总供应量（最小单位，字符串） |
+| ```exchange.IO("api", mint, "balanceOf", 钱包地址)``` | 该钱包持有的数量（最小单位，字符串）；不传地址时查询当前钱包 |
+| ```exchange.IO("api", mint, "transfer", 收款钱包地址, 数量)``` | 转出代币，数量为最小单位；收款方还没有这个代币的账户时自动创建（租金由当前钱包支付）。返回交易签名 |
+
+```exchange.IO("toUnits", 数量, 精度或mint地址)```、```exchange.IO("fromUnits", 数量, 精度或mint地址)```在可读数量与最小单位之间换算，结果是字符串。
+
+##### 读取账户
+
+```exchange.IO("account", 地址)```读取一个账户，返回```{address, lamports, owner, executable, space, data}```，```data```是base64编码的账户数据；账户不存在时返回```null```。代币账户、mint，以及已登记IDL的程序的账户，还会带上```type```（账户类型）和```decoded```（解出的字段）。```exchange.IO("accounts", [地址, ...])```一次读取多个账户。
+
+```exchange.IO("pda", 程序地址, [种子, ...])```计算程序派生地址，返回```{address, bump}```。种子可以是字符串（按UTF-8字节）、```{pubkey: 地址}```、```{hex: 十六进制}```、```{u8: 数}```（以及```u16```、```u32```、```u64```，小端）或字节数组。```exchange.IO("ata", 钱包地址, mint)```返回该钱包在这个代币上的关联代币账户地址。
+
+##### 调用程序
+
+先用```exchange.IO("abi", 程序地址, IDL)```登记程序的Anchor IDL（JSON字符串或对象，新旧两种IDL格式都支持），再用```exchange.IO("api", 程序地址, 指令名, 账户表, ...参数)```调用指令：签名并广播交易，返回交易签名。
+
+- 账户表是```{账户名: 地址}```对象，账户名与指令名写成驼峰或下划线形式均可。以下账户可以省略：IDL中写明了地址的账户、常见的系统账户（```systemProgram```、```tokenProgram```、```associatedTokenProgram```、```rent```等）、需要签名的账户（默认是当前钱包）、可选账户。IDL之外附加的账户写在```remainingAccounts```数组中
+- 参数按IDL中的顺序填写，也可以传一个按参数名组织的对象
+- 最后可以再传一个选项对象，见下一节
+
+参数和解出的字段与JSON的对应关系：
+
+| IDL类型 | JSON |
+| - | - |
+| ```bool```、```u8```~```u32```、```i8```~```i32```、```f32```、```f64``` | 布尔值、数字 |
+| ```u64```、```i64```、```u128```、```i128``` | 解出的是十进制字符串；填写参数时数字、字符串均可 |
+| ```pubkey``` | 地址 |
+| ```string``` | 字符串 |
+| ```bytes```、```[u8; N]``` | 十六进制字符串 |
+| ```vec```、数组 | 数组 |
+| ```option``` | ```null```或值 |
+| 结构体 | 对象 |
+| 枚举 | ```{变体名: 字段}```；没有字段的变体填写参数时可以只写变体名 |
+
+```exchange.IO("encode", 程序地址, 指令名, ...参数)```返回指令数据（十六进制）；```exchange.IO("decode", 程序地址, 数据)```按登记的IDL解出账户、事件或指令数据，返回```{kind, name, data}```，数据可以是十六进制字符串或```{base64: ...}```；```exchange.IO("decode", 程序地址, 类型名, 数据)```按指定的账户类型或自定义类型解码。
+
+##### 自己组装交易
+
+```exchange.IO("tx", 指令, 选项)```把一条或多条指令（数组）组成一笔交易，签名并广播，返回交易签名。一条指令的格式是```{program, accounts, data}```：```accounts```数组的元素是地址，或```{pubkey, signer, writable}```；```data```是十六进制字符串、字节数组或```{base64: ...}```。```exchange.IO("ix", 程序地址, 指令名, 账户表, ...参数)```按IDL生成这样一条指令，可以和其它指令放进同一笔交易。
+
+```exchange.IO("simulate", 指令, 选项)```只在节点上模拟执行，返回```{ok, err, message, logs, events, unitsConsumed, txBytes}```；选项```{payer: 地址}```可以指定模拟时的付款账户。
+
+发送交易（包括上面的转账、代币转账和调用程序）之前都会先模拟，模拟失败时报错，不发送。交易的计算单元上限按模拟的用量设置；优先费参考近期链上的水平，一笔交易不超过设定的上限，上限默认0.001 SOL，用```exchange.IO("priorityFee", 数量)```修改（单位SOL，0表示不加优先费）。选项对象可以包含：
+
+| 选项 | 说明 |
+| - | - |
+| ```priorityFee``` | 这一笔交易的优先费上限（SOL） |
+| ```computeUnits``` | 计算单元上限；指定后不再模拟 |
+| ```signers``` | 额外签名者的私钥数组（例如新建账户的密钥） |
+| ```dryRun``` | ```true```时只签名、不广播，返回```{signature, raw}```，```raw```是base64编码的交易 |
+
+一笔交易不能超过1232字节，不支持地址查找表。```exchange.IO("sendBase", 节点地址)```指定一个只用于广播交易的节点，读取仍然使用```base```的节点。
+
+##### 交易结果与事件
+
+发送交易的指令返回签名后并不等待确认。```exchange.IO("waitReceipt", 签名, {timeout: 毫秒})```等到交易确认后返回结果（默认最多等120秒），交易过期或超时未确认时报错；```exchange.IO("receipt", 签名)```立即查询，交易还查不到时返回```null```。结果的字段：
+
+| 字段 | 说明 |
+| - | - |
+| ```status``` | ```success```或```failed``` |
+| ```err```、```message``` | 链上的错误和说明，成功时为```null``` |
+| ```slot```、```blockTime``` | 所在slot和时间（秒） |
+| ```fee```、```feeSol``` | 手续费（lamports、SOL） |
+| ```computeUnits``` | 消耗的计算单元 |
+| ```events``` | 已登记IDL的程序发出的事件，每个是```{program, name, data}``` |
+| ```logs``` | 程序日志 |
+
+```exchange.IO("logs", {address: 地址, limit: 条数})```返回与这个地址有关的最近若干笔交易的结果（格式同上），可以用来读取程序的事件。```limit```默认10、最大50，每笔交易需要一次节点请求；```before```、```until```传交易签名，用于翻页。
+
+##### 签名
+
+```exchange.IO("signMessage", 文本)```用当前钱包对消息签名，返回```{signature, hex, publicKey}```（```signature```为base58）；要签名的内容是二进制数据时传```{hex: 十六进制}```。```exchange.IO("hash", ...)```的摘要算法同样可用。
+
+##### 与以太坊的差异
+
+以下指令在Solana上不可用：```call```、```multicall```、```nonce```、```speedUp```、```cancelTx```、```contracts```、```uniswapV3```、```signTypedData```、```pack```、```encodePacked```、```unpack```。```abi```、```encode```、```decode```的参数是程序地址和IDL，而不是合约地址和ABI。
+
+查询SOL与代币余额，读取账户。
+
+```javascript
+function main() {
+    var usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    var wallet = exchange.IO("address")
+
+    // SOL 余额（标准函数，单位 SOL）
+    Log("账户:", exchange.GetAccount())
+
+    // USDC 余额：最小单位，按精度换算
+    var raw = exchange.IO("api", usdc, "balanceOf", wallet)
+    Log("USDC:", exchange.IO("fromUnits", raw, usdc))
+
+    // mint 账户：代币程序的账户自带解出的字段
+    var mint = exchange.IO("account", usdc)
+    Log("精度:", mint.decoded.decimals, "总供应量:", mint.decoded.supply)
+
+    // 钱包在 USDC 上的关联代币账户
+    Log("ATA:", exchange.IO("ata", wallet, usdc))
+}
+```
+
+登记程序的IDL，读取程序的账户和事件。
+
+```javascript
+function main() {
+    var program = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+    // 只写用到的部分即可；完整的 IDL 可以从程序的代码仓库或区块浏览器取得
+    exchange.IO("abi", program, {
+        accounts: [{name: "BondingCurve", type: {kind: "struct", fields: [
+            {name: "virtualTokenReserves", type: "u64"},
+            {name: "virtualSolReserves", type: "u64"},
+            {name: "realTokenReserves", type: "u64"},
+            {name: "realSolReserves", type: "u64"},
+            {name: "tokenTotalSupply", type: "u64"},
+            {name: "complete", type: "bool"}
+        ]}}],
+        events: [{name: "TradeEvent", fields: [
+            {name: "mint", type: "publicKey"},
+            {name: "solAmount", type: "u64"},
+            {name: "tokenAmount", type: "u64"},
+            {name: "isBuy", type: "bool"},
+            {name: "user", type: "publicKey"},
+            {name: "timestamp", type: "i64"}
+        ]}]
+    })
+
+    // 程序最近的交易及其中的事件
+    var txs = exchange.IO("logs", {address: program, limit: 20})
+    for (var i = 0; i < txs.length; i++) {
+        for (var j = 0; j < txs[i].events.length; j++) {
+            var e = txs[i].events[j]
+            if (e.name != "TradeEvent") {
+                continue
+            }
+            Log(e.data.isBuy ? "买入" : "卖出", e.data.mint, "SOL:", exchange.IO("fromUnits", e.data.solAmount, 9))
+
+            // 这个币的曲线账户：程序派生地址，按 IDL 解出字段
+            var pda = exchange.IO("pda", program, ["bonding-curve", {pubkey: e.data.mint}])
+            var curve = exchange.IO("account", pda.address)
+            Log("曲线账户:", curve.type, curve.decoded)
+            return
+        }
+    }
+}
+```
+
+自己组装指令，模拟后发送交易并等待确认。
+
+```javascript
+function main() {
+    var wallet = exchange.IO("address")
+    // Memo 程序：把一段文本写进交易日志
+    var memo = {
+        program: "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+        accounts: [{pubkey: wallet, signer: true}],
+        data: Encode("raw", "string", "hex", "hello")
+    }
+
+    // 只模拟，不发送
+    var sim = exchange.IO("simulate", memo)
+    Log("模拟:", sim.ok, "计算单元:", sim.unitsConsumed)
+    if (!sim.ok) {
+        Log(sim.message)
+        return
+    }
+
+    // 签名并广播，返回交易签名
+    var sig = exchange.IO("tx", [memo], {priorityFee: 0.0001})
+    Log("签名:", sig)
+
+    // 等待确认
+    var receipt = exchange.IO("waitReceipt", sig)
+    Log(receipt.status, "手续费:", receipt.feeSol, receipt.logs)
 }
 ```
 

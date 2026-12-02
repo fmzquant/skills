@@ -9349,8 +9349,9 @@ fn main() {
 | 指令 | 交易所 |
 | - | - |
 | ```abi``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
+| ```account``` | `Web3` |
 | ```accountId``` | `Futures_Crypto`、`Poloniex` |
-| ```accounts``` | `Futures_Futu`、`Futures_IB` |
+| ```accounts``` | `Futures_Futu`、`Futures_IB`、`Web3` |
 | ```accountType``` | `Bybit`、`Futures_Bybit` |
 | ```address``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_PredictFun`、`Web3` |
 | ```addresses``` | `OKX_DEX` |
@@ -9362,6 +9363,7 @@ fn main() {
 | ```approve``` | `Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX` |
 | ```approveAgent``` | `Futures_Boros` |
 | ```apy``` | `Pendle` |
+| ```ata``` | `Web3` |
 | ```autoTopUp``` | `Futures_Boros` |
 | ```balanceSupportedChains``` | `OKX_DEX` |
 | ```base``` | `Futures_Binance`、`Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`Futures_Polymarket`、`Web3` |
@@ -9416,6 +9418,7 @@ fn main() {
 | ```instrument``` | `Futures_Futu` |
 | ```io``` | `Exchange` |
 | ```isolatedTransfer``` | `Futures_Boros` |
+| ```ix``` | `Web3` |
 | ```key``` | `OKX_DEX`、`Web3` |
 | ```kyberApiKey``` | `KyberSwap` |
 | ```lock``` | `Futures_Futu` |
@@ -9450,8 +9453,9 @@ fn main() {
 | ```oneinchApi``` | `OneInch` |
 | ```orderExpiry``` | `Pendle`、`KyberSwap`、`OneInch` |
 | ```orderId``` | `Futures_IB` |
+| ```pda``` | `Web3` |
 | ```price``` | `Pendle` |
-| ```priorityFee``` | `Jupiter` |
+| ```priorityFee``` | `Jupiter`、`Web3` |
 | ```proxyWalletAddress``` | `Futures_Polymarket` |
 | ```pump.buy``` | `Jupiter` |
 | ```pump.holdings``` | `Jupiter` |
@@ -9460,7 +9464,7 @@ fn main() {
 | ```pump.quote``` | `Jupiter` |
 | ```pump.sell``` | `Jupiter` |
 | ```quote``` | `OKX_DEX` |
-| ```receipt``` | `Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter` |
+| ```receipt``` | `Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`Web3` |
 | ```redeem``` | `Futures_Polymarket` |
 | ```refresh``` | `Futures_Futu` |
 | ```regChain``` | `OKX_DEX` |
@@ -9478,7 +9482,7 @@ fn main() {
 | ```signMessage``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```signTx``` | `OKX_DEX` |
 | ```signTypedData``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
-| ```simulate``` | `Bitget`、`Futures_Bitget`、`Futures_DigiFinex`、`OKEX`、`Futures_OKCoin`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch` |
+| ```simulate``` | `Bitget`、`Futures_Bitget`、`Futures_DigiFinex`、`OKEX`、`Futures_OKCoin`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Web3` |
 | ```slippage``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX` |
 | ```source``` | `Hyperliquid`、`Futures_Hyperliquid` |
 | ```speedUp``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
@@ -9503,6 +9507,7 @@ fn main() {
 | ```trigger.api``` | `Jupiter` |
 | ```trigger.simulate``` | `Jupiter` |
 | ```trigger.vault``` | `Jupiter` |
+| ```tx``` | `Web3` |
 | ```unified``` | `Binance`、`Futures_Binance`、`GateIO`、`Futures_GateIO`、`Futures_HuobiDM` |
 | ```uniswapV3``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```unlock``` | `Futures_Futu` |
@@ -28225,7 +28230,7 @@ fn main() {
 | `Futures_Futu` | 富途证券 | 证券与期货 | Futu |
 | `Futures_IB` | 盈透证券 | 证券与期货 | IB、盈透 |
 | `Exchange` | 通用协议 | 自定义接入 | 自定义交易所、Custom Exchange |
-| `Web3` | Web3 | 自定义接入 | 以太坊、Ethereum、波场、TRON |
+| `Web3` | Web3 | 自定义接入 | 以太坊、Ethereum、波场、TRON、Solana |
 
 ### 能力矩阵
 
@@ -28612,6 +28617,8 @@ fn main() {
 | `Velodrome` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `KyberSwap` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `OneInch` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| **链上与自定义接入** |  |  |  |  |  |  |  |  |
+| `Web3` | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 ### 中心化交易所
 
@@ -39700,31 +39707,31 @@ function main() {
 
 #### Web3
 
-连接EVM链或TRON链的节点（配置项「ChainType」选一条EVM链或TRON），通过```exchange.IO()```的各个指令读写链上数据：注册ABI后调用合约、编码解码、签名、批量查询、事件日志、发送交易和管理nonce等。EVM侧使用节点的JSON-RPC，节点所在的链由节点决定（Ethereum、BNB Smart Chain、Base、Arbitrum等任意EVM链）；TRON侧使用全节点的HTTP接口（```/wallet/*```）。
+连接EVM链、TRON链或Solana的节点（配置项「ChainType」选一条EVM链、TRON或Solana），通过```exchange.IO()```的各个指令读写链上数据：注册ABI后调用合约、编码解码、签名、批量查询、事件日志、发送交易和管理nonce等。EVM侧使用节点的JSON-RPC，节点所在的链由节点决定（Ethereum、BNB Smart Chain、Base、Arbitrum等任意EVM链）；TRON侧使用全节点的HTTP接口（```/wallet/*```）；Solana侧使用节点的JSON-RPC，程序的接口描述是Anchor IDL，各指令在Solana上的用法见用户指南「进阶专题」中Web3一章的Solana页。
 
 标准交易函数中只支持```exchange.GetAssets()```、```exchange.GetAccount()```（钱包的原生币余额）。在去中心化交易所兑换代币请使用Uniswap交易所对象：它可以直接使用```exchange.GetTicker()```、```exchange.CreateOrder()```等标准函数。
 
 ##### 名称与配置
 
-```exchange.GetName()```：```Web3```（自定义接入）；别名：以太坊、Ethereum、波场、TRON。
+```exchange.GetName()```：```Web3```（自定义接入）；别名：以太坊、Ethereum、波场、TRON、Solana。
 
 | 配置项 | 必填 | 默认值 | 说明 |
 | - | - | - | - |
 | 链 | 是 | ```ETH``` | EVM链选Ethereum、BNB Chain、Base、Arbitrum、OP Mainnet、Polygon、Avalanche C-Chain、Unichain之一时自动填入该链的公共节点；其它EVM链选「Other EVM」并自己填节点地址；TRON为波场。（详见表下） |
-| 钱包私钥 | 是 | — | 钱包私钥（十六进制，```0x```前缀可选）。只读用法可以不填，运行中可用```exchange.IO("key", ...)```切换。 |
+| 钱包私钥 | 是 | — | 钱包私钥（十六进制，```0x```前缀可选）。只读用法可以不填，运行中可用```exchange.IO("key", ...)```切换。Solana为钱包导出的base58私钥，或密钥文件中的JSON字节数组。 |
 | 节点地址 | 否 | ```https://ethereum-rpc.publicnode.com,https://eth.drpc.org``` | EVM为JSON-RPC节点地址，多个节点用逗号分隔互为备用；不填时用所选链的公共节点（「Other EVM」必须填）。（详见表下） |
-| 节点认证 | 否 | — | EVM：```Header-Name: value```形式的请求头，或Basic认证值；TRON：作为```TRON-PRO-API-KEY```请求头发送。 |
+| 节点认证 | 否 | — | EVM：```Header-Name: value```形式的请求头，或Basic认证值；TRON：作为```TRON-PRO-API-KEY```请求头发送。Solana不使用。 |
 
 表中长说明的其余部分：
 
-- 链：EVM上具体连的是哪条链仍以节点的chainId为准（选项只决定缺省节点），所以存量配置「ETH + 自填节点」照旧可连任意EVM链。可选：```Ethereum```、```BNB Chain```、```Base```、```Arbitrum```、```OP Mainnet```、```Polygon```、```Avalanche C-Chain```、```Unichain```、```Other EVM (custom RPC)```、```TRON```
-- 节点地址：公共节点限流较严，频繁调用或要查历史日志时请换成自己的节点。TRON为全节点HTTP地址（只能一个，不填为```https://api.trongrid.io```，旧的gRPC地址会换成对应的HTTP地址）。
+- 链：EVM上具体连的是哪条链仍以节点的chainId为准（选项只决定缺省节点），所以存量配置「ETH + 自填节点」照旧可连任意EVM链。Solana连接Solana节点。可选：```Ethereum```、```BNB Chain```、```Base```、```Arbitrum```、```OP Mainnet```、```Polygon```、```Avalanche C-Chain```、```Unichain```、```Other EVM (custom RPC)```、```TRON```、```Solana```
+- 节点地址：公共节点限流较严，频繁调用或要查历史日志时请换成自己的节点。TRON为全节点HTTP地址（只能一个，不填为```https://api.trongrid.io```，旧的gRPC地址会换成对应的HTTP地址）。Solana为节点的JSON-RPC地址，可以填写多个互为备用，节点服务商的Key一般写在地址中。
 
 ##### 交易对与合约代码
 
 交易对示例：```ETH_USDT```
 
-交易对不参与链上操作，任意```BASE_QUOTE```形式都可以设置。合约、代币用地址指定：EVM为```0x```开头的地址，TRON为```T```开头的地址。
+交易对不参与链上操作，任意```BASE_QUOTE```形式都可以设置。合约、代币用地址指定：EVM为```0x```开头的地址，TRON为```T```开头的地址，Solana为base58地址。
 
 ##### 专属IO指令
 
@@ -39734,7 +39741,7 @@ function main() {
 | ```api``` | address \| "eth" \| "tron", method, ...args[, options] | 第一个参数为合约地址时调用合约方法：只读方法（```view```、```pure```）返回解码后的值，写方法签名并广播后返回交易哈希（```options```可设```gasLimit```、```gasPrice```、```nonce```、```dryRun```）。见子页`exchange.IO("api", ...)`。 | — |
 | ```call``` | address, method \| calldata, ...args[, options] | 以```eth_call```模拟执行合约的任意方法（包括写方法），不签名、不广播、不消耗gas，用于询价、交易预演；```options```为```{from, value, block, gasLimit}```。仅EVM。见子页`exchange.IO("call", ...)`。 | 方法名调用返回解码后的值（没有返回值时为```true```）；calldata调用返回原始返回数据（十六进制字符串）。 |
 | ```multicall``` | calls[, options] | 通过Multicall3合约在同一区块状态上一次读取多个合约调用，```calls```每项为```[合约地址, 方法, ...参数]```；```options```为```{allowFailure, block, multicall}```。见子页`exchange.IO("multicall", ...)`。 | 与```calls```顺序一致的结果数组。默认任何一项失败都整体报错（带序号与原因）；```allowFailure```为```true```时失败项为空值。 |
-| ```logs``` | query | 查询合约的事件日志（```eth_getLogs```）并按ABI解码；```query```为```{address, event, filter, fromBlock, toBlock, topics, blockHash}```。仅EVM。见子页`exchange.IO("logs", ...)`。 | 日志数组，能解码时每项另有```event```、```args```。 |
+| ```logs``` | query | 查询合约的事件日志（```eth_getLogs```）并按ABI解码；```query```为```{address, event, filter, fromBlock, toBlock, topics, blockHash}```。见子页`exchange.IO("logs", ...)`。 | 日志数组，能解码时每项另有```event```、```args```。 |
 | ```waitReceipt``` | txHash[, options] | 等待交易上链并达到确认数，```options```为```{timeout, confirmations, interval}```：```timeout```、```interval```单位为毫秒，默认120000（范围1000到600000）、1500，```confirmations```默认1。见子页`exchange.IO("waitReceipt", ...)`。 | 交易回执（```status```为数字，```events```为解码后的事件）；超时报错并返回空值。 |
 | ```nonce``` | ["sync" \| number] | 查看发送交易使用的nonce计数；传```sync```按节点的pending计数重新同步，传数字设置本地下一个nonce。仅EVM。见子页`exchange.IO("nonce", ...)`。 | ```{address, latest, pending, local}```（数值均为字符串；还没有发送过交易时```local```为空值）。 |
 | ```speedUp``` | txHash[, options] | 给还未上链的交易加价重发（同nonce，接收地址、金额、调用数据和gas上限不变）；```options```为```{multiplier, dryRun}```，```multiplier```范围1.1到10，默认1.125。仅EVM。见子页`exchange.IO("speedUp", ...)`。 | 替换交易的哈希；```dryRun```时返回替换交易的内容。 |
@@ -39743,7 +39750,7 @@ function main() {
 | ```encodePacked``` | dataFormat, ...args | 按类型表做紧凑编码（同Solidity的```abi.encodePacked```）。见子页`exchange.IO("encodePacked", ...)`。 | 不带```0x```的十六进制字符串。 |
 | ```decode``` | dataFormat, data | 按类型表解码十六进制数据。见子页`exchange.IO("decode", ...)`。 | 只有一个类型时直接返回值，多个类型时返回数组。 |
 | ```hash``` | algo, inputFormat, outputFormat, data[, keyFormat, key] | 计算哈希摘要、HMAC，或用配置的私钥签名等，参数与`Encode`函数相同；常用于计算```keccak256```。见子页`exchange.IO("hash", ...)`。 | — |
-| ```key``` | privateKey | 切换交易所对象使用的私钥（十六进制，```0x```前缀可选）；私钥无效时报错，不切换。不能并发切换。见子页`exchange.IO("key", ...)`。 | — |
+| ```key``` | privateKey | 切换交易所对象使用的私钥（十六进制，```0x```前缀可选）；私钥无效时报错，不切换。不能并发切换。Solana为钱包导出的base58私钥或JSON字节数组。见子页`exchange.IO("key", ...)`。 | — |
 | ```sign``` | hash[, key] | 用secp256k1私钥对32字节哈希签名（不再做哈希），用于EIP-712等链下签名；不传```key```时用配置的私钥。见子页`exchange.IO("sign", ...)`。 | ```{r, s, v, signature, vs}```（```v```为27或28，```vs```为EIP-2098紧凑签名）。 |
 | ```signTypedData``` | typedData[, key] \| domain, types, message[, key] | 按EIP-712对结构化数据签名，一步完成类型哈希、域分隔符、结构体哈希和摘要计算。见子页`exchange.IO("signTypedData", ...)`。 | 同```sign```，另有```digest```（EIP-712摘要）。 |
 | ```signMessage``` | message[, key] | 按EIP-191（```personal_sign```）对消息签名；字符串按UTF-8签名，原始字节传```{hex: "0x..."}```。见子页`exchange.IO("signMessage", ...)`。 | 同```sign```，另有```digest```（EIP-191消息哈希）。 |
@@ -39751,9 +39758,22 @@ function main() {
 | ```fromUnits``` | amount, decimals | 把链上整数换算为可读数量，按字符串精确计算；```decimals```同```toUnits```。见子页`exchange.IO("fromUnits", ...)`。 | 十进制字符串（去掉末尾的0）。 |
 | ```uniswapV3``` | fn, ...args | 集中流动性计算：```tickToPrice```、```priceToTick```、```sqrtPriceToPrice```、```tickToSqrtPrice```、```sqrtPriceToTick```、```nearestUsableTick```、```amountsForLiquidity```、```liquidityForAmounts```；精度参数可以是数字或代币地址。见子页`exchange.IO("uniswapV3", ...)`。 | — |
 | ```contracts``` | [chainId] | 当前链（或指定链）的常用合约地址：主流代币、Multicall3、Permit2，以及Uniswap V3、PancakeSwap V3的Factory、路由、QuoterV2、头寸管理合约。见子页`exchange.IO("contracts", ...)`。 | ```{chainId, name, wrappedNative, tokens, multicall3, permit2, uniswapV3, pancakeV3}``` |
-| ```address``` | [key] | 配置的钱包地址（EVM为```0x```开头的小写地址，TRON为```T```开头的地址）；传入私钥时返回该私钥的地址，不切换私钥。见子页`exchange.IO("address")`。 | — |
-| ```base``` | [address] | 查询或设置RPC节点地址。EVM支持多个节点互为备用（数组或逗号分隔），每个节点第一次使用时核对chainId；TRON只支持一个全节点HTTP地址，旧的gRPC地址```grpc.trongrid.io:50051```等换成对应的HTTP地址。见子页`exchange.IO("base", ...)`。 | 设置前的节点地址；不传参数时返回当前地址。 |
-| ```sendBase``` | [url] | 设置只用来广播交易的节点（Flashbots Protect、MEV Blocker等私有交易通道），读取、查nonce、估算gas仍用配置的节点；传空字符串清除。仅EVM。见子页`exchange.IO("sendBase", ...)`。 | 设置前的发送节点地址，未设置时为空字符串。 |
+| ```address``` | [key] | 配置的钱包地址（EVM为```0x```开头的小写地址，TRON为```T```开头的地址，Solana为base58地址）；传入私钥时返回该私钥的地址，不切换私钥。见子页`exchange.IO("address")`。 | — |
+| ```base``` | [address] | 查询或设置RPC节点地址。见子页`exchange.IO("base", ...)`。 | 设置前的节点地址；不传参数时返回当前地址。 |
+| ```sendBase``` | [url] | 设置只用来广播交易的节点（Flashbots Protect、MEV Blocker等私有交易通道），读取、查nonce、估算gas仍用配置的节点；传空字符串清除。TRON不支持。见子页`exchange.IO("sendBase", ...)`。 | 设置前的发送节点地址，未设置时为空字符串。 |
+| ```tx``` | instructions[, options] | 仅Solana。（详见表下） | 交易签名；```dryRun```时返回```{signature, raw}```。 |
+| ```simulate``` | instructions[, options] | 仅Solana。只在节点上模拟执行指令，不签名、不广播；```options```为```{payer}```，指定模拟时的付款账户。 | ```{ok, err, message, logs, events, unitsConsumed, txBytes}``` |
+| ```ix``` | programId, instruction, accounts, ...args | 仅Solana。按登记的IDL生成一条指令，不发送；用于和其它指令一起传给```tx```。 | ```{program, accounts, data}``` |
+| ```account``` | address | 仅Solana。读取一个账户；代币账户、mint和已登记IDL的程序的账户另有```type```、```decoded```。 | ```{address, lamports, owner, executable, space, data}```，账户不存在时为空值。 |
+| ```accounts``` | addresses | 仅Solana。一次读取多个账户。 | 与```addresses```顺序一致的数组，每项同```account```。 |
+| ```pda``` | programId, seeds | 仅Solana。计算程序派生地址；种子可以是字符串、```{pubkey}```、```{hex}```、```{u8}```到```{u64}```或字节数组。 | ```{address, bump}``` |
+| ```ata``` | owner, mint[, tokenProgram] | 仅Solana。钱包在某个代币上的关联代币账户地址。 | — |
+| ```receipt``` | signature | 仅Solana。立即查询一笔交易的结果，不等待确认。 | 字段同```waitReceipt```；交易还查不到时为空值。 |
+| ```priorityFee``` | [sol] | 仅Solana。查询或设置一笔交易优先费的上限，单位SOL，默认0.001，0表示不加优先费。 | 设置前的上限。 |
+
+表中长说明的其余部分：
+
+- ```tx```：把一条或多条指令（```{program, accounts, data}```）组成一笔交易，先模拟、再签名并广播；```options```为```{priorityFee, computeUnits, signers, dryRun}```。模拟失败时报错，不发送。
 
 通用指令```currency```见`exchange.IO`。
 
@@ -39764,6 +39784,7 @@ function main() {
 ##### 注意事项
 
 - ```exchange.GetAssets()```返回钱包的原生币余额：EVM按节点的chainId确定币名（ETH、BNB、POL、AVAX等，认不出的链报错），TRON为TRX；```exchange.GetAccount()```按当前交易对从中取值（例如交易对为```ETH_USDT```时```Stocks```为ETH余额）。代币余额用```exchange.IO("api", 代币地址, "balanceOf", 地址)```查询。
+- Solana上```exchange.GetAssets()```、```exchange.GetAccount()```返回钱包的SOL余额；代币余额用```exchange.IO("api", mint地址, "balanceOf", 钱包地址)```查询。```call```、```multicall```、```nonce```、```speedUp```、```cancelTx```、```contracts```、```uniswapV3```、```signTypedData```、```encodePacked```在Solana上不可用。
 
 ##### exchange.IO("abi", ...)
 

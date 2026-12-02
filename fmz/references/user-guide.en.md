@@ -4768,7 +4768,7 @@ On-chain trading: which exchange object to use.
 | Swap tokens on DEXs of EVM chains | ```Uniswap``` (Uniswap, PancakeSwap, Aerodrome), ```KyberSwap```, ```OneInch``` (1inch) | Trade with the spot trading functions; see `EVM On-chain Swaps (Uniswap, KyberSwap, 1inch)` |
 | Swap tokens on Solana | ```Jupiter``` | See `Solana Swaps (Jupiter)` |
 | Swap on several chains through the OKX DEX aggregator | ```OKX_DEX``` | Mnemonic phrase; pairs are ```{chainIndex}:{token}_USD``` (case-sensitive token names); see `OKX_DEX` |
-| Read on-chain data, call smart contracts, send custom transactions | ```Web3``` | Supports Ethereum and other EVM-compatible chains (see `Ethereum (EVM)`) and TRON (see `TRON`) |
+| Read on-chain data, call smart contracts, send custom transactions | ```Web3``` | Supports Ethereum and other EVM-compatible chains (see `Ethereum (EVM)`), TRON (see `TRON`) and Solana (see `Solana`) |
 
 On-chain exchanges such as Hyperliquid, Lighter, EdgeX, Aster and Polymarket are used with the standard trading functions just like centralized exchanges; for their configuration see the exchange pages under `Decentralized Exchanges` and `Prediction Markets` in the syntax manual.
 
@@ -5245,6 +5245,215 @@ function main() {
     Log("name:", exchange.IO("decode", "string", ret.returnData[0]))
     Log("decimals:", exchange.IO("decode", "uint8", ret.returnData[1]))
     Log("balanceOf:", exchange.IO("decode", "uint256", ret.returnData[2]))
+}
+```
+
+See also: `Web3`, `exchange.IO`
+
+#### Solana
+
+With ```ChainType``` set to ```Solana```, the Web3 exchange object connects to a Solana node. Command names and usage follow `Ethereum (EVM)` wherever possible: ```exchange.IO("api", ...)``` calls node methods, tokens and programs, ```abi``` registers a program's interface description, and ```waitReceipt``` waits for a transaction to be confirmed. On Solana the interface description of a program is its Anchor IDL, the counterpart of an ABI on Ethereum.
+
+##### Configure the exchange object
+
+- ```ChainType```: Choose ```Solana```
+- ```Private Key```: The base58 private key exported by the wallet, or the JSON byte array from a key file. The key can be deployed locally on the docker, see `Key Security`
+- ```Rpc Address```: HTTP address of a Solana node. Several addresses separated by commas fail over to each other; when left empty, public nodes are used. A node provider's key usually goes into the address itself
+- ```Rpc Api Key```: Not used on Solana
+
+While running, ```exchange.IO("base", nodeAddress)``` switches the node, ```exchange.IO("key", privateKey)``` switches the wallet, and ```exchange.IO("address")``` returns the current wallet address. The standard functions ```exchange.GetAccount()``` and ```exchange.GetAssets()``` return the wallet's SOL balance.
+
+##### Calling node methods
+
+```exchange.IO("api", "sol", method, ...params)``` calls a JSON-RPC method of the node. Parameters are given in the order of the node API, and the ```result``` of the node's response is returned:
+
+```javascript
+exchange.IO("api", "sol", "getSlot")
+exchange.IO("api", "sol", "getBalance", "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1")   // {context: {...}, value: lamports}
+exchange.IO("api", "sol", "getProgramAccounts", programAddress, {encoding: "base64", filters: [{dataSize: 165}]})
+```
+
+```exchange.IO("api", "sol", "send", recipient, amount)``` transfers SOL from the current wallet. The amount is in lamports (1 SOL = 1000000000 lamports); the transaction signature is returned.
+
+##### SPL tokens
+
+A token is identified by its mint address and is called the same way as an ERC20 token. Both token programs, Token and Token-2022, are supported:
+
+| Call | Description |
+| - | - |
+| ```exchange.IO("api", mint, "decimals")``` | Decimals |
+| ```exchange.IO("api", mint, "totalSupply")``` | Total supply (smallest unit, string) |
+| ```exchange.IO("api", mint, "balanceOf", walletAddress)``` | Amount held by that wallet (smallest unit, string); without an address, the current wallet is queried |
+| ```exchange.IO("api", mint, "transfer", recipientWallet, amount)``` | Transfers tokens; the amount is in the smallest unit. If the recipient has no account for this token yet, one is created automatically (the rent is paid by the current wallet). Returns the transaction signature |
+
+```exchange.IO("toUnits", amount, decimalsOrMint)``` and ```exchange.IO("fromUnits", amount, decimalsOrMint)``` convert between readable amounts and the smallest unit; the result is a string.
+
+##### Reading accounts
+
+```exchange.IO("account", address)``` reads an account and returns ```{address, lamports, owner, executable, space, data}```, where ```data``` is the account data in base64; ```null``` is returned when the account does not exist. Token accounts, mints, and accounts of programs with a registered IDL also carry ```type``` (the account type) and ```decoded``` (the decoded fields). ```exchange.IO("accounts", [address, ...])``` reads several accounts at once.
+
+```exchange.IO("pda", programAddress, [seed, ...])``` computes a program derived address and returns ```{address, bump}```. A seed can be a string (its UTF-8 bytes), ```{pubkey: address}```, ```{hex: hexString}```, ```{u8: number}``` (also ```u16```, ```u32```, ```u64```, little-endian) or a byte array. ```exchange.IO("ata", walletAddress, mint)``` returns the wallet's associated token account address for that token.
+
+##### Calling programs
+
+First register the program's Anchor IDL with ```exchange.IO("abi", programAddress, IDL)``` (a JSON string or an object; both the old and the new IDL formats are supported), then call an instruction with ```exchange.IO("api", programAddress, instructionName, accounts, ...args)```: the transaction is signed and broadcast, and its signature is returned.
+
+- The accounts argument is an object ```{accountName: address}```; account names and instruction names can be written in camelCase or snake_case. These accounts can be omitted: accounts whose address is given in the IDL, common system accounts (```systemProgram```, ```tokenProgram```, ```associatedTokenProgram```, ```rent``` and so on), accounts that must sign (the current wallet by default), and optional accounts. Accounts beyond those in the IDL go into the ```remainingAccounts``` array
+- Arguments are given in the order of the IDL, or as a single object keyed by argument name
+- An options object can follow as the last argument; see the next section
+
+How arguments and decoded fields map to JSON:
+
+| IDL type | JSON |
+| - | - |
+| ```bool```, ```u8```~```u32```, ```i8```~```i32```, ```f32```, ```f64``` | Boolean, number |
+| ```u64```, ```i64```, ```u128```, ```i128``` | Decoded as a decimal string; as an argument, a number or a string |
+| ```pubkey``` | Address |
+| ```string``` | String |
+| ```bytes```, ```[u8; N]``` | Hex string |
+| ```vec```, arrays | Array |
+| ```option``` | ```null``` or the value |
+| Struct | Object |
+| Enum | ```{variantName: fields}```; a variant without fields can be written as just its name in arguments |
+
+```exchange.IO("encode", programAddress, instructionName, ...args)``` returns the instruction data (hex). ```exchange.IO("decode", programAddress, data)``` decodes account, event or instruction data with the registered IDL and returns ```{kind, name, data}```; the data can be a hex string or ```{base64: ...}```. ```exchange.IO("decode", programAddress, typeName, data)``` decodes with the given account type or custom type.
+
+##### Building transactions yourself
+
+```exchange.IO("tx", instructions, options)``` puts one instruction or an array of instructions into a transaction, signs and broadcasts it, and returns the transaction signature. An instruction has the form ```{program, accounts, data}```: the elements of ```accounts``` are addresses or ```{pubkey, signer, writable}```; ```data``` is a hex string, a byte array or ```{base64: ...}```. ```exchange.IO("ix", programAddress, instructionName, accounts, ...args)``` builds such an instruction from the IDL, so that it can be combined with other instructions in one transaction.
+
+```exchange.IO("simulate", instructions, options)``` only simulates on the node and returns ```{ok, err, message, logs, events, unitsConsumed, txBytes}```; the option ```{payer: address}``` sets the paying account for the simulation.
+
+Every transaction (including the transfers, token transfers and program calls above) is simulated before it is sent; if the simulation fails, an error is reported and nothing is sent. The compute unit limit is set from the simulated usage. The priority fee follows recent on-chain levels and does not exceed a cap per transaction; the cap is 0.001 SOL by default and is changed with ```exchange.IO("priorityFee", amount)``` (in SOL; 0 means no priority fee). The options object can contain:
+
+| Option | Description |
+| - | - |
+| ```priorityFee``` | Priority fee cap for this transaction (SOL) |
+| ```computeUnits``` | Compute unit limit; when given, the transaction is not simulated first |
+| ```signers``` | Array of private keys of additional signers (for example the key of a newly created account) |
+| ```dryRun``` | With ```true```, the transaction is signed but not broadcast, and ```{signature, raw}``` is returned, where ```raw``` is the transaction in base64 |
+
+A transaction cannot exceed 1232 bytes, and address lookup tables are not supported. ```exchange.IO("sendBase", nodeAddress)``` sets a node that is used only for broadcasting transactions; reads still go to the ```base``` nodes.
+
+##### Transaction results and events
+
+The commands that send a transaction return the signature without waiting for confirmation. ```exchange.IO("waitReceipt", signature, {timeout: milliseconds})``` waits until the transaction is confirmed and returns its result (up to 120 seconds by default); it reports an error when the transaction expires or is not confirmed in time. ```exchange.IO("receipt", signature)``` queries immediately and returns ```null``` while the transaction cannot be found yet. Fields of the result:
+
+| Field | Description |
+| - | - |
+| ```status``` | ```success``` or ```failed``` |
+| ```err```, ```message``` | The on-chain error and its explanation; ```null``` on success |
+| ```slot```, ```blockTime``` | Slot and time (seconds) |
+| ```fee```, ```feeSol``` | Fee (lamports, SOL) |
+| ```computeUnits``` | Compute units consumed |
+| ```events``` | Events emitted by programs with a registered IDL, each as ```{program, name, data}``` |
+| ```logs``` | Program logs |
+
+```exchange.IO("logs", {address: address, limit: count})``` returns the results (same format as above) of the most recent transactions involving that address, which can be used to read a program's events. ```limit``` defaults to 10 and is at most 50; each transaction takes one node request. ```before``` and ```until``` take transaction signatures for paging.
+
+##### Signing
+
+```exchange.IO("signMessage", text)``` signs a message with the current wallet and returns ```{signature, hex, publicKey}``` (```signature``` is base58); pass ```{hex: hexString}``` to sign binary data. The digest algorithms of ```exchange.IO("hash", ...)``` are available as well.
+
+##### Differences from Ethereum
+
+These commands are not available on Solana: ```call```, ```multicall```, ```nonce```, ```speedUp```, ```cancelTx```, ```contracts```, ```uniswapV3```, ```signTypedData```, ```pack```, ```encodePacked```, ```unpack```. ```abi```, ```encode``` and ```decode``` take a program address and an IDL instead of a contract address and an ABI.
+
+Query SOL and token balances, read accounts.
+
+```javascript
+function main() {
+    var usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    var wallet = exchange.IO("address")
+
+    // SOL balance (standard function, in SOL)
+    Log("Account:", exchange.GetAccount())
+
+    // USDC balance: smallest unit, converted by decimals
+    var raw = exchange.IO("api", usdc, "balanceOf", wallet)
+    Log("USDC:", exchange.IO("fromUnits", raw, usdc))
+
+    // The mint account: accounts of the token programs come with decoded fields
+    var mint = exchange.IO("account", usdc)
+    Log("Decimals:", mint.decoded.decimals, "Total supply:", mint.decoded.supply)
+
+    // The wallet's associated token account for USDC
+    Log("ATA:", exchange.IO("ata", wallet, usdc))
+}
+```
+
+Register a program's IDL, read the program's accounts and events.
+
+```javascript
+function main() {
+    var program = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+    // Only the parts in use are needed; the full IDL is available from the program's repository or a block explorer
+    exchange.IO("abi", program, {
+        accounts: [{name: "BondingCurve", type: {kind: "struct", fields: [
+            {name: "virtualTokenReserves", type: "u64"},
+            {name: "virtualSolReserves", type: "u64"},
+            {name: "realTokenReserves", type: "u64"},
+            {name: "realSolReserves", type: "u64"},
+            {name: "tokenTotalSupply", type: "u64"},
+            {name: "complete", type: "bool"}
+        ]}}],
+        events: [{name: "TradeEvent", fields: [
+            {name: "mint", type: "publicKey"},
+            {name: "solAmount", type: "u64"},
+            {name: "tokenAmount", type: "u64"},
+            {name: "isBuy", type: "bool"},
+            {name: "user", type: "publicKey"},
+            {name: "timestamp", type: "i64"}
+        ]}]
+    })
+
+    // The program's most recent transactions and the events in them
+    var txs = exchange.IO("logs", {address: program, limit: 20})
+    for (var i = 0; i < txs.length; i++) {
+        for (var j = 0; j < txs[i].events.length; j++) {
+            var e = txs[i].events[j]
+            if (e.name != "TradeEvent") {
+                continue
+            }
+            Log(e.data.isBuy ? "Buy" : "Sell", e.data.mint, "SOL:", exchange.IO("fromUnits", e.data.solAmount, 9))
+
+            // The curve account of this coin: a program derived address, decoded with the IDL
+            var pda = exchange.IO("pda", program, ["bonding-curve", {pubkey: e.data.mint}])
+            var curve = exchange.IO("account", pda.address)
+            Log("Curve account:", curve.type, curve.decoded)
+            return
+        }
+    }
+}
+```
+
+Build an instruction yourself, simulate it, then send the transaction and wait for confirmation.
+
+```javascript
+function main() {
+    var wallet = exchange.IO("address")
+    // The Memo program writes a piece of text into the transaction log
+    var memo = {
+        program: "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+        accounts: [{pubkey: wallet, signer: true}],
+        data: Encode("raw", "string", "hex", "hello")
+    }
+
+    // Simulate only; nothing is sent
+    var sim = exchange.IO("simulate", memo)
+    Log("Simulation:", sim.ok, "Compute units:", sim.unitsConsumed)
+    if (!sim.ok) {
+        Log(sim.message)
+        return
+    }
+
+    // Sign and broadcast; the transaction signature is returned
+    var sig = exchange.IO("tx", [memo], {priorityFee: 0.0001})
+    Log("Signature:", sig)
+
+    // Wait for confirmation
+    var receipt = exchange.IO("waitReceipt", sig)
+    Log(receipt.status, "Fee:", receipt.feeSol, receipt.logs)
 }
 ```
 
