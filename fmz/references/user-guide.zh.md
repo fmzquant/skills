@@ -250,12 +250,13 @@ Polymarket、predict.fun的模拟交易规则如下：买入时须全额支付�
 
 | 交易所 | 可以使用的指令 |
 | - | - |
-| Uniswap、PancakeSwap、Aerodrome、Velodrome、KyberSwap | 代币```token```、```contracts```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```（KyberSwap没有LP指令）；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.status```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```deadline```、```gasMultiplier```等设置 |
-| Jupiter | 代币```token```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```；Pump.fun查询```pump.new```、```pump.info```、```pump.quote```；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.status```；```receipt```；```slippage```、```priorityFee```、```dexes```、```rps```等设置 |
-| Pendle | ```market```、```apy```、```price```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```gasMultiplier```、```orderExpiry```等设置 |
+| Uniswap、PancakeSwap、Aerodrome、Velodrome、KyberSwap | 钱包地址```address```；代币```token```、```contracts```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```（KyberSwap没有LP指令）；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.status```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```deadline```、```gasMultiplier```等设置 |
+| Jupiter | 钱包地址```address```；代币```token```；报价与选路```route```；池子与建仓计划```lp.pools```、```lp.select```、```lp.pool```、```lp.ticks```、```lp.plan```；Pump.fun查询```pump.new```、```pump.info```、```pump.quote```；跨链查询```bridge.chains```、```bridge.tokens```、```bridge.quote```、```bridge.status```；```receipt```；```slippage```、```priorityFee```、```dexes```、```rps```等设置 |
+| Pendle | 钱包地址```address```；```market```、```apy```、```price```；合约只读调用与编解码```abi```、```call```、```multicall```、```logs```、```encode```、```decode```、```toUnits```、```fromUnits```、```uniswapV3```，以及```api```的只读方法；```receipt```；```slippage```、```gasMultiplier```、```orderExpiry```等设置 |
 | Hyperliquid（现货与合约） | ```api```读取```/info```；```walletAddress```、```vaultAddress```、```source```、```expiresAfter```，合约另有```dex``` |
 
-- 模拟交易账户不配置钱包，需要钱包地址或钱包余额的指令不可用：```address```、```simulate```、```lp.simulate```、```bridge.quote```、```bridge.simulate```、```dca.simulate```、```trigger.simulate```。
+- 模拟交易账户不配置钱包。托管者为每个模拟交易账户生成一个固定的钱包地址，重启实盘和调用```exchange.IO("paper.reset")```都不会改变它；```address```返回这个地址，```bridge.quote```用它询价。这个地址没有私钥，不要向它转入资产，转入的资产无法取回。
+- 生成的地址在链上没有余额，按钱包余额模拟执行的指令不可用：```simulate```、```lp.simulate```、```bridge.simulate```、```dca.simulate```、```trigger.simulate```。
 - ```lp.plan```在模拟交易账户中按「只持有计价币、且数量充足」来计划：返回的```haveBase```为0，```haveQuote```为预算的2倍，区间、所需数量和需要兑换的数量照常给出。
 - 发送交易、签名和读取钱包真实持仓的指令仍然拒绝：转账、包装与解包、添加或移除流动性、领取手续费、跨链发送、```pump.buy```、```pump.sell```、定投的创建与取消、合约的写入方法、签名，以及```lp.positions```、```pump.holdings```、```dca.list```、```trigger.vault```。Hyperliquid的```api```只能读取```/info```。
 
