@@ -533,8 +533,8 @@ interface IExchange {
     GetContractType(): string;
 
     /**
-     * Set contract type (futures), must be set before calling trading interfaces
-     * @param symbol - Contract type:
+     * Set the contract (futures) before calling trading interfaces. Pass the contract code alone: "swap" (perpetual), "quarter", "next_quarter", "this_week", "next_week" — for BTC_USDT.swap that is "swap"; a full symbol is not accepted
+     * @param contractType - Contract type:
      *   - "swap": Perpetual contract
      *   - "quarter": Quarterly contract
      *   - "next_quarter": Next quarter contract
@@ -547,7 +547,7 @@ interface IExchange {
      * exchange.SetContractType("quarter");   // Set to quarterly contract
      * ```
      */
-    SetContractType(symbol: string): any;
+    SetContractType(contractType: string): any;
 
     /**
      * Set leverage multiplier (futures)
@@ -568,7 +568,7 @@ interface IExchange {
     SetMarginLevel(symbol: string, num: number): void;
 
     /**
-     * Set futures trading direction, must be set before placing orders.
+     * Set the direction of the next Buy()/Sell() (futures): "buy" open long, "sell" open short, "closebuy" close long, "closesell" close short.
      *
      * Discouraged: prefer `CreateOrder`, which takes the side directly, so no `SetDirection` is needed.
      * @param s - Trading direction:
@@ -685,7 +685,7 @@ interface IExchange {
     Buy(price: number, amount: number, ...extra: any[]): string | number | null;
 
     /**
-     * Generic order function, supports specifying trading pair and direction without prior SetDirection
+     * Place an order on any symbol with the side given directly, no SetDirection needed. side: "buy" / "sell" (spot; on futures open long / open short), "closebuy" / "closesell" (futures: close long / close short); price -1 = market order
      * side parameter can have options attached, separated by semicolon, e.g. "buy;{\"timeInForce\":\"GTC\"}"
      * @param symbol - Trading pair symbol, e.g. "BTC_USDT" (spot) or "BTC_USDT.swap" (futures)
      * @param side - Order direction: "buy"(buy), "sell"(sell), "closebuy"(close long), "closesell"(close short)

@@ -794,7 +794,7 @@ class IExchange:
         ...
 
     def CreateOrder(self, symbol: str, side: str, price: float, amount: float, *args: Any) -> Optional[IOrderId]:
-        """在任意品种上按指定方向下单（不需要 ``SetCurrency()`` / ``SetDirection()``）。
+        """在任意品种上按指定方向下单，不需要 ``SetCurrency()`` / ``SetDirection()``。side：``"buy"`` / ``"sell"``（现货买卖；期货为开多 / 开空）、``"closebuy"`` / ``"closesell"``（期货平多 / 平空）；price 传 ``-1`` 为市价单。
 
         Args:
             symbol: 品种代码，例如 ``"BTC_USDT"`` 或 ``"BTC_USDT.swap"``；``""`` 为当前品种。
@@ -1010,12 +1010,14 @@ class IExchange:
         """旧名称，同 ``GetPositions()``。"""
         ...
 
-    def SetContractType(self, symbol: str, *args: Any) -> Optional[dict[str, Any]]:
-        """设置当前合约（期货）。现货交易所对象不支持。
+    def SetContractType(self, contractType: str, *args: Any) -> Optional[dict[str, Any]]:
+        """设置当前合约（期货），只传合约代码：``"swap"``（永续）、``"quarter"``、``"next_quarter"``、``"this_week"``——BTC_USDT.swap 就传 ``"swap"``；也可以传 ``"BTC_USDT.swap"``，连交易对一起切。
+
+        现货交易所对象不支持。
 
         Args:
-            symbol: 合约代码，例如 ``"swap"``（永续）、``"quarter"``、``"next_quarter"``、``"this_week"``、``"next_week"``、
-                交易所原生合约代码，或 ``"BTC_USDT.swap"``（同时切换交易对与合约）。
+            contractType: 合约代码，例如 ``"swap"``（永续）、``"quarter"``、``"next_quarter"``、``"this_week"``、``"next_week"``、
+                交易所原生合约代码，或完整的品种代码 ``"BTC_USDT.swap"``（同时切换交易对与合约；数字货币期货，实盘与回测都支持）。
 
         Returns:
             交易所合约，例如 ``{"InstrumentID": "BTCUSD_230630", "instrument": "BTCUSD_230630"}``；
@@ -1045,7 +1047,7 @@ class IExchange:
         ...
 
     def SetDirection(self, direction: str, hedgeFlag: str = ...) -> None:
-        """设置下一次 ``Buy()`` / ``Sell()`` 的方向（期货）。推荐使用直接指定方向的 ``CreateOrder()``。
+        """设置下一次 ``Buy()`` / ``Sell()`` 的方向（期货）：``"buy"`` 开多、``"sell"`` 开空、``"closebuy"`` 平多、``"closesell"`` 平空。推荐使用直接指定方向的 ``CreateOrder()``。
 
         Args:
             direction: ``"buy"``（开多，配合 ``Buy``）、``"sell"``（开空，配合 ``Sell``）、

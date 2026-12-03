@@ -5603,13 +5603,15 @@ npx skills add fmzquant/skills --global --yes -a claude-code
 
 连接后AI助手可以使用以下工具，完整说明以AI助手看到的工具列表为准：
 
-- ```read```：```ping```、```get_account_summary```、```list_exchanges```、```list_platforms```、```list_nodes```、```list_strategies```、```get_strategy```、```list_strategy_versions```、```get_strategy_version```、```list_robots```、```get_robot```、```get_robot_logs```、```get_robot_profit```、```get_robot_output```、```list_messages```、```list_groups```、```revoke_my_key```
+- ```read```：```ping```、```get_account_summary```、```list_exchanges```、```list_platforms```、```list_nodes```、```list_strategies```、```get_strategy```、```search_strategy```、```list_strategy_versions```、```get_strategy_version```、```list_robots```、```get_robot```、```get_robot_logs```、```get_robot_profit```、```get_robot_output```、```list_messages```、```list_groups```、```get_app```、```read_app_file```、```revoke_my_key```
 - ```backtest```：```run_backtest```、```get_backtest```、```list_backtests```、```stop_backtest```
-- ```write```：```check_strategy```、```save_strategy```、```save_strategy_version```、```delete_strategy_version```、```update_robot```、```save_group```、```move_to_group```、```delete_group```、```set_robot_alert```、```set_node_alert```、```delete_messages```
+- ```write```：```save_strategy```、```edit_strategy```、```save_strategy_version```、```delete_strategy_version```、```write_app_file```、```delete_app_file```、```upload_app_bundle```、```set_app_settings```、```update_robot```、```save_group```、```move_to_group```、```delete_group```、```set_robot_alert```、```set_node_alert```、```delete_messages```
 - ```trade```：```create_robot```、```start_robot```、```stop_robot```、```restart_robot```、```send_robot_command```，以及交易终端插件工具```plugin_*```（查询行情、下单等）
 - ```danger```：```delete_strategy```、```delete_robot```、```delete_node```、```publish_strategy```
 
-一个典型的流程：```list_platforms```和```list_nodes```了解账户里有哪些交易所账户和托管者；```save_strategy```保存策略并用```check_strategy```检查语法；```run_backtest```和```get_backtest```回测；确认后```create_robot```创建实盘，再用```get_robot```、```get_robot_logs```观察运行情况。
+一个典型的流程：```list_platforms```和```list_nodes```了解账户里有哪些交易所账户和托管者；```save_strategy```保存新策略，改已有策略用```edit_strategy```只替换要改的几处；```run_backtest```和```get_backtest```回测，代码有错会在回测里报出；确认后```create_robot```创建实盘，再用```get_robot```、```get_robot_logs```观察运行情况。
+
+策略代码较大（超过约40KB）时，```get_strategy```默认只返回开头一段和总行数：AI助手先用```search_strategy```找到要看的位置，再用```get_strategy```的```from_line```、```to_line```只读那几行，需要整份时传```full: true```。历史版本也可以这样读：```get_strategy_version```支持同样的参数，```search_strategy```传```version_id```就在那个版本里搜索。
 
 #### 安全与管理
 

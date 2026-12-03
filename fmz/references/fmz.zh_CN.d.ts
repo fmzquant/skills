@@ -529,8 +529,8 @@ interface IExchange {
     GetContractType(): string;
 
     /**
-     * 设置合约类型（期货），调用交易接口前必须先设置
-     * @param symbol - 合约类型:
+     * 设置合约（期货），调用交易接口前必须先设置。只传合约代码："swap"（永续）、"quarter"、"next_quarter"、"this_week"、"next_week"——BTC_USDT.swap 就传 "swap"，不接受完整的品种代码
+     * @param contractType - 合约类型:
      *   - "swap": 永续合约
      *   - "quarter": 季度合约
      *   - "next_quarter": 次季度合约
@@ -543,7 +543,7 @@ interface IExchange {
      * exchange.SetContractType("quarter");   // 设置为季度合约
      * ```
      */
-    SetContractType(symbol: string): any;
+    SetContractType(contractType: string): any;
 
     /**
      * 设置杠杆倍数（期货）
@@ -564,7 +564,7 @@ interface IExchange {
     SetMarginLevel(symbol: string, num: number): void;
 
     /**
-     * 设置期货交易方向，下单前必须设置。
+     * 设置下一次 Buy()/Sell() 的方向（期货）："buy" 开多、"sell" 开空、"closebuy" 平多、"closesell" 平空。
      *
      * 不推荐：优先用 `CreateOrder`，可直接指定 side，无需先调用 `SetDirection`。
      * @param s - 交易方向:
@@ -681,7 +681,7 @@ interface IExchange {
     Buy(price: number, amount: number, ...extra: any[]): string | number | null;
 
     /**
-     * 通用下单函数，支持指定交易对和方向，无需预先 SetDirection
+     * 在任意品种上按指定方向下单，无需预先 SetDirection。side："buy" / "sell"（现货买卖；期货为开多 / 开空）、"closebuy" / "closesell"（期货平多 / 平空）；price 传 -1 为市价单
      * side 参数可附带选项，用分号分隔，如 "buy;{\"timeInForce\":\"GTC\"}"
      * @param symbol - 交易对符号，如 "BTC_USDT"（现货）或 "BTC_USDT.swap"（期货）
      * @param side - 订单方向: "buy"(买入), "sell"(卖出), "closebuy"(平多), "closesell"(平空)

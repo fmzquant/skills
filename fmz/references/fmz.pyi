@@ -809,7 +809,7 @@ class IExchange:
         ...
 
     def CreateOrder(self, symbol: str, side: str, price: float, amount: float, *args: Any) -> Optional[IOrderId]:
-        """Place an order on any symbol with an explicit side (no ``SetCurrency()`` / ``SetDirection()`` needed).
+        """Place an order on any symbol with an explicit side, no ``SetCurrency()`` / ``SetDirection()`` needed. side: ``"buy"`` / ``"sell"`` (spot; on futures open long / open short), ``"closebuy"`` / ``"closesell"`` (futures: close long / close short); price ``-1`` = market order.
 
         Args:
             symbol: Symbol code, e.g. ``"BTC_USDT"`` or ``"BTC_USDT.swap"``; ``""`` = the current one.
@@ -1027,12 +1027,15 @@ class IExchange:
         """Legacy alias of ``GetPositions()``."""
         ...
 
-    def SetContractType(self, symbol: str, *args: Any) -> Optional[dict[str, Any]]:
-        """Set the current contract (futures). Spot exchange objects do not support it.
+    def SetContractType(self, contractType: str, *args: Any) -> Optional[dict[str, Any]]:
+        """Set the current contract (futures) by its code alone: ``"swap"`` (perpetual), ``"quarter"``, ``"next_quarter"``, ``"this_week"`` — ``"swap"`` for BTC_USDT.swap; ``"BTC_USDT.swap"`` also works and switches the pair too.
+
+        Spot exchange objects do not support it.
 
         Args:
-            symbol: Contract code, e.g. ``"swap"`` (perpetual), ``"quarter"``, ``"next_quarter"``, ``"this_week"``,
-                ``"next_week"``, a native contract code, or ``"BTC_USDT.swap"`` to switch pair and contract at once.
+            contractType: Contract code, e.g. ``"swap"`` (perpetual), ``"quarter"``, ``"next_quarter"``, ``"this_week"``,
+                ``"next_week"``, a native contract code, or a full symbol ``"BTC_USDT.swap"`` to switch pair
+                and contract at once (crypto futures; live trading and backtests alike).
 
         Returns:
             The exchange contract, e.g. ``{"InstrumentID": "BTCUSD_230630", "instrument": "BTCUSD_230630"}``;
@@ -1062,8 +1065,9 @@ class IExchange:
         ...
 
     def SetDirection(self, direction: str, hedgeFlag: str = ...) -> None:
-        """Set the direction of the next ``Buy()`` / ``Sell()`` (futures). Prefer ``CreateOrder()``, which takes the
-        side directly.
+        """Set the direction of the next ``Buy()`` / ``Sell()`` (futures): ``"buy"`` open long, ``"sell"`` open short, ``"closebuy"`` close long, ``"closesell"`` close short.
+
+        Prefer ``CreateOrder()``, which takes the side directly.
 
         Args:
             direction: ``"buy"`` (open long, use ``Buy``), ``"sell"`` (open short, use ``Sell``),
