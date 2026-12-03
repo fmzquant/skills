@@ -157,9 +157,8 @@ TRADE_AGAIN(10);                                  // no AUTOFILTER: adding is al
 ## Save and run
 
 1. Write the source (plain text; FMZ exports MyLanguage strategies as `.txt`).
-2. `check_strategy` with `language: "mylanguage"` compiles it (returns `{ok, error}`, errors carry `Line N:`).
-3. `save_strategy` with `language: "mylanguage"`, `source`, `name`, `args` for interface parameters. Returns `strategy_id`.
-4. `run_backtest` with `strategy_id` (or `source` + `language: "mylanguage"`), `begin`/`end`, `period` (the K-line period the formula sees), `exchanges` → `get_backtest`. The in-source backtest header for MyLanguage is a `(* *)` comment, not `/* */` (which does not lex):
+2. `save_strategy` with `language: "mylanguage"`, `source`, `name`, `args` for interface parameters. Returns `strategy_id`.
+3. `run_backtest` with `strategy_id` (or `source` + `language: "mylanguage"`), `begin`/`end`, `period` (the K-line period the formula sees), `exchanges` → `get_backtest`. The backtest compiles the formula: compile errors come back in its `errors` / `error_lines` and carry `Line N:`. The in-source backtest header for MyLanguage is a `(* *)` comment, not `/* */` (which does not lex):
 
 ```
 (*backtest
@@ -171,7 +170,7 @@ exchanges: [{"eid":"Futures_Binance","currency":"BTC_USDT"}]
 *)
 ```
 
-5. `create_robot` with the strategy, one exchange account and `period`; set the trade library parameters (`RunMode`, `TradeAmount`, `ContractType` for futures) in `args` together with the strategy's own parameters. Read `get_robot_logs` for the `信号所在行数` lines to confirm which line fired.
+4. `create_robot` with the strategy, one exchange account and `period`; set the trade library parameters (`RunMode`, `TradeAmount`, `ContractType` for futures) in `args` together with the strategy's own parameters. Read `get_robot_logs` for the `信号所在行数` lines to confirm which line fired.
 
 ## References
 

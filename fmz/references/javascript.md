@@ -263,7 +263,7 @@ Push and REST are independent: `GetTicker`/`GetDepth`/`ctx.rest` always hit REST
 - **An uncaught exception in a thread stops the strategy.** It logs `thread #N exit abnormally <error>`, interrupts main, runs `onerror()` and ends in the error state, so code after `join()` may never run. Use `try...catch` inside the thread to survive it; `terminate()` does not count.
 - **`wait()` semantics.** `undefined` = timed out (call `wait` again), `null` = the call failed; waiting on a consumed object errors.
 - **Strings.** Byte strings that cannot be encoded come back as `ArrayBuffer`; every string parameter accepts `ArrayBuffer` too (user-guide `#### JavaScript` under "### Programming Languages").
-- Before saving run `check_strategy`; before going live run `run_backtest` and read `error_lines`; test with a sandbox account or a tiny amount first (`SKILL.md`).
+- Before going live run `run_backtest` and read `error_lines` (syntax errors show up there too); test with a sandbox account or a tiny amount first (`SKILL.md`).
 - Fast local iteration: the platform's local engine (`references/backtest-local.md`) runs a JavaScript strategy on this machine in seconds (`npm install git+https://github.com/fmzquant/backtest_javascript.git`); confirm on the cloud with `run_backtest` before going live.
 
 ## References

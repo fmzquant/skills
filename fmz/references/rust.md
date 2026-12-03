@@ -46,7 +46,7 @@ fn onexit() { Log!("exit"); }                     // optional, runs when the rob
 - **TLS crates:** the sandbox has no system OpenSSL. `native-tls`/`openssl-sys` fail to build; pick pure-Rust `rustls` features (e.g. `tokio-tungstenite = { version = "0.21", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }`). Better: use the built-in `Dial` (websocket) and `HttpQuery` and add no crate at all. Every crate lengthens an already slow cluster build.
 - **Panics end the strategy.** `main` runs under `catch_unwind`; a panic is logged as `Rust strategy panic: ...` and the strategy exits. The SDK itself never panics on an exchange error — it returns `Err`. So `unwrap()`/`expect()`/out-of-range indexing are the ways a Rust robot dies.
 - **Errors:** `Result<T>` is `std::result::Result<T, Error>` with `Error::Api(String)` (exchange/host error, message from `GetLastError`), `Error::Stopped` (host stopped the robot) and `Error::Eot` (backtest reached its end). In a backtest the end of data unwinds out of your `loop` on its own and `onexit` runs; do not wrap API calls in `catch_unwind`.
-- **Build time:** `check_strategy` for `rust` compiles on the build cluster and takes a while; starting a robot compiles for that node (an old docker fails with "not support, please update docker").
+- **Build time:** a backtest of a `rust` strategy compiles on the build cluster and takes a while; starting a robot compiles for that node (an old docker fails with "not support, please update docker").
 
 ## Parameters
 
@@ -188,7 +188,7 @@ LogProfit(_N(equity - start_equity, 2));                // plain function, one n
 - **No `Sleep` = busy loop** hammering the exchange and the node; 500-5000 ms per iteration is typical. Backtests advance simulated time through `Sleep`.
 - **Parameters are `f64`.** `if Period == 5` does not compile (`f64` vs integer); write `5.0`. Indices and counts need `as usize`; `GetRecords` periods and `_D` timestamps need `i64`; `TA` periods need `usize`.
 - **`&str` versus `String`.** Parameters and API arguments are `&str`; `GetTicker(my_string)` fails, `GetTicker(my_string.as_str())` works. `Log!` accepts both.
-- **OpenSSL crates do not build**, and every crate adds minutes to each compile; `check_strategy` is the slow step, so batch your edits and compile once.
+- **OpenSSL crates do not build**, and every crate adds minutes to each compile; compiling is the slow step, so batch your edits and backtest once.
 - **Float output.** `Log!` hands `f64` to the host unformatted (full precision); for readable numbers use `_N(x, 2)` or `format!("{:.2}", x)`. `Log!(records)` prints every bar as Debug text; log `records.last()` or a field.
 - **`_D` takes milliseconds**, `Unix()` returns seconds. `Record.Time`, `Ticker.Time`, `Order.Time` are already milliseconds.
 - **Shadowing.** A `const`, `static` or `fn` with a parameter's name silently replaces the UI value.
@@ -201,10 +201,9 @@ LogProfit(_N(equity - start_equity, 2));                // plain function, one n
 
 ## Save and run (fmz MCP tools)
 
-1. `check_strategy { language: "rust", source }` — compiles on the build cluster; expect it to take a while. Fix every error (line numbers match your file).
-2. `save_strategy { language: "rust", name, source, args: [[name, label, description, default], ...] }` → `strategy_id`. Updating: pass `strategy_id` and only changed fields; `save_strategy_version` first if the old code must stay retrievable.
-3. `run_backtest { strategy_id | source + language: "rust", begin, end, period, exchanges: [{exchange: "Binance", pair: "BTC_USDT", balance: 10000, stocks: 0}], args }` → `get_backtest { task_id, wait: 60 }` → read `profit`, `max_drawdown`, `orders`, `errors`, `error_lines`; `stop_backtest` to free the slot. The `/*backtest ... */` comment block seen at the top of documentation examples configures backtests started from the website editor (format in the `references/backtest.md`); it is an ordinary Rust block comment, so keep the `---` dependency frontmatter above it.
-4. Live: `create_robot` (a `[trade]` tool: ask the user first). Starting compiles for the node's OS/arch; `status: "error"` → `get_robot_output`. `send_robot_command` feeds `GetCommand`. Running robots keep the old binary until restarted.
+1. `save_strategy { language: "rust", name, source, args: [[name, label, description, default], ...] }` → `strategy_id`. Updating: pass `strategy_id` and only changed fields; `save_strategy_version` first if the old code must stay retrievable.
+2. `run_backtest { strategy_id | source + language: "rust", begin, end, period, exchanges: [{exchange: "Binance", pair: "BTC_USDT", balance: 10000, stocks: 0}], args }` → `get_backtest { task_id, wait: 60 }` → read `profit`, `max_drawdown`, `orders`, `errors`, `error_lines`; `stop_backtest` to free the slot. The `/*backtest ... */` comment block seen at the top of documentation examples configures backtests started from the website editor (format in the `references/backtest.md`); it is an ordinary Rust block comment, so keep the `---` dependency frontmatter above it.
+3. Live: `create_robot` (a `[trade]` tool: ask the user first). Starting compiles for the node's OS/arch; `status: "error"` → `get_robot_output`. `send_robot_command` feeds `GetCommand`. Running robots keep the old binary until restarted.
 
 ## References
 

@@ -212,7 +212,7 @@ def build_tools(src, dst):
         line += ", and `typescript` as an input alias (stored as `javascript` with a `//@ts-check` line)"
     line += "."
     if "blockly" in d["langs"]:
-        line += " `blockly` is frozen: existing blockly strategies can still be read, checked and backtested, but no new ones can be saved."
+        line += " `blockly` is frozen: existing blockly strategies can still be read and backtested, but no new ones can be saved."
     out += ["## Strategy languages", "", line, ""]
     open(dst, "w", encoding="utf-8").write("\n".join(out))
 

@@ -68,10 +68,24 @@ List strategies. scope: mine (default; the user's own plus rented ones, see is_o
 
 ### get_strategy
 
-One strategy in full: metadata, parameter definitions (args), template ids and the source code (own, shared or system strategies only).
+One strategy: metadata, parameter definitions (args), template ids and the source code (own, shared or system strategies only). source_lines is how many lines the source has. A large source (over 40 KB) does not come whole: you get its first lines, source_truncated=true and source_range={from, to} saying which lines they are — find the part you need with search_strategy, then read it with from_line / to_line (a range comes back as plain text, the same as in the source, so it can be used as old_text in edit_strategy). Pass full=true only when the whole of a large source is really needed, e.g. to copy it to a file.
 
+- `from_line` (number): Only the source from this line (1 = first) to to_line
+- `full` (boolean): Return the whole source even when it is large. Default false
 - `strategy_id` (number, required)
+- `to_line` (number): Last line of the range, inclusive; omit for the end of the source
 - `with_source` (boolean): Default true
+
+### search_strategy
+
+Find text in the source of one strategy (or, with version_id, of one of its saved versions) without reading all of it: the lines that contain query, each with a few lines around it. Returns blocks [{from, to, matches, text}]: from/to are line numbers, matches the lines that matched, text the source of those lines exactly as it is (no line numbers), so a piece of it can be used as old_text in edit_strategy. matches is how many lines matched in all, shown how many are in the blocks. A block with clipped=true has a very long line shown only in part (around the match). The search is line by line: a query cannot span lines. Read more around a block with from_line / to_line: get_strategy for the current source, get_strategy_version for a version.
+
+- `context` (number): Lines shown before and after each match. Default 2, max 20
+- `limit` (number): Matching lines to show. Default 20, max 100
+- `query` (string, required): Plain text, matched without regard to case; with regex=true a regular expression
+- `regex` (boolean): Treat query as a regular expression (RE2 syntax, case-sensitive; start it with (?i) to ignore case). Default false
+- `strategy_id` (number): The strategy whose current source to search. Not needed with version_id
+- `version_id` (number): Search this saved version (from list_strategy_versions) instead of the strategy's current source
 
 ### list_strategy_versions
 
@@ -81,8 +95,11 @@ Saved versions (history snapshots) of one of the user's strategies, newest first
 
 ### get_strategy_version
 
-One saved strategy version, with its source when with_source is true.
+One saved strategy version, with its source when with_source is true. The source comes as get_strategy returns it: source_lines says how many lines it has; a large one (over 40 KB) comes as its first lines with source_truncated=true — find the part you need with search_strategy (pass version_id) and read it with from_line / to_line, or pass full=true for all of it.
 
+- `from_line` (number): Only the source from this line (1 = first) to to_line
+- `full` (boolean): Return the whole source even when it is large. Default false
+- `to_line` (number): Last line of the range, inclusive; omit for the end of the source
 - `version_id` (number, required)
 - `with_source` (boolean)
 
@@ -236,16 +253,9 @@ Change a STOPPED robot's configuration: name, exchanges/pairs, parameter values,
 - `robot_id` (number, required)
 - `strategy_version_id` (number): 0 = latest source
 
-### check_strategy
-
-Static check of strategy source before saving: syntax errors for javascript (TypeScript is JavaScript source with a //@ts-check line; language "typescript" adds that line), compile errors for pine, mylanguage, flow and rust (rust compiles on the build cluster and takes a while). python and legacy strategy types have no static check (checked=false). Returns {ok, error}.
-
-- `language` (string one of javascript/python/blockly/mylanguage/pine/flow/rust/typescript, required)
-- `source` (string, required)
-
 ### save_strategy
 
-Create a strategy (omit strategy_id) or update one of the user's own (pass strategy_id; only the fields given change, the rest are kept). Names must be unique per account. Updating overwrites the source in place: call save_strategy_version first if the old version should stay retrievable. Robots already running keep the old code until restarted.
+Create a strategy (omit strategy_id) or update one of the user's own (pass strategy_id; only the fields given change, the rest are kept). Names must be unique per account. Updating overwrites the source in place: call save_strategy_version first if the old version should stay retrievable. Robots already running keep the old code until restarted. To change part of an existing strategy's code, use edit_strategy rather than sending the whole source again.
 
 - `args` (array of array): Parameter definitions the user can edit when starting a robot: [[name, label, description, default], ...]. Names become global variables in the code, so they must be valid identifiers.
 - `description` (string)
@@ -257,6 +267,15 @@ Create a strategy (omit strategy_id) or update one of the user's own (pass strat
 - `source` (string): Required when creating
 - `strategy_id` (number): Omit to create
 - `templates` (array of number): Ids of template strategies this one depends on. The library the language requires (e.g. the Pine / MyLanguage trading class) is added automatically
+
+### edit_strategy
+
+Change parts of the source of one of the user's own strategies without sending the whole source again: each old_text must match exactly one place in the strategy's current source (copy it from get_strategy; include enough lines to be unique) and is replaced by new_text (empty to delete). All edits are matched against the source as it is now and applied together — if any does not match, or two overlap, nothing changes and the reason comes back. The code is saved as edited, without a syntax check: run_backtest compiles it. Put every change one request needs into a single call. On success the source is the old one with exactly these replacements made, so do not read it back with get_strategy to confirm. Prefer this over save_strategy for anything but a new strategy or a full rewrite. Only the source changes; name, parameters and the other fields stay as they are (save_strategy without source changes those). Robots already running keep the old code until restarted.
+
+- `edits` (array of object, required)
+  - `new_text` (string, required): What replaces it; empty to delete
+  - `old_text` (string, required): Text to replace: exactly as it is in the source, matching one place only
+- `strategy_id` (number, required)
 
 ### save_strategy_version
 
@@ -398,4 +417,4 @@ These older method names stay callable for existing integrations but are not lis
 
 ## Strategy languages
 
-`language` values: `javascript`, `python`, `mylanguage`, `pine`, `flow`, `rust`, and `typescript` as an input alias (stored as `javascript` with a `//@ts-check` line). `blockly` is frozen: existing blockly strategies can still be read, checked and backtested, but no new ones can be saved.
+`language` values: `javascript`, `python`, `mylanguage`, `pine`, `flow`, `rust`, and `typescript` as an input alias (stored as `javascript` with a `//@ts-check` line). `blockly` is frozen: existing blockly strategies can still be read and backtested, but no new ones can be saved.

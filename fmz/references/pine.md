@@ -133,7 +133,7 @@ Other data:
 
 ## Pitfalls
 
-- A built-in missing from `references/pine-builtins.md` passes `check_strategy` (the compiler only checks syntax and undeclared assignments) and fails when the script first runs: `Could not find function or function reference 'x'`. Read the backtest `errors` before going live.
+- A built-in missing from `references/pine-builtins.md` compiles (the compiler only checks syntax and undeclared assignments) and fails when the script first runs: `Could not find function or function reference 'x'`. Read the backtest `errors` before going live.
 - Quantities are coins on spot and contracts on futures; `strategy.cash` converts at the bar close. TradingView defaults (`default_qty_value=1`) are 1 BTC on a BTC pair.
 - `strategy.entry` in the opposite direction closes the whole opposite position first, regardless of id; `pyramiding` only limits same-direction stacking.
 - Limit/stop prices on entries and exits are simulated by the engine from bar highs/lows and executed at market when touched; expect slippage and no partial fills.
@@ -146,10 +146,9 @@ Other data:
 ## Save and run
 
 1. Source starts with the optional `/*backtest ... */` header (see the `references/backtest.md` for its fields), then `//@version=5` and `strategy(...)`.
-2. `check_strategy` with `language: "pine"` compiles the script (syntax errors come back as `line N:M ...`).
-3. `save_strategy` with `language: "pine"`, no `args` (parameters come from `input.*`), plus `templates` with the Pine trade library id if the platform does not attach it.
-4. `run_backtest` with `strategy_id` or `source` + `language: "pine"`, `period` = the chart timeframe, `exchanges[].exchange` = eid, then `get_backtest` and read `profit`, `orders`, `errors`, `error_lines`; the robot log in `detail: "logs"` shows every `[id]` execution line.
-5. `create_robot` with the pair on the exchange entry (`BTC_USDT`); on futures the contract is chosen through the Pine trade library's settings on the robot, not in the script. Watch `get_robot_logs`.
+2. `save_strategy` with `language: "pine"`, no `args` (parameters come from `input.*`), plus `templates` with the Pine trade library id if the platform does not attach it.
+3. `run_backtest` with `strategy_id` or `source` + `language: "pine"`, `period` = the chart timeframe, `exchanges[].exchange` = eid, then `get_backtest` and read `profit`, `orders`, `errors`, `error_lines` (the backtest compiles the script: syntax errors come back there as `line N:M ...`); the robot log in `detail: "logs"` shows every `[id]` execution line.
+4. `create_robot` with the pair on the exchange entry (`BTC_USDT`); on futures the contract is chosen through the Pine trade library's settings on the robot, not in the script. Watch `get_robot_logs`.
 
 ## References
 
