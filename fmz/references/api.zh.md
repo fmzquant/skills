@@ -4856,6 +4856,7 @@ fn main() {
 - `Futures_WOOFi`：原生周期为1分钟、5分钟、15分钟、30分钟、1小时、4小时、12小时、1天、1周、1月、1年；其它周期由托管者合成。单次最多返回1000根。
 - `Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`：原生周期为1分钟、5分钟、15分钟、1小时、4小时、12小时、1天（GeckoTerminal的周期）；其它周期由托管者合成：分钟级以上的周期由原生周期合并，秒级周期由```exchange.GetTrades()```的链上成交逐笔累积（首次调用只有最近约10分钟成交覆盖的那几根，之后随每次调用累积；还没有成交时报错并说明原因，取成交失败时报错带上失败原因）。
 - `KyberSwap`、`OneInch`、`Jupiter`：原生周期为1分钟、5分钟、15分钟、1小时、4小时、12小时、1天（GeckoTerminal的周期）；其它分钟级以上的周期由托管者合成，秒级周期不可用（没有成交记录接口可供合成）。
+- `Futures_Kalshi`：交易所的K线只有1分钟、1小时、1天三种周期，其它周期由托管者用这些K线或最近的成交合成。K线按Yes的成交价给出，```No```一边按```1 - 价格```换算（最高价、最低价互换）。没有成交的周期以上一根的收盘价补齐；市场还没有过成交时没有K线。
 - `Futures_Futu`：原生周期为1分钟、3分钟、5分钟、15分钟、30分钟、1小时、1天、1周、1月；其它周期由托管者合成。
 - `Futures_IB`：原生周期为1分钟、3分钟、5分钟、15分钟、30分钟、1小时、2小时、4小时、6小时、1天、1周；其它60秒整数倍的周期由托管者用原生K线合成，其余周期（如秒级）不可用（本交易所对象不支持```exchange.GetTrades()```）。
 - `Exchange`：网关的```records```只接受1分钟、3分钟、5分钟、15分钟、30分钟、1小时、1天周期，其它周期由托管者合成；不支持指定起始时间。
@@ -6044,7 +6045,7 @@ fn main() {
 
 也可以将参数附加在```side```参数之后（旧写法），格式为```"side;{JSON对象}"```或```"side;key=value&key=value"```，例如```"buy;{\"priceMatch\":\"QUEUE_20\"}"```或```"buy;priceMatch=QUEUE_20"```。具体支持哪些参数取决于交易所API。
 
-仅以下交易所支持：`Binance`、`Futures_Binance`、`Bitfinex`、`Futures_Bitfinex`、`Bitget`、`Futures_Bitget`、`Bybit`、`Futures_Bybit`、`Crypto`、`Futures_Crypto`、`Futures_DeepCoin`、`Futures_Deribit`、`GateIO`、`Futures_GateIO`、`HitBTC`、`Kraken`、`Futures_Kraken`、`KuCoin`、`Futures_MEXC`、`OKEX`、`Futures_OKCoin`、`Poloniex`、`Upbit`、`WOO`、`Futures_WOO`、`Hyperliquid`、`Futures_Hyperliquid`、`Futures_Lighter`、`Futures_Aevo`、`Futures_dYdX`、`Futures_Boros`、`Futures_WOOFi`、`Jupiter`、`Futures_Futu`。其余交易所调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+仅以下交易所支持：`Binance`、`Futures_Binance`、`Bitfinex`、`Futures_Bitfinex`、`Bitget`、`Futures_Bitget`、`Bybit`、`Futures_Bybit`、`Crypto`、`Futures_Crypto`、`Futures_DeepCoin`、`Futures_Deribit`、`GateIO`、`Futures_GateIO`、`HitBTC`、`Kraken`、`Futures_Kraken`、`KuCoin`、`Futures_MEXC`、`OKEX`、`Futures_OKCoin`、`Poloniex`、`Upbit`、`WOO`、`Futures_WOO`、`Hyperliquid`、`Futures_Hyperliquid`、`Futures_Lighter`、`Futures_Aevo`、`Futures_dYdX`、`Futures_Boros`、`Futures_WOOFi`、`Jupiter`、`Futures_Kalshi`、`Futures_Futu`。其余交易所调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `exchange.CreateOrder`, `exchange.CancelOrder`, `exchange.GetOrder`, `exchange.GetOrders`
 
@@ -6823,7 +6824,7 @@ fn main() {
 
 ```condition```的```ConditionType```可取`ORDER_CONDITION_TYPE`中定义的OCO、TP、SL；`ORDER_CONDITION_TYPE_GENERIC`仅在查询结果中用于标识交易所特有的条件单（如追踪止损单），创建或修改条件单时不得使用该类型，传入该类型将报错并返回空值。所选类型要求的触发价格和执行价格均须传入且不得为0（OCO须提供全部四项，TP须提供止盈的两项，SL须提供止损的两项），否则将报错并返回空值；执行价格为-1表示触发后提交市价单。
 
-不支持条件单的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`、`Exchange`、`Web3`。在上述交易所调用条件单接口将报错并返回空值，各交易所的支持情况参见`能力矩阵`。
+不支持条件单的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`、`Exchange`、`Web3`。在上述交易所调用条件单接口将报错并返回空值，各交易所的支持情况参见`能力矩阵`。
 
 模拟交易账户（添加交易所时将交易模式设为「模拟交易」）也支持条件单（预测市场除外），触发规则与回测系统相同：买入条件单在价格跌至触发价或更低时触发止盈、在价格涨至触发价或更高时触发止损，卖出条件单的触发方向相反；OCO仅执行最先满足触发条件的一侧，各条件单均以盘口中间价作为触发判断依据。触发后按对应的委托价提交普通限价单，委托价为-1时提交市价单。触发前不冻结资金，触发时按普通订单的规则检查余额和保证金，若下单请求被拒绝则将条件单标记为已取消并记录原因。通过`exchange.ModifyConditionOrder`修改条件单后，条件单Id保持不变。模拟交易的其他规则参见用户指南「平台基础 → 交易所 → 模拟交易」。
 
@@ -7227,7 +7228,7 @@ fn main() {
 
 只有未触发的条件单可以被取消；已经触发并转为普通订单的条件单无法通过此函数取消。
 
-不支持的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `exchange.CreateConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.ModifyConditionOrder`
 
@@ -7310,7 +7311,7 @@ fn main() {
 
 条件单状态包括：未触发、已触发、已取消等，具体的状态值由交易所而定。
 
-不支持的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 以回退方式支持的交易所：交易所的接口不能完整提供本函数，由托管者补足。
 
@@ -7453,7 +7454,7 @@ fn main() {
 
 条件单功能的支持情况取决于具体交易所，部分交易所可能不支持条件单功能。
 
-不支持的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `Order`, `exchange.GetConditionOrder`, `exchange.GetHistoryConditionOrders`
 
@@ -7593,7 +7594,7 @@ fn main() {
 
 对条件单功能的支持情况取决于具体的交易所，部分交易所可能不支持条件单功能或历史条件单查询功能。
 
-不支持的交易所：`Bithumb`、`Bitstamp`、`Coincheck`、`Coinone`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Bithumb`、`Bitstamp`、`Coincheck`、`Coinone`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `Order`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`
 
@@ -7869,7 +7870,7 @@ fn main() {
 
 ✓ 可用；✗ 该交易所明确不支持（设置时报错）；空白表示没有该合约。各合约代码的含义、交易所原生代码的写法见交易所页。
 
-| 交易所 | swap | this_week | next_week | month | next_month | quarter | next_quarter | third_quarter | fourth_quarter | Down | No | Up | Yes | 其它 |
+| 交易所 | swap | this_week | next_week | month | next_month | quarter | next_quarter | third_quarter | fourth_quarter | No | Yes | Down | Up | 其它 |
 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 | `Futures_Backpack` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `Futures_Binance` | ✓ | ✗ | ✗ |  |  | ✓ | ✓ |  |  |  |  |  |  |  |
@@ -7897,6 +7898,7 @@ fn main() {
 | `Futures_Aevo` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `Futures_dYdX` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `Futures_WOOFi` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `Futures_Kalshi` |  |  |  |  |  |  |  |  |  | ✓ | ✓ |  |  |  |
 | `Futures_Polymarket` |  |  |  |  |  |  |  |  |  | ✓ | ✓ | ✓ | ✓ |  |
 | `Futures_PredictFun` |  |  |  |  |  |  |  |  |  | ✓ | ✓ | ✓ | ✓ |  |
 
@@ -8057,7 +8059,7 @@ fn main() {
 
 在另一些交易所中，期货合约的杠杆值是交易所的一项独立设置，需要通过交易所网站页面或API接口进行设置。此时调用```exchange.SetMarginLevel()```函数则会产生网络请求，并且有可能设置失败。失败原因可能有多种，例如：当前存在持仓或挂单，导致该交易对、合约无法再设置新的杠杆值。
 
-不支持的交易所：`Futures_Deribit`、`Futures_EdgeX`、`Futures_Boros`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Futures_Deribit`、`Futures_EdgeX`、`Futures_Boros`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `exchange`
 
@@ -8433,7 +8435,7 @@ fn main() {
 
 哪些期货交易所不支持批量查询资金费率、必须传入具体品种（例如```ETH_USDT.swap```），见各交易所页的注意事项（所有交易所的入口见`能力矩阵`）。
 
-不支持的交易所：`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
+不支持的交易所：`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 See also: `Funding`
 
@@ -9359,7 +9361,7 @@ fn main() {
 | ```allChainBalance``` | `OKX_DEX` |
 | ```allowance``` | `OKX_DEX` |
 | ```allTokens``` | `OKX_DEX` |
-| ```api``` | `Backpack`、`Futures_Backpack`、`BigONE`、`Bitstamp`、`Coinw`、`Crypto`、`Futures_Crypto`、`DigiFinex`、`Futures_DigiFinex`、`WOO`、`Futures_WOO`、`Hyperliquid`、`Futures_Hyperliquid`、`Futures_Lighter`、`Futures_EdgeX`、`Futures_Aevo`、`Futures_dYdX`、`Pendle`、`Futures_Boros`、`Futures_WOOFi`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3` |
+| ```api``` | `Backpack`、`Futures_Backpack`、`BigONE`、`Bitstamp`、`Coinw`、`Crypto`、`Futures_Crypto`、`DigiFinex`、`Futures_DigiFinex`、`WOO`、`Futures_WOO`、`Hyperliquid`、`Futures_Hyperliquid`、`Futures_Lighter`、`Futures_EdgeX`、`Futures_Aevo`、`Futures_dYdX`、`Pendle`、`Futures_Boros`、`Futures_WOOFi`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_IB`、`Exchange`、`Web3` |
 | ```approve``` | `Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX` |
 | ```approveAgent``` | `Futures_Boros` |
 | ```apy``` | `Pendle` |
@@ -9405,6 +9407,7 @@ fn main() {
 | ```eapiBase``` | `Futures_Binance` |
 | ```encode``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```encodePacked``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
+| ```event``` | `Futures_Kalshi` |
 | ```expiresAfter``` | `Hyperliquid`、`Futures_Hyperliquid` |
 | ```expiry``` | `Futures_Lighter` |
 | ```fromUnits``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
@@ -9440,9 +9443,10 @@ fn main() {
 | ```lp.ticks``` | `Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`Jupiter` |
 | ```lp.track``` | `Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`Jupiter` |
 | ```lp.unstake``` | `Aerodrome`、`Velodrome` |
-| ```market``` | `Pendle`、`Futures_Boros`、`Futures_PredictFun` |
+| ```market``` | `Pendle`、`Futures_Boros`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun` |
 | ```marketDataType``` | `Futures_IB` |
-| ```markets_cursor``` | `Futures_Polymarket`、`Futures_PredictFun` |
+| ```markets_cursor``` | `Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun` |
+| ```markets_filter``` | `Futures_Kalshi` |
 | ```marketSupportedChains``` | `OKX_DEX` |
 | ```mbase``` | `Futures_Bitfinex` |
 | ```merge``` | `Futures_DeepCoin`、`Futures_Hyperliquid`、`Futures_Polymarket` |
@@ -9476,6 +9480,7 @@ fn main() {
 | ```scan``` | `Futures_IB` |
 | ```selfTradePreventionMode``` | `Backpack`、`Futures_Backpack`、`Binance`、`Futures_Binance` |
 | ```sendBase``` | `Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Web3` |
+| ```series``` | `Futures_Kalshi` |
 | ```sign``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```signHost``` | `Futures_HuobiDM` |
 | ```signingKey``` | `Futures_Aevo` |
@@ -9493,7 +9498,7 @@ fn main() {
 | ```swapSupportedChains``` | `OKX_DEX` |
 | ```tdMode``` | `OKEX`、`Futures_OKCoin` |
 | ```tick``` | `Futures_Boros` |
-| ```tickers_cursor``` | `Futures_Polymarket`、`Futures_PredictFun` |
+| ```tickers_cursor``` | `Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun` |
 | ```time``` | `Futures_IB` |
 | ```timeout``` | `Futures_Futu` |
 | ```token``` | `Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter` |
@@ -28225,6 +28230,7 @@ fn main() {
 | `OneInch` | 1inch | 现货 | — |
 | `Jupiter` | Jupiter | 现货 | — |
 | `OKX_DEX` | OKX DEX | 现货 | OKX Web3、欧易DEX |
+| `Futures_Kalshi` | Kalshi | 预测市场 | Futures_Kalshi |
 | `Futures_Polymarket` | Polymarket | 预测市场 | Futures_Polymarket |
 | `Futures_PredictFun` | predict.fun | 预测市场 | Futures_PredictFun、Predict、PredictFun |
 | `Futures_Futu` | 富途证券 | 证券与期货 | Futu |
@@ -28312,6 +28318,7 @@ fn main() {
 | `Jupiter` | ✓ | ✗ | ✓ | ✗ | 合成 | ✓ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✗ | ✓ | 合成 | ✓ | ✗ |
 | **预测市场** |  |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✓ | ✓ | ✓ | ✓ | 合成 | ✓ | ✗ |
 | `Futures_Polymarket` | ✓ | ✓ | ✓ | ✓ | 合成 | ✓ | ✓ |
 | `Futures_PredictFun` | ✓ | ✓ | ✓ | ✓ | 合成 | ✓ | ✓ |
 | **证券与期货** |  |  |  |  |  |  |  |
@@ -28397,6 +28404,7 @@ fn main() {
 | `Jupiter` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **预测市场** |  |  |  |  |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `Futures_Polymarket` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | `Futures_PredictFun` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | **证券与期货** |  |  |  |  |  |  |  |  |  |  |
@@ -28482,6 +28490,7 @@ fn main() {
 | `Jupiter` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `OKX_DEX` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | **预测市场** |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `Futures_Polymarket` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `Futures_PredictFun` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | **证券与期货** |  |  |  |  |  |  |
@@ -28567,6 +28576,7 @@ fn main() {
 | `Jupiter` | ✓ | ✓ | — | — | — | — | — |
 | `OKX_DEX` | ✓ | ✓ | — | — | — | — | — |
 | **预测市场** |  |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | `Futures_Polymarket` | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | `Futures_PredictFun` | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | **证券与期货** |  |  |  |  |  |  |  |
@@ -38981,6 +38991,139 @@ See also: `exchange.IO("pump.*", ...)`, `Jupiter`, `DEX 策略示例`
 
 按事件结果买卖份额的市场。
 
+#### Kalshi
+
+美国CFTC监管的预测市场（事件合约交易所），以美元计价。每张合约在事件发生时结算为1美元、否则为0。交易所对象通过Kalshi的REST接口查询市场、订单簿、成交、K线、订单、持仓和余额，用API Key（Key ID加私钥）签名后下单、撤单、改单。行情查询不需要API Key。交易所配置可以勾选Demo环境，连接Kalshi的Demo环境（模拟资金）。
+
+##### 名称与配置
+
+```exchange.GetName()```：```Futures_Kalshi```（预测市场）；别名：Futures_Kalshi。
+
+| 配置项 | 必填 | 默认值 | 说明 |
+| - | - | - | - |
+| Key ID | 是 | — | Kalshi API Key的Key ID（在账户设置的API Keys里创建）。只查行情时可以与私钥一起留空。 |
+| 私钥 | 是 | — | 创建API Key时下载的私钥（PEM，以```-----BEGIN```开头，Ed25519或RSA），整段粘贴。Key ID与私钥要么都填，要么都不填。 |
+| Demo环境 | 否 | 不勾选 | 连接 Kalshi 的 Demo 环境（demo.kalshi.co，模拟资金）。Demo 与正式环境的账户和 API Key 互不通用 |
+
+##### 交易对与合约代码
+
+交易对示例：```KXHIGHNY-26DEC05-T45_USD```、```KXBTCD-26DEC0517-T97999p99_USD```
+
+交易对为Kalshi的市场代码（market ticker，如```KXHIGHNY-26DEC05-T45```）加```_USD```，计价币只能是```USD```。市场代码里的```.```（价位型市场的行权价，如```T97999.99```）写成小写```p```（```T97999p99```），因为品种代码用```.```隔开合约代码。市场代码由「系列-事件-市场」三段组成：一个系列（如每日纽约最高气温```KXHIGHNY```）有一个个事件（某一天），一个事件下有若干互斥的市场（各个温度区间），每个市场是一个独立的二元合约。
+
+| 合约代码 | 说明 |
+| - | - |
+| ```Yes``` | 事件发生（结果为Yes）时结算为1美元的一方。 |
+| ```No``` | 事件不发生时结算为1美元的一方，价格为1 − Yes的价格。 |
+
+预测市场没有永续、交割之分，也没有默认合约：合约代码是```Yes```或```No```（不区分大小写），完整品种代码形如```KXHIGHNY-26DEC05-T45_USD.Yes```。
+
+获取品种代码：```exchange.GetMarkets()```每个市场两行（Yes、No），键就是完整品种代码；可以先用```exchange.IO("markets_filter", {series_ticker: "KXHIGHNY"})```限定系列或事件。```exchange.IO("event", 事件代码)```列出一个事件下的全部市场，```exchange.IO("market", 品种代码)```返回一个市场的完整信息。
+
+```exchange.GetMarkets()```里每行的```Symbol```（交易所原生代码）写成```<市场代码>:yes```、```<市场代码>:no```，只用于对照交易所接口，不能当作合约代码使用。
+
+##### 专属IO指令
+
+| 指令 | 参数 | 说明 |
+| - | - | - |
+| ```market``` | symbol | 查询一个市场的完整信息（交易所的市场对象，每次现取）。（详见表下） |
+| ```event``` | eventTicker | 查询一个事件（交易所的事件对象，含该事件下的全部市场```event.markets```），参数是事件代码（如```KXHIGHNY-26DEC05```，市场对象里的```event_ticker```）。不需要API Key。 |
+| ```series``` | seriesTicker | 查询一个系列（交易所的系列对象，含结算来源、手续费类型```fee_type```与倍数```fee_multiplier```），参数是系列代码（如```KXHIGHNY```）。不需要API Key。 |
+| ```markets_filter``` | [object] | 查询或设置```exchange.GetMarkets()```、```exchange.GetTickers()```的筛选条件。（详见表下） |
+| ```markets_cursor``` | [string] | 查询或设置```exchange.GetMarkets()```的分页游标（传空串清除，回到第一页）；传```next```把游标推进到下一页，用法见注意事项。返回：当前（设置或推进后）的游标字符串；推进到最后一页之后为空串。当前游标还没有取过页时传```next```报错。 |
+| ```tickers_cursor``` | [string] | 同```markets_cursor```，作用于```exchange.GetTickers()```，两个游标相互独立。返回：同```markets_cursor```。 |
+| ```api``` | method, path[, params[, body]] | 直接调用Kalshi的REST接口，返回交易所原始应答。（详见表下） |
+
+表中长说明的其余部分：
+
+- ```market```：参数是品种代码，也可以直接写市场代码（含```.```的原样写）。返回内容包括状态（```status```）、结果（```result```）、规则说明（```rules_primary```）、价格网格（```price_ranges```）、最优报价、成交量和收盘时间等。不需要API Key。
+- ```markets_filter```：可用的键：```series_ticker```（系列）、```event_ticker```（事件）、```mve_filter```（```only```只要组合市场，```exclude```排除组合市场）、```min_close_ts```、```max_close_ts```（收盘时间范围，Unix秒）。传对象就整体替换（传```{}```清除），两个分页游标都回到第一页。返回：当前（设置后）的筛选对象。
+- ```api```：```path```相对```/trade-api/v2```（如```/portfolio/fills?limit=10```），也可以是完整URL；```params```为对象或```"a=1&b=2"```，GET、DELETE请求拼进查询串，其它请求作为JSON请求体；给了```body```就原样作为请求体。配置了API Key时请求带签名。
+
+不支持通用指令```base```、```currency```（调用时报错并返回空值）。
+
+##### 常用用法
+
+###### 列出一个系列当前的市场，读取其中一个的盘口与最近成交
+
+```javascript
+function main() {
+    exchange.IO("markets_filter", {series_ticker: "KXHIGHNY"})
+    var markets = exchange.GetMarkets()
+    var symbols = Object.keys(markets)
+    Log("市场数:", symbols.length / 2)
+    if (symbols.length == 0) {
+        return
+    }
+    var symbol = symbols[0]
+    var m = exchange.IO("market", symbol)
+    Log(symbol, m.title, m.yes_sub_title, "收盘:", m.close_time)
+    var depth = exchange.GetDepth(symbol)
+    Log("买一:", depth.Bids[0], "卖一:", depth.Asks[0])
+    var trades = exchange.GetTrades(symbol)
+    for (var i = Math.max(0, trades.length - 5); i < trades.length; i++) {
+        Log(_D(trades[i].Time), trades[i].Type == 0 ? "买" : "卖", trades[i].Price, trades[i].Amount)
+    }
+    exchange.IO("markets_filter", {})
+}
+```
+
+###### 翻页取出一个系列的全部市场
+
+```javascript
+function main() {
+    exchange.IO("markets_filter", {series_ticker: "KXBTCD"})
+    exchange.IO("markets_cursor", "")
+    var n = 0
+    while (true) {
+        var page = exchange.GetMarkets()
+        n += Object.keys(page).length / 2
+        if (exchange.IO("markets_cursor", "next") == "") {
+            break
+        }
+    }
+    Log("KXBTCD 交易中的市场:", n)
+}
+```
+
+##### 函数支持差异
+
+不支持（调用时报错并返回空值）：`exchange.SetMarginLevel`、`exchange.GetFundings`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`。
+
+以回退方式支持：
+
+- `exchange.GetRecords`：交易所的K线只有1分钟、1小时、1天三种周期，其它周期由托管者用这些K线或最近的成交合成。K线按Yes的成交价给出，```No```一边按```1 - 价格```换算（最高价、最低价互换）。没有成交的周期以上一根的收盘价补齐；市场还没有过成交时没有K线。
+
+##### 保证金、账户与模拟盘
+
+保证金模式：没有保证金和杠杆：买入合约用美元全额支付（买Yes付Yes的价格，买No付1 − Yes的价格）。
+
+持仓模式：每个市场只有一个持仓，Yes和No相互抵消：持有Yes时买入No（或卖出Yes）先减少Yes的持仓，减到0之后再开No的持仓，反之亦然；一对Yes和No抵消时按1美元退回资金。没有持仓时卖出Yes就是买入No（价格```1 - p```），卖出No就是买入Yes。```exchange.GetPositions()```把持仓按持有的那一边报为多头（```.Yes```或```.No```），```Price```为平均成本（交易所的```market_exposure_dollars```除以张数），```Margin```为成本，```Profit```为按这一边当前买一价估算的浮动盈亏。
+
+平仓方向```closebuy```/```closesell```（或带```reduceOnly```）由交易所保证只减不增，但交易所只接受立即成交的只减仓订单：市价单可以直接平仓，限价单要带```{tif: "ioc"}```或```{tif: "fok"}```，挂单（GTC）的只减仓订单会被拒绝。
+
+账户：```exchange.GetAccount()```的```FrozenBalance```为挂单占用的资金（各挂单剩余张数 × 价格），```Balance```为现金（交易所的```balance_dollars```，不扣挂单）减去```FrozenBalance```，```Equity```为现金与持仓市值（```portfolio_value_dollars```）之和。
+
+资金按分片（exchange index）存放：Kalshi把市场分在几个撮合引擎上（体育、加密货币、组合市场等各在一个分片，其余在0号分片），```exchange.GetAccount()```给的是各分片的合计。通过API下单不会自动在分片之间调拨资金：市场所在的分片上没有钱时交易所拒单（```insufficient_shard_balance```）。可以在Kalshi网站的Exchange Indexes设置页调拨，或用```exchange.IO("api", "POST", "/portfolio/intra_exchange_instance_transfer", ...)```；各分片的余额见```exchange.IO("api", "GET", "/portfolio/balance")```的```balance_breakdown```，市场所在的分片见市场信息的```exchange_index```。API Key在Kalshi网站的账户设置（Account Settings → API Keys）里创建：创建时得到Key ID，并下载私钥文件（PEM），私钥只能下载一次。Ed25519与RSA私钥都支持，签名时间戳与服务器相差不能超过30秒。
+
+模拟盘：Kalshi有Demo环境（demo.kalshi.co）：在Demo网站另行注册账户、领取模拟资金并创建API Key，交易所配置勾选「Demo环境」后所有调用都连Demo环境。Demo与正式环境的账户、API Key互不通用，Demo的市场和盘口与正式环境不同。
+
+交易所配置也可以选本地模拟：不用填Key ID和私钥，行情取自正式环境，初始资金只能是USD。下单按正式环境的实时盘口在本地撮合，Yes与No按上面的规则相互抵消；手续费按该市场所属系列（或事件覆盖）的费率计算：吃单每张```0.07 × 倍数 × p × (1 − p)```，带挂单费的系列挂单另按吃单的1/4（组合市场1/2）收取，免手续费期内为0；交易所另把每笔成交后的余额对齐到0.0001美元（多出的位数作为舍入费），本地模拟不算舍入费。手续费类型为```flat```（专门费率表）的市场不能本地模拟下单。市场结算后按结果自动派钱。本地模拟的```exchange.GetAccount()```与持仓的口径同实盘，只是持仓按盘口中间价估值（```Equity```与持仓的```Profit```）。
+
+##### 注意事项
+
+- 价格是每张合约的美元价格，在0~1之间（不含0和1），必须落在市场的价格网格上：```exchange.GetMarkets()```的```TickSize```是最细的一档（多数市场为0.01，部分市场在某些价格区间为0.001甚至0.0001），不同价格区间的步长见市场信息里的```price_ranges```，不在网格上的价格报错，不会自动取整。数量单位是张，精度0.01张。
+- 每个市场只有一本订单簿，按Yes报价：No的盘口、成交价、K线都由Yes按```1 - x```换算（买盘与卖盘互换），买入No与卖出Yes吃的是同一份流动性。
+- 下单类型：限价单（GTC）挂在盘口，可以在最后一个参数传```{tif: "postOnly"}```只做挂单（会立即成交时被交易所拒绝）；带```{tif: "ioc"}```或```{tif: "fok"}```时按限价立即成交，未成交部分撤销（fok不能全部成交则整单撤销）。交易所没有市价单：市价单（价格传```-1```或```type: "market"```）沿对手盘累计到下单量所在档位，再按滑点（```slippage```，默认0.01即1%）放宽，作为立即成交（IOC）的限价单发出。
+- 其它下单参数放在最后一个对象参数里：```expiration```（挂单的到期时间，Unix秒；不传则不过期）、```slippage```（市价单）、```selfTradePrevention```（自成交处理：```taker_at_cross```撤销新单，默认；```maker```撤销旧挂单）。其它键原样放进交易所的下单请求（例如```buy_max_cost```）。
+- 交易所的订单只记录买卖的是哪一边的簿，不区分「卖Yes」与「买No」。本交易所对象下的订单在订单查询里按下单时的品种和方向显示；在网页或其它程序下的订单按买入的那一边显示（```.Yes```买入或```.No```买入）。
+- ```exchange.ModifyOrder()```原地修改价格或数量，订单ID不变；数量是修改后的总张数（含已成交的部分）。
+- 按订单ID查询、修改订单不看交易所对象当前的品种。撤单要按订单所在的市场路由到它的分片：先按传来的品种（没传就是当前品种）撤，订单不在那个市场时查到订单所在的市场再撤一次。订单已经成交或撤销时撤单返回失败并给出原因。
+- ```exchange.GetOrders()```、```exchange.GetPositions()```不传品种时返回全部市场；品种写```USD.Yes```、```USD.No```只要该边。```exchange.GetHistoryOrders()```返回已成交或已撤销的订单，最新的在前，默认最近100张，最多1000张（```limit```参数）。结算已久的市场的订单在交易所的历史库里，用```exchange.IO("api", "GET", "/historical/orders")```查询。
+- ```exchange.GetTicker()```的```High```、```Low```是当前卖一、买一价（交易所没有24小时最高、最低价和开盘价，```Open```为0），```Volume```是整个市场24小时成交的张数（两边共用）；某一边没有报价时对应的价格为0。
+- ```exchange.GetMarkets()```、```exchange.GetTickers()```只列出交易中的市场，每次只返回一页（200个市场，400行；正式环境进行中的市场有几万个，翻完要很久）。调用返回当前游标处的一页，不移动游标（```exchange.SetContractType()```等内部查询也不会推进它）；取过一页后用```exchange.IO("markets_cursor", "next")```（或```tickers_cursor```）推进到下一页，返回空串表示已取完。要找某个系列或事件的市场，先用```exchange.IO("markets_filter", ...)```缩小范围。
+- 交易所按API Key的等级限制请求频率，超过时返回HTTP 429；余额查询（```exchange.GetAccount()```）单独限频，基础级每秒1次，查询类请求碰到限频时等1秒自动重试一次。
+
 #### Polymarket
 
 Polygon链上的预测市场。交易所对象通过Polymarket的CLOB（中央限价订单簿）接口下单、查询订单簿、订单、余额和账户成交，通过Gamma接口查询市场信息，通过data接口查询持仓和市场成交；赎回、合并、拆分经Polymarket的免Gas中继（relayer）提交链上交易。查询与下单走REST接口，行情与私有流另有WebSocket推送（见下文）。
@@ -39031,6 +39174,7 @@ Polygon链上的预测市场。交易所对象通过Polymarket的CLOB（中央�
 | ```merge``` | symbol[, amount[, wait]] | 把等量的两个选项份额合并回USDC（经relayer免Gas）。（详见表下） | 同```redeem```。 |
 | ```split``` | symbol, amount[, wait] | 把USDC拆分成等量的两个选项份额（经relayer免Gas）。（详见表下） | 同```redeem```。 |
 | ```batchOrders``` | orders | 批量下单，```orders```为1~15个订单对象的数组，全部签名后一次提交，不写交易日志。（详见表下） | 交易所原始应答数组，与```orders```逐项对应：成功的项带```orderID```，被拒的项带```errorMsg```。部分订单被拒时照常返回该数组，被拒的每一项另报一条错误日志；全部被拒或应答格式异常时报错并返回空值。 |
+| ```market``` | symbol | 查询品种代码所在市场的品种信息，每次调用都向交易所现取，不受```exchange.GetMarkets()```分页游标的影响。（详见表下） | 数组，每个选项一项：```symbol```为品种代码，```tickSize```、```minQty```等为交易规则，```tokenId```为该选项的代币ID，```info```为交易所的市场对象（包括是否已收盘```closed```、是否还在接单```acceptingOrders```、结束时间```endDate```、各选项价格```outcomePrices```、手续费设置```feeSchedule```等）。（详见表下） |
 | ```markets_cursor``` | [string] | 查询或设置```exchange.GetMarkets()```的分页游标（传空串清除，回到第一页）；传```next```把游标推进到下一页，用法见注意事项。 | 当前（设置或推进后）的游标字符串；推进到最后一页之后为空串。当前游标还没有取过页时传```next```报错。 |
 | ```tickers_cursor``` | [string] | 同```markets_cursor```，作用于```exchange.GetTickers()```，两个游标相互独立。 | 同```markets_cursor```。 |
 | ```base``` | [url] / kind, url | 不传参数返回当前CLOB接口地址；传一个URL时切换CLOB地址（下单、订单、余额、账户成交、订单簿都走它），```exchange.GetBase()```、```exchange.SetBase()```即此形式。（详见表下） | 无参、一参时返回地址字符串（当前地址或修改前的地址）；```kind, url```形式返回空值。 |
@@ -39046,6 +39190,8 @@ Polygon链上的预测市场。交易所对象通过Polymarket的CLOB（中央�
 - ```merge```：```symbol```取该市场任一选项的品种代码；```amount```为份额数（截断到6位小数），为0或不传时自动取两个选项持仓中较小的一个。```wait```同```redeem```。也可以传对象```{symbol, amount, wait}```。
 - ```split```：```symbol```取该市场任一选项的品种代码；```amount```为USDC数量，必须大于0（截断到6位小数），拆出两个选项各```amount```份。```wait```同```redeem```。也可以传对象```{symbol, amount, wait}```。
 - ```batchOrders```：每个对象：```symbol```（完整品种代码）、```side```（```buy```/```sell```）、```price```（小于等于0为市价单）、```amount```（份额），可选```option```对象，键与下单参数相同（```orderType```、```expiration```、```postOnly```、```deferExec```、```slippage```，见注意事项）。
+- ```market```：```symbol```取该市场任一选项的品种代码；刚创建、还不在```exchange.GetMarkets()```当前页里的市场（例如短周期的涨跌盘）也能查到。没有配置私钥也可以调用。
+- ```market```的返回值：品种代码格式不对或市场不存在时报错。
 - ```base```：```exchange.IO("base", kind, url)```切换各服务的地址，```kind```只能是```gamma```（市场信息、市场列表）、```data```（持仓、市场成交）、```relayer```（赎回、合并、拆分）或```clob```（同一参形式，切换CLOB地址）。一参形式只接受```http://```、```https://```开头的地址，其它值报错。
 - ```gamma```：也可以把指令名写成完整的服务地址、第二个参数写路径，例如```exchange.IO("https://gamma-api.polymarket.com", "/markets/slug/will-btc-100k")```。
 
@@ -39185,7 +39331,9 @@ function main() {
 
 账户：资金和持仓都在存款钱包（配置项```ProxyWalletAddress```）里，订单的下单方和签名方都是存款钱包，由私钥按POLY_1271（签名类型3）签名。```exchange.GetAccount()```的```Balance```为CLOB报告的可用USDC，```Equity```为```Balance```加全部持仓市值，```UPnL```为各持仓```cashPnl```之和，```FrozenBalance```恒为0。
 
-模拟盘：没有模拟盘，所有调用都在Polygon主网上使用真实资金。
+模拟盘：Polymarket没有测试网，实盘的所有调用都在Polygon主网上使用真实资金。
+
+交易所配置可以选本地模拟：不用填私钥和钱包地址，行情取自主网，初始资金只能是USDC。下单按主网的实时盘口在本地撮合，规则同实盘：买入全额付款、不能卖空，每单不少于市场的最小份数（通常为5份），可立即成交的买单至少1美元；吃单手续费按市场的费率（```feeSchedule```，每份```rate × (价格 × (1 − 价格))^exponent```，市场未开收费时为0）收取，挂单不收。拆分、合并、赎回在模拟账户里记账；市场停止交易后撤销挂单，结算的份额按1或0自动换回USDC。```exchange.GetAccount()```的```Balance```为现金减去挂单占用，```FrozenBalance```为挂单占用（实盘恒为0），```Equity```为现金加持仓市值；持仓的```Margin```为成本（实盘为市值）。持仓按盘口中间价估值。
 
 ##### 注意事项
 

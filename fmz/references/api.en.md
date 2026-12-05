@@ -4918,6 +4918,7 @@ Some periods are synthesized by the docker:
 - `Futures_WOOFi`: Native periods are 1m, 5m, 15m, 30m, 1h, 4h, 12h, 1d, 1w, 1M, 1y; other periods are synthesized by the docker. At most 1000 bars per call.
 - `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`: Native periods are 1m, 5m, 15m, 1h, 4h, 12h, 1d (GeckoTerminal's timeframes); other periods are synthesized by the docker: periods of a minute or longer are merged from native periods, and second-level periods are accumulated from the on-chain trades of ```exchange.GetTrades()``` (the first call has only the bars covered by the trades of roughly the last 10 minutes, and later calls keep accumulating; with no trade seen yet the call fails saying so, and when fetching trades fails the error carries that cause).
 - `KyberSwap`, `OneInch`, `Jupiter`: Native periods are 1m, 5m, 15m, 1h, 4h, 12h, 1d (GeckoTerminal's timeframes); other periods of a minute or longer are synthesized by the docker, while second-level periods are unavailable (there is no trade feed to build them from).
+- `Futures_Kalshi`: The exchange has K-lines for 1 minute, 1 hour and 1 day only; other periods are synthesized by the docker from these K-lines or recent trades. Bars are Yes trade prices; the ```No``` side is converted as ```1 - price``` (high and low swapped). A period without trades repeats the previous close; a market that has never traded has no bars.
 - `Futures_Futu`: Native periods are 1m, 3m, 5m, 15m, 30m, 1h, 1d, 1w, 1M; other periods are synthesized by the docker.
 - `Futures_IB`: Native periods are 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 1d, 1w; other periods that are a multiple of 60 seconds are synthesized by the docker from native bars, and the rest (such as second-level periods) are not available (this exchange object does not support ```exchange.GetTrades()```).
 - `Exchange`: The gateway's ```records``` takes only the 1m, 3m, 5m, 15m, 30m, 1h and 1d periods; other periods are synthesized by the docker, and a start time cannot be specified.
@@ -6114,7 +6115,7 @@ Support for order modification varies by exchange. Some exchanges do not support
 
 Parameters can also be appended to the ```side``` parameter (legacy syntax), in the format ```"side;{JSON对象}"``` or ```"side;key=value&key=value"```, for example ```"buy;{\"priceMatch\":\"QUEUE_20\"}"``` or ```"buy;priceMatch=QUEUE_20"```. The supported parameters depend on the exchange API.
 
-Only these exchanges support this function: `Binance`, `Futures_Binance`, `Bitfinex`, `Futures_Bitfinex`, `Bitget`, `Futures_Bitget`, `Bybit`, `Futures_Bybit`, `Crypto`, `Futures_Crypto`, `Futures_DeepCoin`, `Futures_Deribit`, `GateIO`, `Futures_GateIO`, `HitBTC`, `Kraken`, `Futures_Kraken`, `KuCoin`, `Futures_MEXC`, `OKEX`, `Futures_OKCoin`, `Poloniex`, `Upbit`, `WOO`, `Futures_WOO`, `Hyperliquid`, `Futures_Hyperliquid`, `Futures_Lighter`, `Futures_Aevo`, `Futures_dYdX`, `Futures_Boros`, `Futures_WOOFi`, `Jupiter`, `Futures_Futu`. On every other exchange the call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Only these exchanges support this function: `Binance`, `Futures_Binance`, `Bitfinex`, `Futures_Bitfinex`, `Bitget`, `Futures_Bitget`, `Bybit`, `Futures_Bybit`, `Crypto`, `Futures_Crypto`, `Futures_DeepCoin`, `Futures_Deribit`, `GateIO`, `Futures_GateIO`, `HitBTC`, `Kraken`, `Futures_Kraken`, `KuCoin`, `Futures_MEXC`, `OKEX`, `Futures_OKCoin`, `Poloniex`, `Upbit`, `WOO`, `Futures_WOO`, `Hyperliquid`, `Futures_Hyperliquid`, `Futures_Lighter`, `Futures_Aevo`, `Futures_dYdX`, `Futures_Boros`, `Futures_WOOFi`, `Jupiter`, `Futures_Kalshi`, `Futures_Futu`. On every other exchange the call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `exchange.CreateOrder`, `exchange.CancelOrder`, `exchange.GetOrder`, `exchange.GetOrders`
 
@@ -6899,7 +6900,7 @@ You can also append parameters to the ```side``` argument using the legacy synta
 
 The ```ConditionType``` field of ```condition``` accepts OCO, TP, and SL as defined in `ORDER_CONDITION_TYPE`. `ORDER_CONDITION_TYPE_GENERIC` is used only in query results to identify exchange-specific conditional orders such as trailing stop orders. Passing this type when creating or modifying a conditional order produces an error and returns null. Provide all trigger and execution prices required by the selected type (all four for OCO, both take-profit prices for TP, and both stop-loss prices for SL). A missing or zero price produces an error and returns null. An execution price of -1 submits a market order when triggered.
 
-The following exchanges do not support conditional orders: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`, `Exchange`, and `Web3`. Calling the conditional order API on any of these exchanges produces an error and returns null. See the `Capability Matrix` for support by exchange.
+The following exchanges do not support conditional orders: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`, `Exchange`, and `Web3`. Calling the conditional order API on any of these exchanges produces an error and returns null. See the `Capability Matrix` for support by exchange.
 
 Simulated trading accounts (created by setting the trading mode to “Simulated Trading” when adding an exchange) also support conditional orders, except on prediction markets. They follow the same trigger rules as the backtesting system. For a buy conditional order, take-profit triggers when the price falls to or below the trigger price, and stop-loss triggers when the price rises to or above it. The trigger directions are reversed for sell conditional orders. An OCO order executes only the leg whose trigger condition is met first. All conditional orders use the order book midpoint to evaluate trigger conditions. Once triggered, a standard limit order is submitted at the specified order price. An order price of -1 submits a market order. Funds are not reserved before triggering. At trigger time, balance and margin are checked under the standard order rules. If order submission is rejected, the conditional order is marked as canceled and the reason is recorded. The conditional order ID remains the same after modification through `exchange.ModifyConditionOrder`. For other simulated trading rules, see “Platform Basics → Exchanges → Simulated Trading” in the user guide.
 
@@ -7303,7 +7304,7 @@ The return value of the ```exchange.CancelConditionOrder()``` function only indi
 
 Only untriggered conditional orders can be canceled; conditional orders that have already been triggered and converted into regular orders cannot be canceled through this function.
 
-Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `exchange.CreateConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.ModifyConditionOrder`
 
@@ -7388,7 +7389,7 @@ The returned conditional order structure contains information such as the trigge
 
 Conditional order statuses include: not triggered, triggered, canceled, etc. The specific status values are determined by the exchange.
 
-Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 Exchanges that serve this function through a fallback: the exchange's API does not fully provide this function, and the docker fills the gap.
 
@@ -7531,7 +7532,7 @@ On a few exchanges the open conditional-order endpoint requires a symbol: there,
 
 Support for the conditional order feature depends on the specific exchange; some exchanges may not support the conditional order feature.
 
-Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `Order`, `exchange.GetConditionOrder`, `exchange.GetHistoryConditionOrders`
 
@@ -7671,7 +7672,7 @@ The returned array of historical conditional orders is sorted in ascending order
 
 Support for the conditional order feature depends on the specific exchange. Some exchanges may not support the conditional order feature or the historical conditional order query feature.
 
-Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coincheck`, `Coinone`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Bithumb`, `Bitstamp`, `Coincheck`, `Coinone`, `Coinw`, `DigiFinex`, `Futures_DigiFinex`, `Gemini`, `HashKey`, `Korbit`, `LBank`, `MEXC`, `Upbit`, `WEEX`, `Zaif`, `Hyperliquid`, `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `Order`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`
 
@@ -7951,7 +7952,7 @@ Common contract codes of crypto futures (their usual meaning; what each exchange
 
 ✓ available; ✗ explicitly rejected by the exchange (setting it fails); blank: no such contract. See the exchange pages for what each code means and how to write native codes.
 
-| Exchange | swap | this_week | next_week | month | next_month | quarter | next_quarter | third_quarter | fourth_quarter | Down | No | Up | Yes | Other |
+| Exchange | swap | this_week | next_week | month | next_month | quarter | next_quarter | third_quarter | fourth_quarter | No | Yes | Down | Up | Other |
 | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 | `Futures_Backpack` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `Futures_Binance` | ✓ | ✗ | ✗ |  |  | ✓ | ✓ |  |  |  |  |  |  |  |
@@ -7979,6 +7980,7 @@ Common contract codes of crypto futures (their usual meaning; what each exchange
 | `Futures_Aevo` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `Futures_dYdX` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `Futures_WOOFi` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `Futures_Kalshi` |  |  |  |  |  |  |  |  |  | ✓ | ✓ |  |  |  |
 | `Futures_Polymarket` |  |  |  |  |  |  |  |  |  | ✓ | ✓ | ✓ | ✓ |  |
 | `Futures_PredictFun` |  |  |  |  |  |  |  |  |  | ✓ | ✓ | ✓ | ✓ |  |
 
@@ -8144,7 +8146,7 @@ On some exchanges, the leverage value of a futures contract is a parameter in th
 
 On other exchanges, the leverage value of a futures contract is an independent setting of the exchange, which needs to be set through the exchange's website page or API interface. In this case, calling the ```exchange.SetMarginLevel()``` function will generate a network request and may fail to set the value. There can be various reasons for failure, for example: there are currently open positions or pending orders, which prevents a new leverage value from being set for that trading pair or contract.
 
-Exchanges that do not support this function: `Futures_Deribit`, `Futures_EdgeX`, `Futures_Boros`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Futures_Deribit`, `Futures_EdgeX`, `Futures_Boros`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `exchange`
 
@@ -8522,7 +8524,7 @@ The ```exchange.GetFundings()``` function supports both live trading and the bac
 
 Which futures exchanges cannot query funding rates in batch and need a concrete symbol (for example ```ETH_USDT.swap```) is noted on each exchange page (all exchanges are listed in `Capability Matrix`).
 
-Exchanges that do not support this function: `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
+Exchanges that do not support this function: `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_Futu`, `Futures_IB`. The call fails with an error and returns null; for all exchanges see `Capability Matrix`.
 
 See also: `Funding`
 
@@ -9455,7 +9457,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```allChainBalance``` | `OKX_DEX` |
 | ```allowance``` | `OKX_DEX` |
 | ```allTokens``` | `OKX_DEX` |
-| ```api``` | `Backpack`, `Futures_Backpack`, `BigONE`, `Bitstamp`, `Coinw`, `Crypto`, `Futures_Crypto`, `DigiFinex`, `Futures_DigiFinex`, `WOO`, `Futures_WOO`, `Hyperliquid`, `Futures_Hyperliquid`, `Futures_Lighter`, `Futures_EdgeX`, `Futures_Aevo`, `Futures_dYdX`, `Pendle`, `Futures_Boros`, `Futures_WOOFi`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3` |
+| ```api``` | `Backpack`, `Futures_Backpack`, `BigONE`, `Bitstamp`, `Coinw`, `Crypto`, `Futures_Crypto`, `DigiFinex`, `Futures_DigiFinex`, `WOO`, `Futures_WOO`, `Hyperliquid`, `Futures_Hyperliquid`, `Futures_Lighter`, `Futures_EdgeX`, `Futures_Aevo`, `Futures_dYdX`, `Pendle`, `Futures_Boros`, `Futures_WOOFi`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun`, `Futures_IB`, `Exchange`, `Web3` |
 | ```approve``` | `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX` |
 | ```approveAgent``` | `Futures_Boros` |
 | ```apy``` | `Pendle` |
@@ -9501,6 +9503,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```eapiBase``` | `Futures_Binance` |
 | ```encode``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```encodePacked``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
+| ```event``` | `Futures_Kalshi` |
 | ```expiresAfter``` | `Hyperliquid`, `Futures_Hyperliquid` |
 | ```expiry``` | `Futures_Lighter` |
 | ```fromUnits``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
@@ -9536,9 +9539,10 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```lp.ticks``` | `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `Jupiter` |
 | ```lp.track``` | `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `Jupiter` |
 | ```lp.unstake``` | `Aerodrome`, `Velodrome` |
-| ```market``` | `Pendle`, `Futures_Boros`, `Futures_PredictFun` |
+| ```market``` | `Pendle`, `Futures_Boros`, `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun` |
 | ```marketDataType``` | `Futures_IB` |
-| ```markets_cursor``` | `Futures_Polymarket`, `Futures_PredictFun` |
+| ```markets_cursor``` | `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun` |
+| ```markets_filter``` | `Futures_Kalshi` |
 | ```marketSupportedChains``` | `OKX_DEX` |
 | ```mbase``` | `Futures_Bitfinex` |
 | ```merge``` | `Futures_DeepCoin`, `Futures_Hyperliquid`, `Futures_Polymarket` |
@@ -9572,6 +9576,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```scan``` | `Futures_IB` |
 | ```selfTradePreventionMode``` | `Backpack`, `Futures_Backpack`, `Binance`, `Futures_Binance` |
 | ```sendBase``` | `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Web3` |
+| ```series``` | `Futures_Kalshi` |
 | ```sign``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```signHost``` | `Futures_HuobiDM` |
 | ```signingKey``` | `Futures_Aevo` |
@@ -9589,7 +9594,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```swapSupportedChains``` | `OKX_DEX` |
 | ```tdMode``` | `OKEX`, `Futures_OKCoin` |
 | ```tick``` | `Futures_Boros` |
-| ```tickers_cursor``` | `Futures_Polymarket`, `Futures_PredictFun` |
+| ```tickers_cursor``` | `Futures_Kalshi`, `Futures_Polymarket`, `Futures_PredictFun` |
 | ```time``` | `Futures_IB` |
 | ```timeout``` | `Futures_Futu` |
 | ```token``` | `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter` |
@@ -28340,6 +28345,7 @@ An exchange object is named by the value of ```exchange.GetName()```; click a na
 | `OneInch` | 1inch | Spot | — |
 | `Jupiter` | Jupiter | Spot | — |
 | `OKX_DEX` | OKX DEX | Spot | OKX Web3 |
+| `Futures_Kalshi` | Kalshi | Prediction market | Futures_Kalshi |
 | `Futures_Polymarket` | Polymarket | Prediction market | Futures_Polymarket |
 | `Futures_PredictFun` | predict.fun | Prediction market | Futures_PredictFun, Predict, PredictFun |
 | `Futures_Futu` | Futu Securities | Securities and futures | Futu |
@@ -28427,6 +28433,7 @@ Support of the standard functions and trading-mode commands per exchange object.
 | `Jupiter` | ✓ | ✗ | ✓ | ✗ | Synth | ✓ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✗ | ✓ | Synth | ✓ | ✗ |
 | **Prediction Markets** |  |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✓ | ✓ | ✓ | ✓ | Synth | ✓ | ✗ |
 | `Futures_Polymarket` | ✓ | ✓ | ✓ | ✓ | Synth | ✓ | ✓ |
 | `Futures_PredictFun` | ✓ | ✓ | ✓ | ✓ | Synth | ✓ | ✓ |
 | **Securities and Futures** |  |  |  |  |  |  |  |
@@ -28512,6 +28519,7 @@ Support of the standard functions and trading-mode commands per exchange object.
 | `Jupiter` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `OKX_DEX` | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **Prediction Markets** |  |  |  |  |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |
 | `Futures_Polymarket` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | `Futures_PredictFun` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | **Securities and Futures** |  |  |  |  |  |  |  |  |  |  |
@@ -28597,6 +28605,7 @@ Support of the standard functions and trading-mode commands per exchange object.
 | `Jupiter` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `OKX_DEX` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | **Prediction Markets** |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `Futures_Polymarket` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | `Futures_PredictFun` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | **Securities and Futures** |  |  |  |  |  |  |
@@ -28682,6 +28691,7 @@ Support of the standard functions and trading-mode commands per exchange object.
 | `Jupiter` | ✓ | ✓ | — | — | — | — | — |
 | `OKX_DEX` | ✓ | ✓ | — | — | — | — | — |
 | **Prediction Markets** |  |  |  |  |  |  |  |
+| `Futures_Kalshi` | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | `Futures_Polymarket` | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | `Futures_PredictFun` | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | **Securities and Futures** |  |  |  |  |  |  |  |
@@ -39117,6 +39127,139 @@ See also: `exchange.IO("pump.*", ...)`, `Jupiter`, `DEX Strategy Examples`
 
 Markets that trade shares in the outcomes of events.
 
+#### Kalshi
+
+A CFTC-regulated prediction market (event contract exchange) in the US, priced in US dollars. Each contract settles at 1 USD if the event happens and 0 otherwise. The exchange object reads markets, order books, trades, K-lines, orders, positions and the balance through the Kalshi REST API, and places, cancels and amends orders signed with an API key (Key ID plus private key). Market data needs no API key. The exchange configuration can tick the demo environment to connect to Kalshi's demo environment (mock funds).
+
+##### Names and Configuration
+
+```exchange.GetName()```: ```Futures_Kalshi``` (Prediction market); aliases: Futures_Kalshi.
+
+| Field | Required | Default | Description |
+| - | - | - | - |
+| Key ID | Yes | — | The Key ID of the Kalshi API key (created under API Keys in the account settings). It can be left empty together with the private key for market data only. |
+| Private Key | Yes | — | The private key downloaded when the API key was created (PEM starting with ```-----BEGIN```, Ed25519 or RSA); paste it whole. Fill in both the Key ID and the private key, or neither. |
+| Demo environment | No | Unchecked | Connect to the Kalshi demo environment (demo.kalshi.co, mock funds). Demo and production accounts and API keys are separate |
+
+##### Trading Pairs and Contract Codes
+
+Pair examples: ```KXHIGHNY-26DEC05-T45_USD```, ```KXBTCD-26DEC0517-T97999p99_USD```
+
+The trading pair is Kalshi's market ticker (e.g. ```KXHIGHNY-26DEC05-T45```) plus ```_USD```; the quote currency can only be ```USD```. A ```.``` in the market ticker (the strike of a price-level market, e.g. ```T97999.99```) is written as a lowercase ```p``` (```T97999p99```), because instrument codes use ```.``` to separate the contract code. A market ticker has three parts, series-event-market: a series (e.g. the daily New York high temperature, ```KXHIGHNY```) has events (one per day), and an event has several mutually exclusive markets (the temperature ranges); each market is a separate binary contract.
+
+| Contract code | Description |
+| - | - |
+| ```Yes``` | The side that settles at 1 USD when the event happens (result Yes). |
+| ```No``` | The side that settles at 1 USD when the event does not happen; its price is 1 − the Yes price. |
+
+Prediction markets have no perpetual/delivery distinction and no default contract: the contract code is ```Yes``` or ```No``` (case-insensitive), so a full instrument code looks like ```KXHIGHNY-26DEC05-T45_USD.Yes```.
+
+Finding instrument codes: ```exchange.GetMarkets()``` has two rows per market (Yes and No), keyed by the full instrument code; narrow it to a series or event first with ```exchange.IO("markets_filter", {series_ticker: "KXHIGHNY"})```. ```exchange.IO("event", eventTicker)``` lists all markets of an event, and ```exchange.IO("market", symbol)``` returns a market's full information.
+
+The ```Symbol``` (exchange-native code) of each ```exchange.GetMarkets()``` row is ```<market ticker>:yes``` or ```<market ticker>:no```; it is for cross-referencing the exchange API only and cannot be used as a contract code.
+
+##### Exchange-specific IO Commands
+
+| Command | Arguments | Description |
+| - | - | - |
+| ```market``` | symbol | Get a market's full information (the exchange's market object, fetched on every call). (more below the table) |
+| ```event``` | eventTicker | Get an event (the exchange's event object, including all of its markets in ```event.markets```); the argument is the event ticker (e.g. ```KXHIGHNY-26DEC05```, ```event_ticker``` of a market object). No API key needed. |
+| ```series``` | seriesTicker | Get a series (the exchange's series object, including its settlement sources, fee type ```fee_type``` and multiplier ```fee_multiplier```); the argument is the series ticker (e.g. ```KXHIGHNY```). No API key needed. |
+| ```markets_filter``` | [object] | Get or set the filter of ```exchange.GetMarkets()``` and ```exchange.GetTickers()```. (more below the table) |
+| ```markets_cursor``` | [string] | Get or set the paging cursor of ```exchange.GetMarkets()``` (an empty string clears it, back to the first page); ```next``` advances it to the next page. See the notes for usage. Returns: The current (set or advanced) cursor string; an empty string after advancing past the last page. ```next``` fails if no page has been fetched at the current cursor yet. |
+| ```tickers_cursor``` | [string] | Same as ```markets_cursor```, for ```exchange.GetTickers()```; the two cursors are independent. Returns: Same as ```markets_cursor```. |
+| ```api``` | method, path[, params[, body]] | Call the Kalshi REST API directly and return the exchange's raw response. (more below the table) |
+
+The rest of the longer descriptions in the table:
+
+- ```market```: The argument is an instrument code, or the market ticker itself (with any ```.``` as it is). It includes the status (```status```), result (```result```), rules (```rules_primary```), price grid (```price_ranges```), best quotes, volume, close time and so on. No API key needed.
+- ```markets_filter```: Keys: ```series_ticker``` (series), ```event_ticker``` (event), ```mve_filter``` (```only``` for combo markets only, ```exclude``` to leave them out), ```min_close_ts``` and ```max_close_ts``` (close time range, Unix seconds). An object replaces the whole filter (```{}``` clears it), and both paging cursors return to the first page. Returns: The current (updated) filter object.
+- ```api```: ```path``` is relative to ```/trade-api/v2``` (e.g. ```/portfolio/fills?limit=10```) or a full URL; ```params``` is an object or ```"a=1&b=2"```, appended to the query string for GET and DELETE and sent as the JSON body otherwise; ```body```, when given, is sent as the body verbatim. Requests are signed when an API key is configured.
+
+The common commands ```base``` and ```currency``` are not supported (the call fails with an error and returns null).
+
+##### Common Usage
+
+###### List the current markets of a series and read the book and recent trades of one
+
+```javascript
+function main() {
+    exchange.IO("markets_filter", {series_ticker: "KXHIGHNY"})
+    var markets = exchange.GetMarkets()
+    var symbols = Object.keys(markets)
+    Log("Markets:", symbols.length / 2)
+    if (symbols.length == 0) {
+        return
+    }
+    var symbol = symbols[0]
+    var m = exchange.IO("market", symbol)
+    Log(symbol, m.title, m.yes_sub_title, "close:", m.close_time)
+    var depth = exchange.GetDepth(symbol)
+    Log("Best bid:", depth.Bids[0], "best ask:", depth.Asks[0])
+    var trades = exchange.GetTrades(symbol)
+    for (var i = Math.max(0, trades.length - 5); i < trades.length; i++) {
+        Log(_D(trades[i].Time), trades[i].Type == 0 ? "buy" : "sell", trades[i].Price, trades[i].Amount)
+    }
+    exchange.IO("markets_filter", {})
+}
+```
+
+###### Page through all markets of a series
+
+```javascript
+function main() {
+    exchange.IO("markets_filter", {series_ticker: "KXBTCD"})
+    exchange.IO("markets_cursor", "")
+    var n = 0
+    while (true) {
+        var page = exchange.GetMarkets()
+        n += Object.keys(page).length / 2
+        if (exchange.IO("markets_cursor", "next") == "") {
+            break
+        }
+    }
+    Log("KXBTCD markets trading:", n)
+}
+```
+
+##### Function Support
+
+Not supported (the call fails with an error and returns null): `exchange.SetMarginLevel`, `exchange.GetFundings`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`.
+
+Served through a fallback:
+
+- `exchange.GetRecords`: The exchange has K-lines for 1 minute, 1 hour and 1 day only; other periods are synthesized by the docker from these K-lines or recent trades. Bars are Yes trade prices; the ```No``` side is converted as ```1 - price``` (high and low swapped). A period without trades repeats the previous close; a market that has never traded has no bars.
+
+##### Margin, Account and Simulation
+
+Margin mode: There is no margin or leverage: contracts are paid for in full in US dollars (buying Yes pays the Yes price, buying No pays 1 − the Yes price).
+
+Position mode: Each market has one position, and Yes and No offset each other: while holding Yes, buying No (or selling Yes) first reduces the Yes position, and only after it reaches 0 opens a No position, and vice versa; each offsetting pair of Yes and No returns 1 USD. Without a position, selling Yes is buying No (at ```1 - p```) and selling No is buying Yes. ```exchange.GetPositions()``` reports the position as a long on the side held (```.Yes``` or ```.No```); ```Price``` is the average cost (the exchange's ```market_exposure_dollars``` divided by the quantity), ```Margin``` is the cost and ```Profit``` is the unrealized PnL at this side's current best bid.
+
+The close directions ```closebuy```/```closesell``` (or ```reduceOnly```) are guaranteed by the exchange to only reduce the position, but the exchange accepts reduce-only orders only when they fill at once: a market order closes directly, a limit order needs ```{tif: "ioc"}``` or ```{tif: "fok"}```, and a resting (GTC) reduce-only order is rejected.
+
+Account: ```FrozenBalance``` of ```exchange.GetAccount()``` is the funds held by resting orders (remaining quantity × price of each), ```Balance``` is the cash (the exchange's ```balance_dollars```, which does not deduct resting orders) minus ```FrozenBalance```, and ```Equity``` is the cash plus the positions' market value (```portfolio_value_dollars```).
+
+Funds are held per shard (exchange index): Kalshi splits markets across several matching engines (sports, crypto, combo markets and so on each on one shard, the rest on shard 0), and ```exchange.GetAccount()``` gives the total over all shards. Orders placed through the API do not move funds between shards automatically: when the market's shard holds no funds, the exchange rejects the order (```insufficient_shard_balance```). Move funds on the Exchange Indexes settings page of the Kalshi website, or with ```exchange.IO("api", "POST", "/portfolio/intra_exchange_instance_transfer", ...)```; the balance of each shard is in ```balance_breakdown``` of ```exchange.IO("api", "GET", "/portfolio/balance")```, and a market's shard is ```exchange_index``` in its market information. API keys are created under Account Settings → API Keys on the Kalshi website: creating one gives the Key ID and downloads the private key file (PEM), which can be downloaded only once. Ed25519 and RSA keys are both supported; the signing timestamp must be within 30 seconds of the server's clock.
+
+Simulation: Kalshi has a demo environment (demo.kalshi.co): register a separate account on the demo website, get mock funds and create an API key there, then tick "Demo environment" in the exchange configuration and every call goes to the demo environment. Demo and production accounts and API keys are separate, and the demo markets and books differ from production.
+
+The exchange configuration can also choose local paper trading: no Key ID or private key is needed, market data comes from production, and the initial funds can only be USD. Orders are matched locally against the live production book, with Yes and No offsetting as described above; fees follow the rate of the market's series (or the event's override): takers pay ```0.07 × multiplier × p × (1 − p)``` per contract, makers in series with maker fees pay 1/4 of that (1/2 in combo markets), and nothing is charged during a fee waiver; the exchange also aligns the balance to 0.0001 USD after each fill (charging the excess digits as a rounding fee), which paper trading does not. Markets whose fee type is ```flat``` (a dedicated fee schedule) cannot take paper orders. Settled markets pay out by their result automatically. In paper trading ```exchange.GetAccount()``` and positions follow the live definitions, except that positions are valued at the mid price of the book (```Equity``` and the position ```Profit```).
+
+##### Notes
+
+- Prices are US dollars per contract, between 0 and 1 (exclusive), and must lie on the market's price grid: ```TickSize``` of ```exchange.GetMarkets()``` is the finest step (0.01 in most markets; some markets use 0.001 or even 0.0001 in some price ranges), the step of each price range is in ```price_ranges``` of the market information, and prices off the grid are rejected, not rounded. Quantities are contracts, to 0.01 contracts.
+- Each market has a single order book quoted in Yes: the No book, trade prices and K-lines are derived from Yes as ```1 - x``` (bids and asks swapped), so buying No takes the same liquidity as selling Yes.
+- Order types: a limit order (GTC) rests on the book; pass ```{tif: "postOnly"}``` as the last argument to only rest (the exchange rejects it when it would fill at once). With ```{tif: "ioc"}``` or ```{tif: "fok"}``` it fills at once up to the limit price and the rest is cancelled (fok cancels the whole order unless it fills completely). The exchange has no market orders: a market order (price ```-1``` or ```type: "market"```) walks the opposite book to the level that covers the quantity, widens that price by the slippage (```slippage```, default 0.01, i.e. 1%) and is sent as an immediate-or-cancel (IOC) limit order.
+- Other order parameters go in the last object argument: ```expiration``` (expiry of a resting order, Unix seconds; no expiry when omitted), ```slippage``` (market orders), ```selfTradePrevention``` (self-trade handling: ```taker_at_cross``` cancels the new order, the default; ```maker``` cancels the resting one). Any other key is passed through to the exchange's order request (e.g. ```buy_max_cost```).
+- The exchange's orders only record which side of the book they are on and do not tell "sell Yes" from "buy No". Orders placed by this exchange object show the instrument and direction they were placed with; orders placed on the website or by other programs show as buys of the side they buy (```.Yes``` buy or ```.No``` buy).
+- ```exchange.ModifyOrder()``` changes the price or quantity in place and keeps the order ID; the quantity is the new total (filled part included).
+- Querying and modifying an order by ID do not depend on the exchange object's current symbol. Cancelling is routed to the shard of the order's market: it first tries the symbol given (the current symbol when none is given), and when the order is on another market it looks the order up and cancels on that market. Cancelling an order that has already filled or been cancelled fails with the reason.
+- ```exchange.GetOrders()``` and ```exchange.GetPositions()``` without a symbol cover all markets; ```USD.Yes``` or ```USD.No``` keeps one side only. ```exchange.GetHistoryOrders()``` returns filled or cancelled orders, newest first, the latest 100 by default and at most 1000 (the ```limit``` parameter). Orders of markets settled long ago are in the exchange's historical store; query them with ```exchange.IO("api", "GET", "/historical/orders")```.
+- ```High``` and ```Low``` of ```exchange.GetTicker()``` are the current best ask and best bid (the exchange has no 24-hour high/low or open; ```Open``` is 0), and ```Volume``` is the whole market's 24-hour volume in contracts (shared by both sides); a side without quotes has 0 for that price.
+- ```exchange.GetMarkets()``` and ```exchange.GetTickers()``` list only markets that are trading, one page (200 markets, 400 rows) per call; production has tens of thousands of open markets, which take a long time to page through. A call returns the page at the current cursor without moving it (internal queries such as ```exchange.SetContractType()``` do not advance it either); after a page, ```exchange.IO("markets_cursor", "next")``` (or ```tickers_cursor```) advances to the next page, and an empty string means all pages have been read. To find the markets of a series or event, narrow the list with ```exchange.IO("markets_filter", ...)``` first.
+- The exchange limits request rates by the API key's tier and answers HTTP 429 above them; balance queries (```exchange.GetAccount()```) have a separate limit, once per second on the basic tier; a query that hits the limit is retried once after 1 second.
+
 #### Polymarket
 
 A prediction market on the Polygon chain. The exchange object places orders and reads order books, orders, the balance and the account's fills through Polymarket's CLOB (central limit order book) API, reads market information through the Gamma API, and reads positions and market trades through the data API; redeem, merge and split are submitted as on-chain transactions through Polymarket's gas-free relayer. Queries and orders use the REST API; market data and the private stream are also available as WebSocket push (see below).
@@ -39167,6 +39310,7 @@ The ```Symbol``` (exchange-native code) of each ```exchange.GetMarkets()``` row 
 | ```merge``` | symbol[, amount[, wait]] | Merge equal amounts of both outcomes' shares back into USDC (gas-free via the relayer). (more below the table) | As for ```redeem```. |
 | ```split``` | symbol, amount[, wait] | Split USDC into equal amounts of both outcomes' shares (gas-free via the relayer). (more below the table) | As for ```redeem```. |
 | ```batchOrders``` | orders | Batch order placement; ```orders``` is an array of 1-15 order objects, all signed and submitted in one request and not written to the trade log. (more below the table) | The raw exchange response array, one item per entry of ```orders``` (accepted items carry an ```orderID```, rejected items an ```errorMsg```). When only some orders are rejected the array is still returned and each rejected item is also logged as an error; when all are rejected or the response is malformed, the call fails and returns null. |
+| ```market``` | symbol | Get the instruments of the market an instrument code belongs to, fetched from the exchange on every call and independent of the paging cursor of ```exchange.GetMarkets()```. (more below the table) | An array with one item per outcome; ```symbol``` is the instrument code, ```tickSize```, ```minQty``` and the like are the trading rules, ```tokenId``` is the outcome's token ID, and ```info``` is the exchange's market object (including whether it is closed ```closed```, still accepting orders ```acceptingOrders```, the end time ```endDate```, the outcome prices ```outcomePrices``` and the fee settings ```feeSchedule```). (more below the table) |
 | ```markets_cursor``` | [string] | Query or set the paging cursor of ```exchange.GetMarkets()``` (an empty string clears it, back to the first page); ```next``` advances the cursor to the next page; see the notes for usage. | The current cursor string (after setting or advancing); an empty string after advancing past the last page. ```next``` fails if no page has been fetched at the current cursor yet. |
 | ```tickers_cursor``` | [string] | Like ```markets_cursor```, for ```exchange.GetTickers()```; the two cursors are independent. | As for ```markets_cursor```. |
 | ```base``` | [url] / kind, url | Without arguments, returns the current CLOB API address; with one URL, switches the CLOB address (used for orders, the balance, account fills and order books); this is what ```exchange.GetBase()``` and ```exchange.SetBase()``` do. (more below the table) | A string without arguments or with one URL (the current address or the address before the change); null for the ```kind, url``` form. |
@@ -39182,6 +39326,8 @@ The rest of the longer descriptions in the table:
 - ```merge```: ```symbol``` is the instrument code of either outcome of the market; ```amount``` is the number of shares (truncated to 6 decimals), and 0 or omitted takes the smaller of the two outcome positions. ```wait``` is as for ```redeem```. An object ```{symbol, amount, wait}``` is also accepted.
 - ```split```: ```symbol``` is the instrument code of either outcome of the market; ```amount``` is the USDC amount, greater than 0 (truncated to 6 decimals), giving ```amount``` shares of each outcome. ```wait``` is as for ```redeem```. An object ```{symbol, amount, wait}``` is also accepted.
 - ```batchOrders```: Each object has ```symbol``` (full instrument code), ```side``` (```buy```/```sell```), ```price``` (0 or below is a market order), ```amount``` (shares), and an optional ```option``` object with the same keys as the order parameters (```orderType```, ```expiration```, ```postOnly```, ```deferExec```, ```slippage```; see the notes).
+- ```market```: ```symbol``` is the instrument code of either outcome of the market; a market that was just created and is not on the current page of ```exchange.GetMarkets()``` (a short-period Up/Down market, for example) is found too. It works without a private key.
+- ```market``` returns: An error when the instrument code is malformed or the market does not exist.
 - ```base```: ```exchange.IO("base", kind, url)``` switches the address of a service, where ```kind``` is ```gamma``` (market information and lists), ```data``` (positions and market trades), ```relayer``` (redeem, merge, split) or ```clob``` (the CLOB address, as in the one-argument form). The one-argument form accepts only addresses starting with ```http://``` or ```https://```; anything else fails.
 - ```gamma```: ```exchange.IO("gamma", "/markets/slug/will-btc-100k")```; the address follows ```exchange.IO("base", "gamma", url)```. The command name may also be a full service address with the path as the second argument, e.g. ```exchange.IO("https://gamma-api.polymarket.com", "/markets/slug/will-btc-100k")```.
 
@@ -39324,7 +39470,9 @@ Position mode: Positions are long only: the shares of each outcome form one posi
 
 Account: Funds and positions are held in the deposit wallet (the ```ProxyWalletAddress``` option); the deposit wallet is both maker and signer of orders, which the private key signs with POLY_1271 (signature type 3). ```Balance``` of ```exchange.GetAccount()``` is the available USDC reported by the CLOB, ```Equity``` is ```Balance``` plus the market value of all positions, ```UPnL``` is the sum of the positions' ```cashPnl```, and ```FrozenBalance``` is always 0.
 
-Simulation: There is no simulated trading; every call uses real funds on the Polygon mainnet.
+Simulation: Polymarket has no testnet; every live call uses real funds on the Polygon mainnet.
+
+The exchange configuration can choose local paper trading: no private key or wallet address is needed, market data comes from mainnet, and the initial funds can only be USDC. Orders are matched locally against the live mainnet book under the live rules: buys are paid in full and there is no short selling, every order is at least the market's minimum size (usually 5 shares), and marketable buys are at least 1 USD; takers pay the market's fee (```feeSchedule```, ```rate × (price × (1 − price))^exponent``` per share, 0 when the market has fees off) and makers pay nothing. Split, merge and redeem are booked in the paper account; resting orders are canceled once a market stops trading, and settled shares turn back into USDC at 1 or 0 automatically. ```Balance``` of ```exchange.GetAccount()``` is the cash minus what resting orders hold, ```FrozenBalance``` is what resting orders hold (always 0 live), and ```Equity``` is the cash plus the market value of positions; a position's ```Margin``` is its cost (its market value live). Positions are valued at the mid price of the book.
 
 ##### Notes
 
