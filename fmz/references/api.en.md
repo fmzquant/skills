@@ -9545,7 +9545,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```markets_filter``` | `Futures_Kalshi` |
 | ```marketSupportedChains``` | `OKX_DEX` |
 | ```mbase``` | `Futures_Bitfinex` |
-| ```merge``` | `Futures_DeepCoin`, `Futures_Hyperliquid`, `Futures_Polymarket` |
+| ```merge``` | `Futures_DeepCoin`, `Futures_Hyperliquid`, `Futures_Polymarket`, `Futures_PredictFun` |
 | ```mergeQuestion``` | `Futures_Hyperliquid` |
 | ```multicall``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
 | ```negate``` | `Futures_Hyperliquid` |
@@ -9565,7 +9565,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```pump.sell``` | `Jupiter` |
 | ```quote``` | `OKX_DEX` |
 | ```receipt``` | `Pendle`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `Web3` |
-| ```redeem``` | `Futures_Polymarket` |
+| ```redeem``` | `Futures_Polymarket`, `Futures_PredictFun` |
 | ```refresh``` | `Futures_Futu` |
 | ```regChain``` | `OKX_DEX` |
 | ```regToken``` | `OKX_DEX` |
@@ -9587,7 +9587,7 @@ Commands of ```exchange.IO()``` specific to an exchange object; see the exchange
 | ```slippage``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `Jupiter`, `OKX_DEX` |
 | ```source``` | `Hyperliquid`, `Futures_Hyperliquid` |
 | ```speedUp``` | `Pendle`, `Futures_Boros`, `Uniswap`, `PancakeSwap`, `Aerodrome`, `Velodrome`, `KyberSwap`, `OneInch`, `OKX_DEX`, `Web3` |
-| ```split``` | `Futures_Hyperliquid`, `Futures_Polymarket` |
+| ```split``` | `Futures_Hyperliquid`, `Futures_Polymarket`, `Futures_PredictFun` |
 | ```status``` | `Futures_Futu`, `Futures_IB` |
 | ```statusDetail``` | `Futures_Futu` |
 | ```subAccount``` | `Gemini` |
@@ -39529,6 +39529,9 @@ The ```Symbol``` (exchange-native code) of each ```exchange.GetMarkets()``` row 
 | - | - | - | - |
 | ```address``` | — | Get the address orders are placed from (EIP-55 checksum form): the key's Predict account when one is found on chain, otherwise the wallet of the private key. Positions and the balance are queried for this address. | The address string. An error when no private key is configured, or when the on-chain lookup fails. |
 | ```market``` | symbol | Get the full information of the market an instrument code belongs to (the exchange's market object, not cached). (more below the table) | — |
+| ```redeem``` | symbol[, wait] | After the market resolves, redeem the order address's shares of that market for USDT. (more below the table) | With ```wait``` ```true```, ```{"transactionHash": "0x...", "status": 1, "blockNumber": ..., "gasUsed": "...", "shares": {instrument code: shares redeemed}}```; with ```false``` it returns right after sending, with ```transactionHash``` and ```shares``` only. (more below the table) |
+| ```merge``` | symbol[, amount[, wait]] | Merge equal amounts of both outcomes' shares back into USDT (1 share of each outcome gives 1 USDT). (more below the table) | As for ```redeem```, with ```amount``` (the shares merged) in place of ```shares```. |
+| ```split``` | symbol, amount[, wait] | Split USDT into equal amounts of both outcomes' shares; ```amount``` USDT gives ```amount``` shares of each outcome. (more below the table) | As for ```merge```; ```amount``` is the USDT split. |
 | ```markets_cursor``` | [string] | Query or set the paging cursor of ```exchange.GetMarkets()``` (an empty string clears it, back to the first page); ```next``` advances the cursor to the next page; see the notes for usage. | The current cursor string (after setting or advancing); an empty string after advancing past the last page. ```next``` fails if no page has been fetched at the current cursor yet. |
 | ```tickers_cursor``` | [string] | Like ```markets_cursor```, for ```exchange.GetTickers()```; the two cursors are independent. | As for ```markets_cursor```. |
 | ```api``` | method, path[, params[, body]] | Call the predict.fun REST API directly and return the raw exchange response (with ```success```, ```data```, ```cursor```). (more below the table) | — |
@@ -39536,6 +39539,10 @@ The ```Symbol``` (exchange-native code) of each ```exchange.GetMarkets()``` row 
 The rest of the longer descriptions in the table:
 
 - ```market```: The code can also name a category, ```<categorySlug>_USDT.<outcome>```, when the category holds a single market; for example ```btc-updown-5m-1795763700_USDT.Up``` gets the BTC 5-minute Up/Down market by its opening time (Unix seconds), and the ```id``` of the returned object is the market ID of its instrument codes. The object includes the trading status ```tradingStatus```, price precision ```decimalPrecision```, fee rate ```feeRateBps```, the two ```outcomes``` (```onChainId``` is the token ID) and the resolution ```resolution```. It works without a private key.
+- ```redeem```: Every outcome it holds shares of is redeemed in one go (the losing side pays 0), and the amounts are the on-chain balances, so remainders below 0.01 share are included. ```symbol``` is the instrument code of either outcome of the market. predict.fun usually redeems the winning shares of a Predict account by itself (they then disappear from ```exchange.GetPositions()``` and the USDT arrives directly); use this command for shares that were not redeemed automatically, for example when trading directly from a wallet. The exchange has no REST endpoint for redemption; this is a BNB Chain transaction sent by the wallet of the private key, and its fee (gas) is paid in that wallet's BNB. When trading with a Predict account the shares and USDT are in the account, but the transaction is still sent, and the gas paid, by the wallet of the private key, so send a little BNB to that wallet first. ```wait``` defaults to ```true``` and returns once the transaction is mined (up to about 2 minutes). An object ```{symbol, wait, simulate}``` is also accepted; with ```simulate``` ```true``` the transaction is only built and its gas estimated by the node, without signing or sending, to check beforehand that it would go through.
+- ```redeem``` returns: With ```simulate``` ```true```, ```{"simulate": true, "transaction": {"from", "to", "data", "gas"}, "gasBalance": the wallet's BNB balance, "shares": {...}}```; when an approval is needed first there is also ```approval``` (same structure) and ```transaction``` has no ```gas```. It is an error, and nothing is sent, when the market has not resolved yet, the address holds no shares of the market, the wallet has no BNB, or the node's estimate finds that the transaction would fail. A transaction that fails on chain is an error whose message carries the transaction hash. A wait timeout is an error that carries the transaction hash, and the transaction may still be mined later: calling the same operation on the same market again fails without sending until that transaction is mined or dropped, so check ```exchange.GetPositions()``` and ```exchange.GetAccount()``` before retrying.
+- ```merge```: ```symbol``` is the instrument code of either outcome of the market; ```amount``` is the number of shares (a number or a string), and 0 or omitted takes the smaller of the two outcomes' on-chain balances; more than that is an error. Sending, gas, ```wait``` and the object form ```{symbol, amount, wait, simulate}``` are as for ```redeem```. For a market of a multi-outcome event (```isNegRisk``` is ```true``` in the market information), the first merge or redeem is preceded by an approval transaction (letting the exchange's contract move the shares), and the merge is sent once that is mined.
+- ```split```: ```symbol``` is the instrument code of either outcome of the market; ```amount``` must be greater than 0 and no more than the order address's USDT balance. A resolved market cannot be split. When the USDT allowance of the exchange's contract is too small, an approval transaction (for this ```amount```) is sent first, and the split is sent once that is mined. Everything else is as for ```merge```.
 - ```api```: ```path``` is relative to ```/v1``` (e.g. ```/positions?first=10```) or a full URL; ```params``` is an object or ```"a=1&b=2"```, appended to the query string for GET and sent as the JSON body otherwise; ```body```, when given, is sent as the request body as is. With a private key configured the request carries the login session (so endpoints that need login work); otherwise only the API key is sent.
 
 The common commands ```base``` and ```currency``` are not supported (the call fails with an error and returns null).
@@ -39560,6 +39567,34 @@ function main() {
 }
 ```
 
+###### Redeem shares of resolved markets that have not been redeemed yet
+
+```javascript
+function main() {
+    var done = {}
+    var positions = exchange.GetPositions("")
+    for (var i = 0; i < positions.length; i++) {
+        var p = positions[i]
+        var id = p.Symbol.split("_USDT.")[0]
+        // Info.market.status RESOLVED means the market has resolved; both outcomes of a
+        // market are redeemed together, so call it once per market
+        if (p.Info.market.status != "RESOLVED" || done[id]) {
+            continue
+        }
+        done[id] = true
+        // Estimate only, nothing is sent: check that it would go through and that the
+        // wallet of the private key holds BNB
+        var sim = exchange.IO("redeem", {symbol: p.Symbol, simulate: true})
+        if (!sim || sim.gasBalance <= 0) {
+            Log("Cannot redeem", p.Symbol, sim ? "the wallet has no BNB" : GetLastError())
+            continue
+        }
+        var r = exchange.IO("redeem", p.Symbol)
+        Log("Redeem", p.Symbol, r ? r.transactionHash : GetLastError())
+    }
+}
+```
+
 ##### Function Support
 
 Not supported (the call fails with an error and returns null): `exchange.ModifyOrder`, `exchange.SetMarginLevel`, `exchange.GetFundings`, `exchange.CreateConditionOrder`, `exchange.ModifyConditionOrder`, `exchange.CancelConditionOrder`, `exchange.GetConditionOrder`, `exchange.GetConditionOrders`, `exchange.GetHistoryConditionOrders`.
@@ -39576,7 +39611,7 @@ Position mode: Positions are long only: the shares of each outcome form one posi
 
 Account: The exchange configuration only needs the API Key and the wallet private key: users who sign in to the website with email or a social account use the key exported from the website's account settings, users who sign in with a wallet (e.g. MetaMask) use that wallet's key. The Predict account predict.fun created for the user (a smart-contract wallet whose address the website does not show) is found automatically: before the first login or order, the exchange object works the account out from the private key, confirms on chain that it exists and belongs to this key, and then places orders from it, and the log prints the address found; when there is no such account on chain, the wallet of the private key trades directly. The deposit address the website shows is only a forwarding address: USDT sent to it moves on to the Predict account. Funds and positions are held at the order address (see ```address```). The balance of ```exchange.GetAccount()``` is that address's USDT on BNB Chain (```balanceOf```); ```FrozenBalance``` is the USDT still to be paid for open buy orders (the exchange reserves it per market, outcome and side) and ```Balance``` is the balance minus that; ```Equity``` is the on-chain balance plus the value of all positions, and ```UPnL``` is the sum of the positions' PnL.
 
-Simulation: The exchange has no simulated trading; on a live account every call uses real funds on the BNB Chain mainnet. The exchange configuration can choose local paper trading instead: only the API Key is needed (market data comes from the mainnet, no private key), and the initial funds can only be USDT. Orders are matched locally against the live mainnet book; buys are paid in full and shares cannot be sold short; the taker fee follows the market's rate (```feeRateBps``` × min(price, 1 − price)) and is taken from USDT, makers pay none. While a market is paused nothing fills and resting orders stay; when it stops trading or resolves, resting orders are cancelled and resolved shares are cashed in at 1 or 0 USDT automatically.
+Simulation: The exchange has no simulated trading; on a live account every call uses real funds on the BNB Chain mainnet. The exchange configuration can choose local paper trading instead: only the API Key is needed (market data comes from the mainnet, no private key), and the initial funds can only be USDT. Orders are matched locally against the live mainnet book; buys are paid in full and shares cannot be sold short; the taker fee follows the market's rate (```feeRateBps``` × min(price, 1 − price)) and is taken from USDT, makers pay none. While a market is paused nothing fills and resting orders stay; when it stops trading or resolves, resting orders are cancelled and resolved shares are cashed in at 1 or 0 USDT automatically. Split, merge and redeem (```split```, ```merge```, ```redeem```) are booked in the paper account, with no transaction on chain and no BNB needed.
 
 ##### Notes
 
@@ -39584,9 +39619,9 @@ Simulation: The exchange has no simulated trading; on a live account every call 
 - Each market has a single order book quoted in the first outcome (usually Yes); the second outcome's book and trade prices are derived from the first as ```1 - x``` (bids and asks swapped), so buying No takes the same liquidity as selling Yes.
 - Order types: a limit order (GTC) rests on the book; pass ```{tif: "postOnly"}``` as the last argument to only rest (the exchange cancels it when it would fill at once). A limit order with ```{tif: "ioc"}``` or ```{tif: "fok"}``` fills at once up to the limit price and the rest is cancelled (fok cancels the whole order unless it fills completely). A market order (price ```-1``` or ```type: "market"```) walks the opposite side of the book to the level that covers the order quantity (the last level if the book is too thin), widens that by ```slippage``` (0.01 by default) as the worst price, fills at once and cancels the rest; an empty opposite side is an error. Buy and sell quantities are both in shares.
 - Other order parameters go in the last object argument: ```expiration``` (expiry of a limit order, Unix seconds, at least 2 minutes ahead; no expiry when omitted), ```slippage``` (market orders), ```selfTradePrevention``` (```CANCEL_MAKER```, ```CANCEL_TAKER```, ```CANCEL_BOTH```; without it your own orders may match each other).
-- The order ID is the order hash. When order placement returns, the order is not final yet: the exchange checks the balance and approvals asynchronously and cancels orders that fail. Before the first buy or sell, the order address must approve the exchange contracts on chain to use its USDT and shares (trading once on the predict.fun website does this); otherwise the exchange rejects orders with an approval error.
+- The order ID is the order hash. When order placement returns, the order is not final yet: the exchange checks the balance and approvals asynchronously and cancels orders that fail. Before the first buy or sell, the order address must approve the exchange contracts on chain to use its USDT and shares (trading once on the predict.fun website does this); otherwise the exchange rejects orders with an approval error (```create_order_insufficient_collateral_allowance```). Fills settle on chain, which usually takes a few seconds: right after a market order returns, ```exchange.GetPositions()``` may not show the new position yet, and the balance of ```exchange.GetAccount()``` also changes only after settlement.
 - Some markets delay taker orders and lock cancellation for a while (post-only orders excepted): cancelling then fails; retry shortly.
-- ```exchange.GetOrders()``` and ```exchange.GetPositions()``` without a symbol cover all markets. ```exchange.GetHistoryOrders()``` lists the finished orders that had fills, found from the account's match records (orders placed on the website included), newest first, the latest 50 by default (adjust with the ```limit``` parameter); orders cancelled or expired without any fill cannot be listed and can be read with ```exchange.GetOrder()``` by their order ID. Without a symbol it covers only the current instrument, and an empty string covers all. The exchange's position list leaves out remainders below 0.01 shares (such as what is left after selling a quantity truncated to 0.01 shares); they are not counted in ```Equity``` either, cannot be sold because they are below the minimum order size, and are cashed in automatically when the market resolves.
+- ```exchange.GetOrders()``` and ```exchange.GetPositions()``` without a symbol cover all markets. ```exchange.GetHistoryOrders()``` lists the finished orders that had fills, found from the account's match records (orders placed on the website included), newest first, the latest 50 by default (adjust with the ```limit``` parameter); orders cancelled or expired without any fill cannot be listed and can be read with ```exchange.GetOrder()``` by their order ID. Without a symbol it covers only the current instrument, and an empty string covers all. The exchange's position list leaves out remainders below 0.01 shares (such as what is left after selling a quantity truncated to 0.01 shares); they are not counted in ```Equity``` either, cannot be sold because they are below the minimum order size, and are cashed in automatically when the market resolves. Merge and redeem (```merge```, ```redeem```) work on the on-chain balances, so they include these remainders.
 - The exchange's order data has no creation time and no average fill price: orders placed by this exchange object carry their creation time, others have ```Time``` 0; in ```exchange.GetOrders()``` a partly filled limit order's ```AvgPrice``` is its order price, while ```exchange.GetOrder()``` and ```exchange.GetHistoryOrders()``` compute the average fill price from the match records. A market order's ```Price``` is the protection price it was signed with (the worst acceptable price), not its fill price.
 - ```exchange.GetTicker()``` reads the outcome's order book and last trade price; ```High``` and ```Low``` are the current best ask and best bid (there is no 24-hour high/low or open, ```Open``` is 0), and ```Volume``` is the 24-hour volume of the whole market (both outcomes) in USDT. The last price of ```exchange.GetTickers()``` comes from the last settled trade on the order book, to 0.01.
 - ```exchange.GetMarkets()``` and ```exchange.GetTickers()``` list only markets that are trading, one page (about 100 markets) per call; mainnet has tens of thousands of open markets and reading them all takes more than half a minute. A call returns the page at the current cursor without moving it (internal queries such as ```exchange.SetContractType()``` do not advance it either); after a page has been fetched, ```exchange.IO("markets_cursor", "next")``` (or ```tickers_cursor```) advances to the next page, and after the last page the cursor returns to an empty string. To page through: ```exchange.IO("markets_cursor", "")```, then loop over ```exchange.GetMarkets()``` and ```exchange.IO("markets_cursor", "next")``` until it returns an empty string. With a symbol, only that instrument's market is read. To pick markets by volume and the like, query the exchange's market list directly with ```exchange.IO("api", "GET", "/markets", {...})``` (see the example). The exchange also has events on a newer protocol (```protocol``` ```PREDICT```) whose order signing is not public; orders on them fail.

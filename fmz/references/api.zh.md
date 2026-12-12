@@ -9449,7 +9449,7 @@ fn main() {
 | ```markets_filter``` | `Futures_Kalshi` |
 | ```marketSupportedChains``` | `OKX_DEX` |
 | ```mbase``` | `Futures_Bitfinex` |
-| ```merge``` | `Futures_DeepCoin`、`Futures_Hyperliquid`、`Futures_Polymarket` |
+| ```merge``` | `Futures_DeepCoin`、`Futures_Hyperliquid`、`Futures_Polymarket`、`Futures_PredictFun` |
 | ```mergeQuestion``` | `Futures_Hyperliquid` |
 | ```multicall``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```negate``` | `Futures_Hyperliquid` |
@@ -9469,7 +9469,7 @@ fn main() {
 | ```pump.sell``` | `Jupiter` |
 | ```quote``` | `OKX_DEX` |
 | ```receipt``` | `Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`Web3` |
-| ```redeem``` | `Futures_Polymarket` |
+| ```redeem``` | `Futures_Polymarket`、`Futures_PredictFun` |
 | ```refresh``` | `Futures_Futu` |
 | ```regChain``` | `OKX_DEX` |
 | ```regToken``` | `OKX_DEX` |
@@ -9491,7 +9491,7 @@ fn main() {
 | ```slippage``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX` |
 | ```source``` | `Hyperliquid`、`Futures_Hyperliquid` |
 | ```speedUp``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
-| ```split``` | `Futures_Hyperliquid`、`Futures_Polymarket` |
+| ```split``` | `Futures_Hyperliquid`、`Futures_Polymarket`、`Futures_PredictFun` |
 | ```status``` | `Futures_Futu`、`Futures_IB` |
 | ```statusDetail``` | `Futures_Futu` |
 | ```subAccount``` | `Gemini` |
@@ -39390,6 +39390,9 @@ BNB Chain上的预测市场，以USDT计价。交易所对象通过predict.fun�
 | - | - | - | - |
 | ```address``` | — | 获取下单使用的地址（EIP-55校验和格式）：在链上找到了私钥的Predict账户时是该账户地址，否则是私钥对应的钱包地址。持仓、余额都按这个地址查询。 | 地址字符串。没有配置私钥时报错；链上查询失败时也报错。 |
 | ```market``` | symbol | 查询品种代码所在市场的完整信息（交易所的市场对象，不走缓存）。（详见表下） | — |
+| ```redeem``` | symbol[, wait] | 市场结算后，把下单地址持有的该市场份额赎回成USDT：两个选项里有份额的一起赎回（输的一方换回0），数量按链上余额，不足0.01份的零头也在内。（详见表下） | ```wait```为```true```时返回```{"transactionHash": "0x...", "status": 1, "blockNumber": ..., "gasUsed": "...", "shares": {品种代码: 赎回的份额}}```；为```false```时发出交易后立即返回，只有```transactionHash```和```shares```。（详见表下） |
+| ```merge``` | symbol[, amount[, wait]] | 把等量的两个选项份额合并回USDT（两个选项各扣1份，得到1 USDT）。（详见表下） | 同```redeem```，其中```shares```换成```amount```（合并的份额数）。 |
+| ```split``` | symbol, amount[, wait] | 把USDT拆分成等量的两个选项份额：```amount``` USDT换成两个选项各```amount```份。（详见表下） | 同```merge```，```amount```为拆分的USDT数量。 |
 | ```markets_cursor``` | [string] | 查询或设置```exchange.GetMarkets()```的分页游标（传空串清除，回到第一页）；传```next```把游标推进到下一页，用法见注意事项。 | 当前（设置或推进后）的游标字符串；推进到最后一页之后为空串。当前游标还没有取过页时传```next```报错。 |
 | ```tickers_cursor``` | [string] | 同```markets_cursor```，作用于```exchange.GetTickers()```，两个游标相互独立。 | 同```markets_cursor```。 |
 | ```api``` | method, path[, params[, body]] | 直接调用predict.fun的REST接口，返回交易所原始应答（含```success```、```data```、```cursor```）。（详见表下） | — |
@@ -39397,6 +39400,10 @@ BNB Chain上的预测市场，以USDT计价。交易所对象通过predict.fun�
 表中长说明的其余部分：
 
 - ```market```：品种代码也可以写成类别的写法```<类别slug>_USDT.<选项>```（类别里只有一个市场时），例如```btc-updown-5m-1795763700_USDT.Up```按开盘时刻（Unix秒）取BTC五分钟涨跌盘，返回对象里的```id```就是品种代码里的市场ID。返回内容包括交易状态```tradingStatus```、价格精度```decimalPrecision```、手续费率```feeRateBps```、两个选项的```outcomes```（```onChainId```为代币ID）、结算结果```resolution```等。没有配置私钥也可以调用。
+- ```redeem```：```symbol```取该市场任一选项的品种代码。predict.fun通常会自动赎回Predict账户里赢的份额（赎回后```exchange.GetPositions()```不再列出，USDT直接到账），没有被自动赎回的（例如直接用钱包交易时）用本指令赎回。交易所没有赎回的REST接口：这是一笔由私钥对应的钱包发出的BNB Chain交易，手续费（gas）用该钱包里的BNB支付；用Predict账户交易时份额和USDT在账户里，但发出交易、支付gas的仍是私钥对应的钱包，需要先往这个钱包转入少量BNB。```wait```默认```true```，等交易上链（最多约2分钟）后返回。也可以传对象```{symbol, wait, simulate}```：```simulate```为```true```时只生成交易并由节点估算gas，不签名、不发送，用来事先检查能否执行。
+- ```redeem```的返回值：```simulate```为```true```时返回```{"simulate": true, "transaction": {"from", "to", "data", "gas"}, "gasBalance": 钱包的BNB余额, "shares": {...}}```，需要先授权时另有```approval```（同样的结构）且```transaction```没有```gas```。市场还没有结算、地址在该市场没有份额、钱包没有BNB，或节点估算认定交易会失败时报错，不发送交易。交易在链上执行失败时报错，错误信息带交易哈希。等待超时时报错并带交易哈希，这笔交易之后仍可能上链：同一市场的同一操作在它上链或作废之前再次调用会直接报错、不重复发送，重试前先用```exchange.GetPositions()```、```exchange.GetAccount()```核对。
+- ```merge```：```symbol```取该市场任一选项的品种代码；```amount```为份额数（数字或字符串），为0或不传时取两个选项链上余额中较小的一个，超过它时报错。发送方式、gas、```wait```与对象写法```{symbol, amount, wait, simulate}```同```redeem```。多选一事件里的市场（市场信息的```isNegRisk```为```true```）第一次合并或赎回前，会先发一笔授权交易（允许交易所的合约动用份额），等它上链后再发合并交易。
+- ```split```：```symbol```取该市场任一选项的品种代码；```amount```必须大于0且不超过下单地址的USDT余额。已结算的市场不能拆分。USDT对交易所合约的授权额度不足时，会先发一笔授权交易（额度为本次的```amount```），等它上链后再发拆分交易。其余同```merge```。
 - ```api```：```path```相对```/v1```（如```/positions?first=10```），也可以是完整URL；```params```为对象或```"a=1&b=2"```，GET请求拼进查询串，其它请求作为JSON请求体；给了```body```就原样作为请求体。配置了私钥时带登录状态（可以调用需要登录的接口），否则只带API Key。
 
 不支持通用指令```base```、```currency```（调用时报错并返回空值）。
@@ -39421,6 +39428,32 @@ function main() {
 }
 ```
 
+###### 赎回已结算市场里还没有赎回的份额
+
+```javascript
+function main() {
+    var done = {}
+    var positions = exchange.GetPositions("")
+    for (var i = 0; i < positions.length; i++) {
+        var p = positions[i]
+        var id = p.Symbol.split("_USDT.")[0]
+        // Info.market.status为RESOLVED表示市场已结算；同一市场的两个选项一起赎回，只调用一次
+        if (p.Info.market.status != "RESOLVED" || done[id]) {
+            continue
+        }
+        done[id] = true
+        // 先只估算，不发送交易：确认能执行、私钥对应的钱包里有BNB
+        var sim = exchange.IO("redeem", {symbol: p.Symbol, simulate: true})
+        if (!sim || sim.gasBalance <= 0) {
+            Log("不能赎回", p.Symbol, sim ? "钱包没有BNB" : GetLastError())
+            continue
+        }
+        var r = exchange.IO("redeem", p.Symbol)
+        Log("赎回", p.Symbol, r ? r.transactionHash : GetLastError())
+    }
+}
+```
+
 ##### 函数支持差异
 
 不支持（调用时报错并返回空值）：`exchange.ModifyOrder`、`exchange.SetMarginLevel`、`exchange.GetFundings`、`exchange.CreateConditionOrder`、`exchange.ModifyConditionOrder`、`exchange.CancelConditionOrder`、`exchange.GetConditionOrder`、`exchange.GetConditionOrders`、`exchange.GetHistoryConditionOrders`。
@@ -39437,7 +39470,7 @@ function main() {
 
 账户：交易所配置只需填API Key和钱包私钥：网页上用邮箱、社交账号登录的用户填网页账户设置里导出的私钥，用钱包（如MetaMask）登录的用户填该钱包的私钥。predict.fun为用户建的Predict账户（智能合约钱包，网页不显示它的地址）会自动找到：第一次登录或下单前，交易所对象按私钥推算出这个账户，在链上确认它已创建、归这把私钥所有后用它下单，日志里会打印找到的地址；链上没有这个账户时直接用私钥对应的钱包交易。网页充值时给出的充值地址只是转发地址，转进去的USDT会被自动转入Predict账户。资金和持仓在下单地址（见```address```）里。```exchange.GetAccount()```的余额来自BNB Chain上该地址的USDT（```balanceOf```），```FrozenBalance```为挂着的买单还需支付的USDT（交易所按市场、选项、方向预留），```Balance```为余额减去它；```Equity```为链上余额加全部持仓估值，```UPnL```为各持仓盈亏之和。
 
-模拟盘：交易所没有模拟盘，实盘的所有调用都在BNB Chain主网上使用真实资金。交易所配置可以选本地模拟：只需填API Key（行情取自主网，不填私钥），初始资金只能是USDT；下单按主网的实时盘口在本地撮合，买入全额付款、不能卖空，吃单手续费按市场费率（```feeRateBps``` × min(价格, 1 − 价格)）从USDT中扣除，挂单不收；市场暂停时不成交、挂单保留，停止交易或结算后撤销挂单，结算的份额按1或0自动换回USDT。
+模拟盘：交易所没有模拟盘，实盘的所有调用都在BNB Chain主网上使用真实资金。交易所配置可以选本地模拟：只需填API Key（行情取自主网，不填私钥），初始资金只能是USDT；下单按主网的实时盘口在本地撮合，买入全额付款、不能卖空，吃单手续费按市场费率（```feeRateBps``` × min(价格, 1 − 价格)）从USDT中扣除，挂单不收；市场暂停时不成交、挂单保留，停止交易或结算后撤销挂单，结算的份额按1或0自动换回USDT。拆分、合并、赎回（```split```、```merge```、```redeem```）在模拟账户里记账，不上链、不需要BNB。
 
 ##### 注意事项
 
@@ -39445,9 +39478,9 @@ function main() {
 - 每个市场只有一本订单簿，按第一个选项（一般是Yes）报价；第二个选项的盘口、成交价由第一个选项按```1 - x```换算（买盘与卖盘互换），买入No与卖出Yes吃的是同一份流动性。
 - 下单类型：限价单（GTC）挂在盘口，可以在最后一个参数传```{tif: "postOnly"}```只做挂单（会立即成交时被交易所撤销）；限价单带```{tif: "ioc"}```或```{tif: "fok"}```时按限价立即成交，未成交部分撤销（fok不能全部成交则整单撤销）。市价单（价格传```-1```或```type: "market"```）沿对手盘累计到下单量所在档位（深度不够取最后一档），再放宽```slippage```（默认0.01）作为最差价格，立即成交、未成交部分撤销；对手盘为空时报错。买卖数量都是份额。
 - 其它下单参数放在最后一个对象参数里：```expiration```（限价单的到期时间，Unix秒，至少2分钟后；不传则不过期）、```slippage```（市价单）、```selfTradePrevention```（```CANCEL_MAKER```、```CANCEL_TAKER```、```CANCEL_BOTH```，不传则自己的订单之间可以成交）。
-- 订单ID是订单哈希。下单成功返回时订单还没有最终确认：交易所随后异步检查余额与授权，不满足的订单会变为已撤销。首次买入或卖出前，下单地址需要在链上授权交易所合约使用USDT与份额（在predict.fun网页上交易过一次即可），否则交易所拒单并报告授权错误。
+- 订单ID是订单哈希。下单成功返回时订单还没有最终确认：交易所随后异步检查余额与授权，不满足的订单会变为已撤销。首次买入或卖出前，下单地址需要在链上授权交易所合约使用USDT与份额（在predict.fun网页上交易过一次即可），否则交易所拒单并报告授权错误（```create_order_insufficient_collateral_allowance```）。成交在链上结算，通常需要几秒：市价单返回后立刻调用```exchange.GetPositions()```可能还查不到新持仓，```exchange.GetAccount()```的余额也要等结算后才变化。
 - 部分市场有吃单延迟，并在一段时间内不能撤单（只做挂单的订单除外）：此时撤单报错，稍后重试。
-- ```exchange.GetOrders()```、```exchange.GetPositions()```不传品种时返回全部市场。```exchange.GetHistoryOrders()```按本账户的成交记录列出有过成交、已经结束的订单（含网页上下的单），最新的在前，默认最近50张，可以用```limit```参数调整；一点没成交就撤销或过期的订单列不出来，可以用```exchange.GetOrder()```按订单ID查询。不传品种时只查当前品种，传空串查全部。交易所的持仓接口不列出不足0.01份的零头（例如按0.01份截断卖出后剩下的部分），这部分也不计入```Equity```，且因为小于最小下单量无法卖出，市场结算时按结果自动换回现金。
+- ```exchange.GetOrders()```、```exchange.GetPositions()```不传品种时返回全部市场。```exchange.GetHistoryOrders()```按本账户的成交记录列出有过成交、已经结束的订单（含网页上下的单），最新的在前，默认最近50张，可以用```limit```参数调整；一点没成交就撤销或过期的订单列不出来，可以用```exchange.GetOrder()```按订单ID查询。不传品种时只查当前品种，传空串查全部。交易所的持仓接口不列出不足0.01份的零头（例如按0.01份截断卖出后剩下的部分），这部分也不计入```Equity```，且因为小于最小下单量无法卖出，市场结算时按结果自动换回现金；合并、赎回（```merge```、```redeem```）按链上余额计算，包含这部分零头。
 - 交易所的订单数据没有下单时间和成交均价：本交易所对象下的订单带下单时间，其它地方下的订单```Time```为0；```exchange.GetOrders()```里部分成交的限价单```AvgPrice```按委托价计，```exchange.GetOrder()```与```exchange.GetHistoryOrders()```按撮合记录计算成交均价。市价单的```Price```是签名时的保护价（最差可接受价），不是成交价。
 - ```exchange.GetTicker()```取该选项的订单簿与最新成交价，```High```、```Low```就是当前卖一、买一价（没有24小时高低价和开盘价，```Open```为0），```Volume```是整个市场（两个选项合计）的24小时成交额（USDT）。```exchange.GetTickers()```的最新价取自订单簿上最近结算的一笔，精确到0.01。
 - ```exchange.GetMarkets()```、```exchange.GetTickers()```只列出交易中的市场，每次只返回一页（约100个市场；主网进行中的市场上万个，一次全部取完要半分钟以上）。调用返回当前游标处的一页，不移动游标（```exchange.SetContractType()```等内部查询也不会推进它）；取过一页后用```exchange.IO("markets_cursor", "next")```（或```tickers_cursor```）推进到下一页，最后一页之后游标回到空串。逐页翻：```exchange.IO("markets_cursor", "")```，然后循环调用```exchange.GetMarkets()```与```exchange.IO("markets_cursor", "next")```直到返回空串。带品种代码调用时只查该品种所在的市场。要按成交额等条件挑市场，用```exchange.IO("api", "GET", "/markets", {...})```直接查询交易所的市场列表（见示例）。交易所另有一类采用新协议（```protocol```为```PREDICT```）的事件，其订单签名方式没有公开，下单报错。
