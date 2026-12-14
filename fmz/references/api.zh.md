@@ -9481,6 +9481,7 @@ fn main() {
 | ```selfTradePreventionMode``` | `Backpack`、`Futures_Backpack`、`Binance`、`Futures_Binance` |
 | ```sendBase``` | `Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Web3` |
 | ```series``` | `Futures_Kalshi` |
+| ```shard_transfer``` | `Futures_Kalshi` |
 | ```sign``` | `Pendle`、`Futures_Boros`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`OKX_DEX`、`Web3` |
 | ```signHost``` | `Futures_HuobiDM` |
 | ```signingKey``` | `Futures_Aevo` |
@@ -39024,20 +39025,22 @@ See also: `exchange.IO("pump.*", ...)`, `Jupiter`, `DEX 策略示例`
 
 ##### 专属IO指令
 
-| 指令 | 参数 | 说明 |
-| - | - | - |
-| ```market``` | symbol | 查询一个市场的完整信息（交易所的市场对象，每次现取）。（详见表下） |
-| ```event``` | eventTicker | 查询一个事件（交易所的事件对象，含该事件下的全部市场```event.markets```），参数是事件代码（如```KXHIGHNY-26DEC05```，市场对象里的```event_ticker```）。不需要API Key。 |
-| ```series``` | seriesTicker | 查询一个系列（交易所的系列对象，含结算来源、手续费类型```fee_type```与倍数```fee_multiplier```），参数是系列代码（如```KXHIGHNY```）。不需要API Key。 |
-| ```markets_filter``` | [object] | 查询或设置```exchange.GetMarkets()```、```exchange.GetTickers()```的筛选条件。（详见表下） |
-| ```markets_cursor``` | [string] | 查询或设置```exchange.GetMarkets()```的分页游标（传空串清除，回到第一页）；传```next```把游标推进到下一页，用法见注意事项。返回：当前（设置或推进后）的游标字符串；推进到最后一页之后为空串。当前游标还没有取过页时传```next```报错。 |
-| ```tickers_cursor``` | [string] | 同```markets_cursor```，作用于```exchange.GetTickers()```，两个游标相互独立。返回：同```markets_cursor```。 |
-| ```api``` | method, path[, params[, body]] | 直接调用Kalshi的REST接口，返回交易所原始应答。（详见表下） |
+| 指令 | 参数 | 说明 | 返回值 |
+| - | - | - | - |
+| ```market``` | symbol | 查询一个市场的完整信息（交易所的市场对象，每次现取）。（详见表下） | — |
+| ```event``` | eventTicker | 查询一个事件（交易所的事件对象，含该事件下的全部市场```event.markets```），参数是事件代码（如```KXHIGHNY-26DEC05```，市场对象里的```event_ticker```）。不需要API Key。 | — |
+| ```series``` | seriesTicker | 查询一个系列（交易所的系列对象，含结算来源、手续费类型```fee_type```与倍数```fee_multiplier```），参数是系列代码（如```KXHIGHNY```）。不需要API Key。 | — |
+| ```markets_filter``` | [object] | 查询或设置```exchange.GetMarkets()```、```exchange.GetTickers()```的筛选条件。（详见表下） | 当前（设置后）的筛选对象。 |
+| ```markets_cursor``` | [string] | 查询或设置```exchange.GetMarkets()```的分页游标（传空串清除，回到第一页）；传```next```把游标推进到下一页，用法见注意事项。 | 当前（设置或推进后）的游标字符串；推进到最后一页之后为空串。当前游标还没有取过页时传```next```报错。 |
+| ```tickers_cursor``` | [string] | 同```markets_cursor```，作用于```exchange.GetTickers()```，两个游标相互独立。 | 同```markets_cursor```。 |
+| ```shard_transfer``` | from, to, amount | 把资金在本账户的两个分片（exchange index）之间调拨：从分片```from```转```amount```美元到分片```to```（分片号0到100，金额最多4位小数）。（详见表下） | 交易所的应答，含划转ID```transfer_id```。 |
+| ```api``` | method, path[, params[, body]] | 直接调用Kalshi的REST接口，返回交易所原始应答。（详见表下） | — |
 
 表中长说明的其余部分：
 
 - ```market```：参数是品种代码，也可以直接写市场代码（含```.```的原样写）。返回内容包括状态（```status```）、结果（```result```）、规则说明（```rules_primary```）、价格网格（```price_ranges```）、最优报价、成交量和收盘时间等。不需要API Key。
-- ```markets_filter```：可用的键：```series_ticker```（系列）、```event_ticker```（事件）、```mve_filter```（```only```只要组合市场，```exclude```排除组合市场）、```min_close_ts```、```max_close_ts```（收盘时间范围，Unix秒）。传对象就整体替换（传```{}```清除），两个分页游标都回到第一页。返回：当前（设置后）的筛选对象。
+- ```markets_filter```：可用的键：```series_ticker```（系列）、```event_ticker```（事件）、```mve_filter```（```only```只要组合市场，```exclude```排除组合市场）、```min_close_ts```、```max_close_ts```（收盘时间范围，Unix秒）。传对象就整体替换（传```{}```清除），两个分页游标都回到第一页。
+- ```shard_transfer```：交易所收下请求后异步处理，到账前请用```exchange.GetAccount()```的```Info.balance_breakdown```确认。需要API Key，本地模拟不可用。
 - ```api```：```path```相对```/trade-api/v2```（如```/portfolio/fills?limit=10```），也可以是完整URL；```params```为对象或```"a=1&b=2"```，GET、DELETE请求拼进查询串，其它请求作为JSON请求体；给了```body```就原样作为请求体。配置了API Key时请求带签名。
 
 不支持通用指令```base```、```currency```（调用时报错并返回空值）。
@@ -39104,11 +39107,11 @@ function main() {
 
 账户：```exchange.GetAccount()```的```FrozenBalance```为挂单占用的资金（各挂单剩余张数 × 价格），```Balance```为现金（交易所的```balance_dollars```，不扣挂单）减去```FrozenBalance```，```Equity```为现金与持仓市值（```portfolio_value_dollars```）之和。
 
-资金按分片（exchange index）存放：Kalshi把市场分在几个撮合引擎上（体育、加密货币、组合市场等各在一个分片，其余在0号分片），```exchange.GetAccount()```给的是各分片的合计。通过API下单不会自动在分片之间调拨资金：市场所在的分片上没有钱时交易所拒单（```insufficient_shard_balance```）。可以在Kalshi网站的Exchange Indexes设置页调拨，或用```exchange.IO("api", "POST", "/portfolio/intra_exchange_instance_transfer", ...)```；各分片的余额见```exchange.IO("api", "GET", "/portfolio/balance")```的```balance_breakdown```，市场所在的分片见市场信息的```exchange_index```。API Key在Kalshi网站的账户设置（Account Settings → API Keys）里创建：创建时得到Key ID，并下载私钥文件（PEM），私钥只能下载一次。Ed25519与RSA私钥都支持，签名时间戳与服务器相差不能超过30秒。
+资金按分片（exchange index）存放：Kalshi把市场分在几个撮合引擎上（体育、加密货币、组合市场等各在一个分片，其余在0号分片），```exchange.GetAccount()```给的是各分片的合计。通过API下单不会自动在分片之间调拨资金：市场所在的分片上没有钱时交易所拒单（```insufficient_shard_balance```）。可以在Kalshi网站的Exchange Indexes设置页调拨，或用```exchange.IO("shard_transfer", from, to, amount)```（见下面的IO说明）；各分片的余额见```exchange.GetAccount()```的```Info.balance_breakdown```（每项是分片号```exchange_index```与该分片的美元余额```balance```，余额是字符串），市场所在的分片见市场信息的```exchange_index```。API Key在Kalshi网站的账户设置（Account Settings → API Keys）里创建：创建时得到Key ID，并下载私钥文件（PEM），私钥只能下载一次。Ed25519与RSA私钥都支持，签名时间戳与服务器相差不能超过30秒。
 
 模拟盘：Kalshi有Demo环境（demo.kalshi.co）：在Demo网站另行注册账户、领取模拟资金并创建API Key，交易所配置勾选「Demo环境」后所有调用都连Demo环境。Demo与正式环境的账户、API Key互不通用，Demo的市场和盘口与正式环境不同。
 
-交易所配置也可以选本地模拟：不用填Key ID和私钥，行情取自正式环境，初始资金只能是USD。下单按正式环境的实时盘口在本地撮合，Yes与No按上面的规则相互抵消；手续费按该市场所属系列（或事件覆盖）的费率计算：吃单每张```0.07 × 倍数 × p × (1 − p)```，带挂单费的系列挂单另按吃单的1/4（组合市场1/2）收取，免手续费期内为0；交易所另把每笔成交后的余额对齐到0.0001美元（多出的位数作为舍入费），本地模拟不算舍入费。手续费类型为```flat```（专门费率表）的市场不能本地模拟下单。市场结算后按结果自动派钱。本地模拟的```exchange.GetAccount()```与持仓的口径同实盘，只是持仓按盘口中间价估值（```Equity```与持仓的```Profit```）。下单规则同实盘：价格不在网格上报错（按```TickSize```即最细的一档核对），只减仓订单只收市价单和IOC，没有条件单；不同的是只做挂单（```postOnly```）会立即成交、```fok```不能全部成交时，本地模拟返回订单ID、订单随即为已撤销（实盘是下单报错）。本地模拟可以用```exchange.IO("market")```、```exchange.IO("event")```、```exchange.IO("series")```、```exchange.IO("markets_filter")```和两个游标，```exchange.IO("api")```不可用。
+交易所配置也可以选本地模拟：不用填Key ID和私钥，行情取自正式环境，初始资金只能是USD。下单按正式环境的实时盘口在本地撮合，Yes与No按上面的规则相互抵消；手续费按该市场所属系列（或事件覆盖）的费率计算：吃单每张```0.07 × 倍数 × p × (1 − p)```，带挂单费的系列挂单另按吃单的1/4（组合市场1/2）收取，免手续费期内为0；交易所另把每笔成交后的余额对齐到0.0001美元（多出的位数作为舍入费），本地模拟不算舍入费。手续费类型为```flat```（专门费率表）的市场不能本地模拟下单。市场结算后按结果自动派钱。本地模拟的```exchange.GetAccount()```与持仓的口径同实盘，只是持仓按盘口中间价估值（```Equity```与持仓的```Profit```）。下单规则同实盘：价格不在网格上报错（按```TickSize```即最细的一档核对），只减仓订单只收市价单和IOC，挂单的到期时间（下单选项```expiration```）到点撤单，会立即成交的只做挂单（```postOnly```）下单报错，没有条件单；不同的是```fok```不能全部成交时，本地模拟返回订单ID、订单随即为已撤销（实盘是下单报错）。本地模拟可以用```exchange.IO("market")```、```exchange.IO("event")```、```exchange.IO("series")```、```exchange.IO("markets_filter")```和两个游标，```exchange.IO("api")```与```exchange.IO("shard_transfer")```不可用。本地模拟不填Key，而Kalshi的推送连接（行情也一样）都要用Key签名，所以本地模拟订阅推送会报错，行情请用REST函数查询。
 
 ##### 注意事项
 
