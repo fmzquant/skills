@@ -30675,10 +30675,14 @@ function main() {
 | ```Kraken``` | 现货 | — |
 | ```Futures_Kraken``` | 期货 | Kraken期货、Kraken Futures |
 
-| 配置项 | 必填 |
-| - | - |
-| Access Key | 是 |
-| Secret Key | 是 |
+✓ 表示该交易所对象有这个配置项。
+
+| 配置项 | ```Kraken``` | ```Futures_Kraken``` | 必填 | 说明 |
+| - | - | - | - | - |
+| Access Key | ✓ | ✓ | 是 | — |
+| Secret Key | ✓ | ✓ | 是 | — |
+| 推送 Access Key |  | ✓ | 否 | 可不填。私有推送（订单、成交、持仓）专用：在Kraken主站（kraken.com，不是期货站）创建、开通WebSocket权限的API Key。Kraken的统一WebSocket不接受期货API Key；不填时行情推送照常，私有推送不可用。 |
+| 推送 Secret Key |  | ✓ | 否 | 推送 Access Key 对应的 Secret Key。 |
 
 ##### 交易对与合约代码
 
@@ -30795,8 +30799,8 @@ Kraken只挂月度和季度交割合约，```this_week```、```month```都指最
 - 条件单只支持止盈、止损单，不支持OCO；条件单以最新成交价触发。
 - 限价单支持```tif```的IOC与只做Maker（```postOnly```），不支持FOK；市价单不支持FOK与只做Maker，条件单不支持```tif```与只做Maker，传入时报错。
 - 支持```exchange.ModifyOrder()```与```exchange.ModifyConditionOrder()```（Kraken的改单接口），条件单可改触发价、委托价与数量。
-- 支持WebSocket推送：行情（ticker、bbo、深度、逐笔成交、K线）与私有流（订单回报、持仓与余额）可以通过事件流订阅。```exchange.GetTicker()```、```exchange.GetDepth()```等函数仍然直接请求REST接口，```EventLoop()```也不会自动订阅本交易所的推送。ticker与bbo使用Kraken期货的ticker流（带买卖一价与量，ticker另带24小时开盘、最高、最低价）；逐笔成交与```exchange.GetTrades()```同一套成交ID；深度使用Kraken期货的全量订单簿流，由快照与逐条增量同步（序号不连续时自动重新订阅），最多255档、缺省20档；K线使用Kraken期货的K线推送，周期与```exchange.GetRecords()```的原生周期相同，首次订阅先推送500根历史，下一根出现时上一根标记为收盘。私有流是整个账户的一路```private```订阅（不带交易对），只在订阅时连接并按Kraken期货的challenge方式鉴权，在同一条连接上订阅挂单、持仓与成交三路推送：订阅生效后（以及每次断线重连后）先按```exchange.GetAccount()```与```exchange.GetPositions()```同一接口推送一次全部余额与持仓快照，然后报告就绪，之后推送订单更新（推送不带成交价，有成交时均价与```exchange.GetOrder()```一样按委托价近似）与持仓变化（每个合约一个净持仓，平仓后推送数量为0的一行；不带杠杆与强平价；不在```exchange.GetMarkets()```里的合约（期权、已到期或不可交易的合约）的持仓不推送，其他合约照常推送）；Kraken期货的余额推送与```exchange.GetAccount()```口径不同，所以就绪之后不推送余额（下单、撤单、成交都不推送余额），需要当前余额请调用```exchange.GetAssets()```。鉴权失败或私有订阅被Kraken期货拒绝时连接状态报告降级、私有流报告失败（行情推送不受影响），行情订阅被拒时该订阅立即报告失败；REST地址为模拟盘时推送也连接模拟盘。不支持全市场```tickers```订阅（Kraken期货的ticker推送必须逐个合约订阅），订阅时报错；请按交易对订阅ticker。
-- 私有流（```private```订阅）推送每一笔成交：成交回报（kind ```fill```，```channel```为```fills```：订单ID、Kraken期货的成交ID、这一笔的成交价与数量（与订单更新相同：线性合约是币、反向合约是张）、手续费与手续费币种（挂单手续费返还为负数）、挂单或吃单（强平、接管等成交为未知））来自同一条连接上的成交推送，与订单更新是两路推送，Kraken期货不保证两者的先后。订阅时Kraken期货重放的历史成交不推送，成交回报不回补历史，断线期间的成交不补推（订单更新的累计成交量仍然准确），重连后重复的同一笔成交只推送一次。
+- 支持WebSocket推送（Kraken的统一WebSocket）：行情（ticker、bbo、深度、逐笔成交、K线）与私有流（订单回报、成交回报、持仓与余额）可以通过事件流订阅。```exchange.GetTicker()```、```exchange.GetDepth()```等函数仍然直接请求REST接口，```EventLoop()```也不会自动订阅本交易所的推送。REST地址为模拟盘时不支持推送（Kraken的统一WebSocket没有模拟盘），订阅时报错，请使用REST函数。ticker与bbo使用Kraken的ticker推送（带买卖一价与量，ticker另带24小时开盘、最高、最低价，约每秒一次）；逐笔成交的成交ID是Kraken按合约递增的整数成交编号，与```exchange.GetTrades()```的成交ID不是同一套；深度使用Kraken的订单簿推送，由快照与逐条增量同步并逐条校验Kraken给出的校验和（校验不一致时自动重新订阅），最多255档、缺省20档；K线使用Kraken的K线推送，支持1分钟、5分钟、15分钟、30分钟、1小时、4小时、1天、1周（不支持12小时，订阅时报错），首次订阅先推送500根历史，一根K线在下一根出现或按交易所时间过了结束时间后标记为收盘。私有流是整个账户的一路```private```订阅（不带交易对），需要在交易所配置里另填推送 Access Key与推送 Secret Key：在Kraken主站（kraken.com，不是Kraken期货网站）创建并开通WebSocket权限的API Key，Kraken期货的API Key不能用于Kraken的统一WebSocket；不填时行情推送照常、REST不受影响，私有订阅报错。私有流只在订阅时连接，连接前用推送Key申请Kraken的WebSocket令牌，在同一条连接上订阅订单执行与持仓两路推送：订阅生效后（以及每次断线重连后）先按```exchange.GetAccount()```与```exchange.GetPositions()```同一接口推送一次全部余额与持仓快照，然后报告就绪，之后推送订单更新（均价按本次连接收到的成交计算，订阅之前已部分成交的订单按委托价近似）与持仓变化（每个合约一个净持仓，每次推送都是全部持仓，平仓后推送数量为0的一行；带标记价格、浮动盈亏与强平价，逐仓的杠杆为该仓位的固定杠杆，全仓没有杠杆；不在```exchange.GetMarkets()```里的合约（期权、已到期或不可交易的合约）的持仓不推送，其他合约照常推送）；Kraken的余额推送与```exchange.GetAccount()```口径不同，所以就绪之后不推送余额（下单、撤单、成交都不推送余额），需要当前余额请调用```exchange.GetAssets()```。推送Key没有WebSocket权限、令牌或私有订阅被Kraken拒绝时连接状态报告降级、私有流报告失败（行情推送不受影响），行情订阅被拒时该订阅立即报告失败。不支持全市场```tickers```订阅（Kraken的ticker推送必须逐个合约订阅），订阅时报错；请按交易对订阅ticker。
+- 私有流（```private```订阅）推送每一笔成交：成交回报（kind ```fill```，```channel```为```fills```：订单ID、Kraken的成交执行ID、这一笔的成交价与数量（与订单更新相同：线性合约是币、反向合约是张）、手续费与手续费币种（挂单手续费返还为负数）、挂单或吃单（强平等成交为未知））与订单更新来自同一条订单执行推送，先推送成交回报、再推送反映它的订单更新。成交回报不回补历史：订阅时不重放近期成交，断线期间的成交不补推（订单更新的累计成交量仍然准确），重连后重复的同一笔成交只推送一次。
 
 #### 库币
 
