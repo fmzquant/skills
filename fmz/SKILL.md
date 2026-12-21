@@ -36,7 +36,7 @@ Scripts can use the same key against the signed REST API instead (`references/re
 
 | Object | What it is | How you reach it |
 |---|---|---|
-| Exchange account (`platform`) | One exchange API key the user added on the website (spot, futures, or a CTP futures counter). The agent never sees or enters keys. | `list_platforms` → pick by `id` (`platform_id`). Sandbox accounts have `is_sandbox`. |
+| Exchange account (`platform`) | One exchange API key the user added on the website (spot, futures, or a CTP futures counter). The agent never sees or enters keys. | `list_platforms` → pick by `id` (`platform_id`). `paper: true` marks a paper account (real market data, orders matched on the node with virtual funds); go by that field, not the label. |
 | Node (`node`, 托管者) | The host process that runs robots: the user's own docker/binary, or a platform-hosted one. A robot can only start on an online node. | `list_nodes`; `delete_node` is `[danger]`. |
 | Strategy | Source code + language + parameter definitions (`args`) + optional templates. Has versions (snapshots), a group (folder), a visibility (private/shared/verify/premium/system). Rented or public strategies can be run but their source may be hidden. | `list_strategies` (scope mine/public/official/templates), `get_strategy`, `search_strategy`, `save_strategy`, `edit_strategy`, `save_strategy_version`. |
 | Template | A strategy of category "template" whose functions a strategy imports (`$.` namespace in JS). Listed in `save_strategy.templates` by id. | `list_strategies` with `scope: templates`. |
@@ -89,7 +89,7 @@ A tool missing from `tools/list` means the key lacks that scope; the user can ed
 - Never configure exchange API keys; never ask the user for them. They add accounts on the website, you choose by `platform_id`.
 - Never paste `secret_key` or any credential anywhere; tool results never contain them.
 - `stop_robot` does not close positions. Say so when stopping a robot that may hold positions.
-- Prefer sandbox/simulated accounts (`is_sandbox`) or a tiny amount for a first live run, after a backtest with no `error_lines`.
+- Prefer a paper account (`paper: true` in `list_platforms`) or a tiny amount for a first live run, after a backtest with no `error_lines`.
 - Do not create robots in a loop or retry `create_robot` blindly: each attempt prepays an hour.
 - Deleting is the user's decision, named explicitly, every time.
 

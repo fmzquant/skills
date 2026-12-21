@@ -45,7 +45,7 @@ Exchanges the platform supports. `eid` is the exchange id used by run_backtest (
 
 ### list_platforms
 
-The user's configured exchange accounts (API keys are never returned). `id` is the platform_id used by create_robot; `tags` is the exchange's venue type list (see list_exchanges). New accounts must be added by the user on the website.
+The user's configured exchange accounts (API keys are never returned). `id` is the platform_id used by create_robot; `tags` is the exchange's venue type list (see list_exchanges). `paper` says what orders on the account do: true is a paper account (real market data, orders matched on the node with virtual funds, nothing is sent to the exchange); false is a real exchange account that trades real money. Tell the two apart by `paper` only, never by `label`: the label is free text the user typed and may say anything. New accounts must be added by the user on the website.
 
 (no parameters)
 
@@ -351,7 +351,7 @@ Create/start/stop robots and send them commands: spends balance and places real 
 
 ### create_robot
 
-[trade] Create AND start a live robot from a strategy on the user's exchange account(s), or with no exchange for a strategy that needs none. This prepays one hour of the platform fee from the balance and the strategy will place real orders on the accounts given. Returns the robot's state after the start attempt; if status is error, read `error`. `ignored_args` lists parameters passed that the strategy does not declare: they have no effect.
+Create AND start a live robot from a strategy on the user's exchange account(s), or with no exchange for a strategy that needs none. This prepays one hour of the platform fee from the balance and the strategy will place real orders on the accounts given, except on a paper account (`paper: true` in list_platforms), where orders are matched on the node with virtual funds. When the user asks for paper or simulated trading, give only accounts with `paper: true`; if there is none, say so instead of using a real account. Returns the robot's state after the start attempt; if status is error, read `error`. `ignored_args` lists parameters passed that the strategy does not declare: they have no effect.
 
 - `args` (object): Strategy parameter values, {name: value} or [[name, value], ...]; omitted ones use the strategy defaults
 - `exchanges` (array of object): Exchange accounts and trading pairs the robot uses. Omit or pass [] for a strategy that uses no exchange (a crawler, a scheduler): the robot then runs with none attached
