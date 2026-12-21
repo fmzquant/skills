@@ -242,7 +242,7 @@ Change a strategy's frontend settings: its Apps tags and one-line description, a
 Change a STOPPED robot's configuration: name, exchanges/pairs, parameter values, period, node, pinned strategy version or group. Only the fields given change. The strategy itself cannot be changed (create a new robot). Start it afterwards with start_robot.
 
 - `args` (object): Parameter values to change: {name: value} or [[name, value], ...] for the strategy's own parameters, [name, value, template_id] for a template's. MERGED into the current values — only the parameters named here change
-- `exchanges` (array of object)
+- `exchanges` (array of object): Replaces the robot's exchange accounts and pairs. [] removes them all (a robot may run with none); omit to keep the current ones
   - `pair` (string, required): e.g. BTC_USDT
   - `platform_id` (number, required): id from list_platforms
 - `group_id` (number): 0 keeps the current group
@@ -342,10 +342,10 @@ Create/start/stop robots and send them commands: spends balance and places real 
 
 ### create_robot
 
-[trade] Create AND start a live robot from a strategy on the user's exchange account(s). This prepays one hour of the platform fee from the balance and the strategy will place real orders. Returns the robot's state after the start attempt; if status is error, read `error`.
+[trade] Create AND start a live robot from a strategy on the user's exchange account(s), or with no exchange for a strategy that needs none. This prepays one hour of the platform fee from the balance and the strategy will place real orders on the accounts given. Returns the robot's state after the start attempt; if status is error, read `error`.
 
 - `args` (object): Strategy parameter values, {name: value} or [[name, value], ...]; omitted ones use the strategy defaults
-- `exchanges` (array of object, required): Exchange accounts and trading pairs the robot uses
+- `exchanges` (array of object): Exchange accounts and trading pairs the robot uses. Omit or pass [] for a strategy that uses no exchange (a crawler, a scheduler): the robot then runs with none attached
   - `pair` (string, required): e.g. BTC_USDT
   - `platform_id` (number, required): id from list_platforms
 - `group_id` (number)
