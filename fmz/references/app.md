@@ -46,6 +46,7 @@ Files:
 
   `auth` is who at least may call it: `owner` only the owner, `user` anyone signed in who may open the page, `guest` anyone (may carry `cache` seconds). While the frontend is not published, `guest` routes count as `user`. GET routes must not change anything (other sites can trigger a GET by a link); use POST for orders and settings. Matching order: `/__app/*`, then `routes`, then files, then extension-less paths fall back to `index.html`.
 - Icon: a file named `icon.svg`, `icon.png` or `icon.webp` at the root (256 KB max). Do not put `mode`, `guests` or `icon` keys in `app.json`; they are refused.
+- Preview picture: a file named `preview.png`, `preview.webp` or `preview.jpg` at the root (16:10, for example 1600x1000; 1 MB max, a larger one is refused), shown on the app's page in Apps and as the picture of shared links. `preview.zh.*` and `preview.en.*` replace it on Chinese and on English pages. Optional. It is a screenshot of the running page, and a binary file: it goes in with `upload_app_bundle` (which replaces every file, see below), or the user adds it under Frontend files in the strategy editor. You cannot open the address yourself, so ask the user for the screenshot.
 
 ## What the tools cannot do
 
