@@ -1,6 +1,6 @@
 # FMZ MCP tools (generated from the server's tool table)
 
-Every tool the `fmz` MCP server exposes to agents, grouped by scope. A key's privileges decide which scopes are visible in `tools/list`: an empty privilege list means read+backtest+write+trade; `danger` must be granted explicitly. Parameters marked (required) must be present.
+Every tool the platform's MCP server (`fmz` / `youquant`, the same table) exposes to agents, grouped by scope. A key's privileges decide which scopes are visible in `tools/list`: an empty privilege list means read+backtest+write+trade; `danger` must be granted explicitly. Parameters marked (required) must be present.
 
 ## scope `read`
 
@@ -8,7 +8,7 @@ List/inspect, including strategy frontends; results never contain secrets.
 
 ### get_app
 
-The frontend of a strategy: whether it has one, its address, the files in it, the SDK address pages load, and the strategy's robots. A strategy written in JavaScript, Python or Rust can carry a frontend: web files (index.html at the root) served at the strategy's own address (get_app returns it as url; it is assigned, not chosen). The page talks to the strategy through ctx.app (requests, publish/subscribe, optional HTTP routes listed in app.json); its backend is the author's newest running robot of this strategy, and while no robot is running the address shows a "not running" page instead (unless the author marked the frontend as needing no robot). There is no draft: saving takes effect at once, and each saved version of the strategy records its frontend. Only the author can open the address unless the author turned on "Publish to Apps" in the Frontend settings (then everyone can, signed in or not, and it is listed in Apps); this has nothing to do with whether the strategy or its robot is public. Requests from everyone who can open it reach the strategy, each with a role the platform sets (owner, user or guest): the strategy's code must check e.role itself and refuse what only the author should do.
+The frontend of a strategy: whether it has one, its address, the files in it, the SDK address pages load, and the strategy's robots. A strategy written in JavaScript, Python or Rust can carry a frontend: web files (index.html at the root) served at the strategy's own address (get_app returns it as url; it is assigned, not chosen). The page talks to the strategy through ctx.app (requests, publish/subscribe, optional HTTP routes listed in app.json); its backend is the author's newest running robot of this strategy, or the one robot the author picked in the Frontend settings (website only), and while that robot is not running the address shows a "not running" page instead (unless the author marked the frontend as needing no robot). There is no draft: saving takes effect at once, and each saved version of the strategy records its frontend. Only the author can open the address unless the author turned on "Publish to Apps" in the Frontend settings (then everyone can, signed in or not, and it is listed in Apps); this has nothing to do with whether the strategy or its robot is public. Requests from everyone who can open it reach the strategy, each with a role the platform sets (owner, user or guest): the strategy's code must check e.role itself and refuse what only the author should do.
 
 - `strategy_id` (number, required)
 
@@ -123,7 +123,7 @@ One robot's configuration and state: strategy, parameters (args), exchange accou
 
 ### get_robot_logs
 
-A robot's runtime log, always newest first: trades, errors, prints. The tool to find out why a robot behaves oddly. There is no sort order, offset, text or time filter: page older entries with before_id = the smallest id already seen.
+A robot's runtime log, always newest first: trades, errors, prints. The tool to find out why a robot behaves oddly. `logs` is plain text, one entry per line: `id time type [exchange instrument direction price amount order_id] text`; an entry longer than 500 characters is cut. There is no sort order, offset, text or time filter: page older entries with before_id = the smallest id already seen (`older` gives it when there are more).
 
 - `before_id` (number): Only entries with id below this
 - `limit` (number): Default 50, max 200
@@ -158,6 +158,15 @@ The user's robot groups or strategy groups (folders).
 
 - `kind` (string one of robot/strategy, required)
 
+### get_klines
+
+Latest K-lines of a symbol from the platform's history data (the data backtests run on; it lags the live market by up to a few hours, so do not use it as a live quote). Needs no exchange account. Returns bars as [time ms, open, high, low, close, volume], oldest first. `exchange` is an eid from list_exchanges (Binance, Futures_Binance, OKX...); `symbol` is BTC_USDT for spot, BTC_USDT.swap for a perpetual.
+
+- `exchange` (string, required)
+- `period` (string one of 1m/5m/15m/30m/1h/4h/1d/1w): default 1h
+- `size` (number): How many bars, 1–500, default 100
+- `symbol` (string, required)
+
 ## scope `backtest`
 
 Start, poll, stop cloud backtests.
@@ -185,9 +194,9 @@ Start a backtest on the cloud cluster, either of a saved strategy (strategy_id) 
 
 ### get_backtest
 
-Progress or result of a backtest. With wait>0 the call blocks up to that many seconds for the task to finish. detail=summary (default) gives profit, max drawdown, order/error counts, error lines and the final accounts; logs adds the last runtime log lines; full returns the raw engine result. The task (and its result) is kept only while it is polled: 5 minutes after the last get_backtest call it is discarded, as it is by stop_backtest; a returned result frees the account's concurrency slot.
+Progress or result of a backtest. With wait>0 the call blocks up to that many seconds for the task to finish. detail=summary (default) gives status, pnl (the accounts' profit and loss at the end, open positions included), max_drawdown, pnl_curve (pnl over the run, evenly spaced), the ratios total_return / annualized_return / sharpe / volatility / max_drawdown_ratio / win_rate (0.1 = 10%; absent when the account starts with coins), orders (accepted by the exchange, filled or not; the filled amounts are in final_accounts), errors with the first distinct error_lines, exception, final_accounts, and logged_profit when the strategy calls LogProfit; logs adds the last runtime log lines; show adds the two lines to `show`; full returns the raw engine result. `show` is the backtest as the strategy page shows it, made by the engine: stats (return, annual, max_drawdown, sharpe, volatility as ratios, trades) counted over all exchanges together, each exchange in accounts, and with detail=show the equity line (1 = initial funds) and the price line, at most 300 points each; `show` can be passed as it is to the StrategyBacktestSave API as data. The task (and its result) is kept only while it is polled: 5 minutes after the last get_backtest call it is discarded, as it is by stop_backtest; a returned result frees the account's concurrency slot.
 
-- `detail` (string one of summary/logs/full)
+- `detail` (string one of summary/logs/show/full)
 - `task_id` (string, required)
 - `wait` (number): Seconds to wait for completion, 0-60
 
@@ -209,7 +218,7 @@ Save strategies and versions, strategy frontend files, groups, alert switches, e
 
 ### write_app_file
 
-Create or replace a text file in a strategy's frontend; the first write gives the strategy a frontend. In index.html load the page SDK with the full address that get_app returns as sdk, followed by ?app= and the code get_app returns (<script src="<sdk>?app=<code>"></script>, then const app = await AppKit.connect()). Always write the ?app= part: online it is ignored, and on localhost it is how the SDK knows which frontend this is, so the same files also run when downloaded and opened there. app.json is optional and only lists the HTTP routes the strategy answers ({"routes": [{"path": "/api/*", "auth": "user"}]}, auth names who at least may call it: owner = only the author, user = anyone signed in who may open the page, guest = anyone; events carry the caller as role with the same three words); a bad one is refused and nothing changes. An icon is a file named icon.svg, icon.png or icon.webp at the root. A strategy written in JavaScript, Python or Rust can carry a frontend: web files (index.html at the root) served at the strategy's own address (get_app returns it as url; it is assigned, not chosen). The page talks to the strategy through ctx.app (requests, publish/subscribe, optional HTTP routes listed in app.json); its backend is the author's newest running robot of this strategy, and while no robot is running the address shows a "not running" page instead (unless the author marked the frontend as needing no robot). There is no draft: saving takes effect at once, and each saved version of the strategy records its frontend. Only the author can open the address unless the author turned on "Publish to Apps" in the Frontend settings (then everyone can, signed in or not, and it is listed in Apps); this has nothing to do with whether the strategy or its robot is public. Requests from everyone who can open it reach the strategy, each with a role the platform sets (owner, user or guest): the strategy's code must check e.role itself and refuse what only the author should do.
+Create or replace a text file in a strategy's frontend; the first write gives the strategy a frontend. In index.html load the page SDK with the full address that get_app returns as sdk, followed by ?app= and the code get_app returns (<script src="<sdk>?app=<code>"></script>, then const app = await AppKit.connect()). Always write the ?app= part: online it is ignored, and on localhost it is how the SDK knows which frontend this is, so the same files also run when downloaded and opened there. app.json is optional and only lists the HTTP routes the strategy answers ({"routes": [{"path": "/api/*", "auth": "user"}]}, auth names who at least may call it: owner = only the author, user = anyone signed in who may open the page, guest = anyone; events carry the caller as role with the same three words); a bad one is refused and nothing changes. An icon is a file named icon.svg, icon.png or icon.webp at the root. A strategy written in JavaScript, Python or Rust can carry a frontend: web files (index.html at the root) served at the strategy's own address (get_app returns it as url; it is assigned, not chosen). The page talks to the strategy through ctx.app (requests, publish/subscribe, optional HTTP routes listed in app.json); its backend is the author's newest running robot of this strategy, or the one robot the author picked in the Frontend settings (website only), and while that robot is not running the address shows a "not running" page instead (unless the author marked the frontend as needing no robot). There is no draft: saving takes effect at once, and each saved version of the strategy records its frontend. Only the author can open the address unless the author turned on "Publish to Apps" in the Frontend settings (then everyone can, signed in or not, and it is listed in Apps); this has nothing to do with whether the strategy or its robot is public. Requests from everyone who can open it reach the strategy, each with a role the platform sets (owner, user or guest): the strategy's code must check e.role itself and refuse what only the author should do.
 
 - `content` (string, required): The whole file
 - `path` (string, required)
@@ -239,7 +248,7 @@ Change a strategy's frontend settings: its Apps tags and one-line description, a
 
 ### update_robot
 
-Change a STOPPED robot's configuration: name, exchanges/pairs, parameter values, period, node, pinned strategy version or group. Only the fields given change. The strategy itself cannot be changed (create a new robot). Start it afterwards with start_robot.
+Change a STOPPED robot's configuration: name, exchanges/pairs, parameter values, period, node, pinned strategy version or group. Only the fields given change. The strategy itself cannot be changed (create a new robot). Start it afterwards with start_robot. `ignored_args` in the result lists parameters passed that the strategy does not declare: they have no effect.
 
 - `args` (object): Parameter values to change: {name: value} or [[name, value], ...] for the strategy's own parameters, [name, value, template_id] for a template's. MERGED into the current values — only the parameters named here change
 - `exchanges` (array of object): Replaces the robot's exchange accounts and pairs. [] removes them all (a robot may run with none); omit to keep the current ones
@@ -257,7 +266,7 @@ Change a STOPPED robot's configuration: name, exchanges/pairs, parameter values,
 
 Create a strategy (omit strategy_id) or update one of the user's own (pass strategy_id; only the fields given change, the rest are kept). Names must be unique per account. Updating overwrites the source in place: call save_strategy_version first if the old version should stay retrievable. Robots already running keep the old code until restarted. To change part of an existing strategy's code, use edit_strategy rather than sending the whole source again.
 
-- `args` (array of array): Parameter definitions the user can edit when starting a robot: [[name, label, description, default], ...]. Names become global variables in the code, so they must be valid identifiers.
+- `args` (array of array): Parameter definitions the user can edit when starting a robot: [[name, label, description, default], ...], every row with at least these four. Names become global variables in the code, so they must be valid identifiers.
 - `description` (string)
 - `group_id` (number): Strategy group; 0 = none
 - `language` (string one of javascript/python/mylanguage/pine/flow/rust/typescript): Required when creating. TypeScript is JavaScript with a //@ts-check line ("typescript" saves as javascript and adds it). Some legacy strategy types are frozen and cannot be created; an existing one can still be updated (omit language)
@@ -342,7 +351,7 @@ Create/start/stop robots and send them commands: spends balance and places real 
 
 ### create_robot
 
-[trade] Create AND start a live robot from a strategy on the user's exchange account(s), or with no exchange for a strategy that needs none. This prepays one hour of the platform fee from the balance and the strategy will place real orders on the accounts given. Returns the robot's state after the start attempt; if status is error, read `error`.
+[trade] Create AND start a live robot from a strategy on the user's exchange account(s), or with no exchange for a strategy that needs none. This prepays one hour of the platform fee from the balance and the strategy will place real orders on the accounts given. Returns the robot's state after the start attempt; if status is error, read `error`. `ignored_args` lists parameters passed that the strategy does not declare: they have no effect.
 
 - `args` (object): Strategy parameter values, {name: value} or [[name, value], ...]; omitted ones use the strategy defaults
 - `exchanges` (array of object): Exchange accounts and trading pairs the robot uses. Omit or pass [] for a strategy that uses no exchange (a crawler, a scheduler): the robot then runs with none attached

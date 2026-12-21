@@ -2,7 +2,7 @@
 
 # FMZ backtesting
 
-The backtest engine is one native program, compiled to WebAssembly for in-browser runs of JavaScript/Rust strategies and run natively on a node for Python and for cloud runs. It replays history with a virtual clock and a simulated account per exchange. Everything below is what that engine, the MCP tools and the website form actually do; `references/backtest-config.md` has the full key table and worked configurations.
+The backtest engine is one native program, compiled to WebAssembly for in-browser runs of JavaScript/Rust strategies and run natively on a node for Python and for cloud runs. It replays history with a virtual clock and a simulated account per exchange. YouQuant uses the same engine; its domestic-futures configuration is in `references/youquant.md`. Everything below is what that engine, the MCP tools and the website form actually do; `references/backtest-config.md` has the full key table and worked configurations.
 
 ## 0. Cloud or local?
 
@@ -95,7 +95,7 @@ The open-source local engines (`backtest_python`: `VCtx(__doc__)`, `backtest_jav
 - `GetRecords()` returns bars of the strategy period, built from the base period. A custom period smaller than `basePeriod` cannot be produced. The first call returns pre-fetched history capped at `MaxBarLen` (engine default 1000; website 100-5000, default 300; the docs' "5000 by default" is the live-trading cap). `SetMaxBarLen(n)` caps the array the JS glue returns. The last element is the forming bar.
 - `exchange.GetAccount()`, `GetPosition()`, orders and cancels work against the simulated account. `Order.Info` is empty, `SetPrecision` is ignored (precision comes from the market detail), `GetRawJSON` is live-only, `GetCommand()` returns nothing, `onerror()` is not supported, HTTP/mail/channel features are restricted. `_C()` retries still work and are the right way to survive fault-tolerance failures.
 - Logs are capped: MCP runs keep the last 2000 runtime log lines and 800 profit points and no chart data (the website keeps up to 8000/8000/3000; the engine caps at 10000). `Log()`, `LogStatus()`, `LogProfit()` and `exchange.Log()` are all recorded.
-- **`profit`, `max_drawdown` and `profit_curve` exist only if the strategy calls `LogProfit(value)`**; the engine does not compute them by itself. Without it, read `final_accounts`.
+- `pnl`, `max_drawdown`, `pnl_curve` and the ratios are computed from periodic snapshots of the simulated accounts; `LogProfit(value)` is not needed for them. Its last value is returned separately as `logged_profit`.
 - Custom data: `exchange.SetData(key, [[ms, value], ...])` loads a time series; `exchange.GetData(key)` returns the entry whose time is the latest `<=` now as `{Time, Data}`. `GetData(url)` GETs a JSON `{"schema":["time","data"],"data":[[ms, value], ...]}`. A custom K-line feed is configured per exchange with `feeder: "http://host/path"` in the header; the engine calls it with `symbol, eid, period (ms), depth, trades, from, to, round=true, detail=true` and expects `{detail:{...}, schema:["time","open","high","low","close","vol"], data:[...]}` (see the user guide's custom data source section).
 
 ## 6. Reading results (`get_backtest`)
@@ -104,17 +104,23 @@ The open-source local engines (`backtest_python`: `VCtx(__doc__)`, `backtest_jav
 |---|---|
 | `status` | `done`, `error` (engine `TaskStatus` 2; see `exception`), or `running` |
 | `elapsed_ms` | wall time the engine spent, milliseconds |
-| `profit` | last `LogProfit` value (quote currency) |
-| `max_drawdown` | largest peak-to-trough drop of the `LogProfit` curve, absolute, same unit as `profit` |
-| `profit_curve` | ~60 sampled `[iso_time, profit]` points |
-| `orders`, `cancels`, `errors`, `log_counts` | counts of runtime log lines by type (`buy sell cancel error profit log restart status`) |
-| `error_lines` | first 20 error log lines, `"time text"` |
-| `final_accounts` | account snapshot at the end (balances, frozen, PnL) from the last periodic snapshot |
+| `pnl` | profit and loss of the accounts at the end, open positions included |
+| `max_drawdown` | largest peak-to-trough drop of `pnl`, absolute, same unit |
+| `pnl_curve` | `pnl` over the run, evenly spaced samples |
+| `total_return`, `annualized_return`, `max_drawdown_ratio`, `volatility`, `sharpe`, `win_rate` | ratios (0.1 = 10%); absent when the account starts with coins |
+| `orders` | orders the exchange **accepted**, filled or not, whether placed with `exchange.*` or `ctx.order`. What filled is in `final_accounts` (`Symbols[..].TradeStatus`: `BuyDealAmount`, `SellDealAmount`) |
+| `errors`, `error_lines` | number of error log lines, and the first distinct ones |
+| `exception` | the uncaught exception that ended the run, if any |
+| `logged_profit` | last `LogProfit` value, only when the strategy calls it |
+| `final_accounts` | the last periodic snapshot (balances, frozen, positions, PnL). It can be earlier than `end` by up to one snapshot interval |
+| `show` | the result as the website shows it: `stats`, `accounts`; with detail=`show` also the equity and price lines |
 | `status_page` | the last `LogStatus()` text |
 | `logs` (detail=`logs`) | last 100 log lines with `time, type, order_id, price, amount, symbol, direction, text` |
 | `result` (detail=`full`) | raw engine result: `ProfitLogs [[ms, profit]]`, `RuntimeLogs [[id, ms, type, exchangeIdx, orderId, price, amount, text, symbol, direction]]`, `Snapshots [[ms, [accounts]]]`, `Status`, `Exception`, `Elapsed`, `TaskStatus` |
 
-Workflow: start with `detail=summary`; if `errors > 0` read `error_lines`; if the logic is suspect use `detail=logs`; use `full` only when you need the raw curve or snapshots. Drawdown and profit are in quote-currency units of whatever the strategy logged; the website additionally derives return %, annualised return, Sharpe (daily resampling, 3% risk-free) and max drawdown % from account snapshots.
+Workflow: start with `detail=summary`; if `errors > 0` read `error_lines`; if the logic is suspect use `detail=logs`; use `full` only when you need the raw curve or snapshots.
+
+The accounts are sampled at an interval that depends on the length of the run: up to 2 hours, every minute; up to 2 days, every 5 minutes; under 30 days, every hour; longer, once a day. Drawdown, volatility and Sharpe see only those samples, so a spike between two of them is missed: for a strategy that trades within minutes, test short ranges (2 days or less) or record equity in the strategy with `LogProfit`.
 
 ## 7. Common failures and what they mean
 
@@ -131,7 +137,8 @@ Workflow: start with `detail=summary`; if `errors > 0` read `error_lines`; if th
 | `status: "error"` with `exception` naming the symbol | no history for that pair/exchange/range (wrong `eid`, pair not listed, dates before data begins, CN futures on the wrong data server) |
 | `symbol X not set contract on Futures_...` | futures strategy did not call `SetContractType` before market calls |
 | many `FaultTolerant Test` error lines | expected in a fault-tolerance run; wrap calls in `_C()` |
-| `orders: 0` with no errors | strategy never traded: check the period vs signal logic, the `Sleep` loop, and that `IsVirtual()` branches do not skip trading |
+| `orders: 0` with no errors | no order was accepted: check the period vs signal logic, the `Sleep` loop, and that `IsVirtual()` branches do not skip trading. If `final_accounts` shows `BuyOrderCount` / `SellOrderCount` or a position, the strategy did trade: it used `ctx.order`, which writes no order log line, and the server is an older one that counts only those lines |
+| `orders` > 0 but no position and `pnl` 0 | orders were accepted and never filled: the limit price was not touched |
 | `data columns length mismatch` | custom feeder returned rows that do not match its `schema` |
 
 ## 8. Website-only features (for completeness)

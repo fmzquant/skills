@@ -14,6 +14,8 @@ This skill is a lookup table, not a tutorial. The language skills (`references/j
 
 Each function entry has: the syntax line(s), description, parameters (name, type, required/optional, meaning), return value, examples (one code block per language, tagged ```javascript / ```python / ```rust), remarks (backtest differences), a generated line "Exchanges that do not support this function: ..." where it applies, and "See also". What differs between exchanges (names, configuration, contract codes, exchange-specific `exchange.IO` commands, margin/account modes, unsupported functions) is not on the function pages: it is in the `## Exchanges` chapter, one page per brand. What is common to all functions (how `symbol` is written, query ranges, what a failed or unsupported call returns) is in `## Conventions`.
 
+- `references/youquant-api.zh.md` — YouQuant's own API documentation (Chinese; domestic futures through CTP, Futu). Use it instead of the two above for a YouQuant account; the headings are the same, there is no exchange chapter.
+
 ## How to use it
 
 Do not read the whole file. Grep for the heading:

@@ -12,6 +12,7 @@ Inputs (all public or in the platform's own repositories):
         e.g. doc/docs/fmz/syntax/syntax_{en_US,zh_CN}.json and doc/docs/fmz/guide/guide_{en_US,zh_CN}.json
     →  fmz/references/api.{en,zh}.md, fmz/references/user-guide.{en,zh}.md,
        fmz/references/rest-api.md (the English user guide's "Extended API Interface" section)
+       and, from www.youquant.com (Chinese only, site = youquant), fmz/references/youquant-{api,user-guide}.zh.md
   - MCP tool table: dumped from the server (`mcpToolTable`, JSON with scope + mcp.Tool)
         → fmz/references/tools.md
   - talib descriptions: fmz/server tools/helper/talib/api_gen.js (`talibInfo`)        → fmz/references/talib.md
@@ -21,8 +22,8 @@ Inputs (all public or in the platform's own repositories):
     and fmz/client/sdk/docs/ (EVENTS.md).
 
 Usage:
-  build-references.py docs  <syntax-guide.data|syntax_*.json> <lang> <out.md>      # lang = en | zh
-  build-references.py guide <user-guide.data|guide_*.json> <lang> <out.md>
+  build-references.py docs  <syntax-guide.data|syntax_*.json> <lang> <out.md> [site]   # lang = en | zh; site = fmz (default) | youquant
+  build-references.py guide <user-guide.data|guide_*.json> <lang> <out.md> [site]
   build-references.py rest  <user-guide.data|guide_en_US.json> <out.md>             # English guide only
   build-references.py tools <mcp_tools.json> <out.md>
   build-references.py talib <api_gen.js> <out.md>
@@ -179,6 +180,11 @@ TITLES = {
     ("guide", "zh"): ("FMZ 平台使用指南", "由 https://www.fmz.com/user-guide 生成：平台如何运作（托管者、实盘、策略、模板、回测、扩展 API、MCP），面向人写的说明；agent 用它理解概念与限制。"),
 }
 
+YOUQUANT_TITLES = {
+    "docs": ("优宽策略 API 参考", "由优宽语法手册（https://www.youquant.com/syntax-guide）生成，只适用于优宽（youquant.com）：全部内置函数、结构体与常量，按商品期货（CTP）与股票证券编写，示例覆盖 JavaScript、Python、Rust。按函数名（如 `exchange.SetContractType`）在本文件内搜索。"),
+    "guide": ("优宽平台使用指南", "由 https://www.youquant.com/user-guide 生成，只适用于优宽（youquant.com）：平台如何运作（托管者、实盘、策略、模板、回测、商品期货、模拟交易、扩展 API），面向人写的说明；agent 用它理解概念与限制。"),
+}
+
 def build_tools(src, dst):
     d = json.load(open(src, encoding="utf-8"))
     order = ["read", "backtest", "write", "trade", "danger"]
@@ -187,7 +193,7 @@ def build_tools(src, dst):
             "trade": "Create/start/stop robots and send them commands: spends balance and places real orders. Confirm with the user first.",
             "danger": "Delete strategies/robots/nodes, publish strategies. Never included in a key by default; confirm with the user first."}
     out = ["# FMZ MCP tools (generated from the server's tool table)", "",
-           "Every tool the `fmz` MCP server exposes to agents, grouped by scope. A key's privileges decide which scopes are visible in `tools/list`: an empty privilege list means read+backtest+write+trade; `danger` must be granted explicitly. Parameters marked (required) must be present.", ""]
+           "Every tool the platform's MCP server (`fmz` / `youquant`, the same table) exposes to agents, grouped by scope. A key's privileges decide which scopes are visible in `tools/list`: an empty privilege list means read+backtest+write+trade; `danger` must be granted explicitly. Parameters marked (required) must be present.", ""]
     def schema_lines(sch, indent=0):
         props = sch.get("properties") or {}; req = set(sch.get("required") or []); lines = []
         for name, p in props.items():
@@ -256,6 +262,7 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd in ("docs", "guide"):
         src, lang, dst = sys.argv[2:5]; title, intro = TITLES[(cmd, lang)]
+        if sys.argv[5:6] == ["youquant"]: SITE = "https://www.youquant.com"; title, intro = YOUQUANT_TITLES[cmd]
         key = "syntaxGuide" if cmd == "docs" else "userGuide"
         open(dst, "w", encoding="utf-8").write(convert(src, key, title, intro)); print(dst)
     elif cmd == "rest": build_rest(*sys.argv[2:4]); print(sys.argv[3])

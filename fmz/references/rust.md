@@ -193,6 +193,7 @@ LogProfit(_N(equity - start_equity, 2));                // plain function, one n
 - **`_D` takes milliseconds**, `Unix()` returns seconds. `Record.Time`, `Ticker.Time`, `Order.Time` are already milliseconds.
 - **Shadowing.** A `const`, `static` or `fn` with a parameter's name silently replaces the UI value.
 - **Parameters are not `const`.** `[0; Size]`, `const X: f64 = Fast * 2.0;` and `match n { Fast => .. }` do not compile; compute at run time instead.
+- **`onexit` also runs after a panic** and after a stop, so it is the one place for clean-up (cancel resting orders, save state). Do not `unwrap` in it.
 - **`OnExit` replaces** the current exit hook, including `fn onexit`.
 - **`Chart::update` resets** the chart to the config you pass; keep the full config around.
 - **Spot market buy amount is quote currency**; limit orders and market sells are base currency; futures are contracts. Check `exchange.GetName()` starts with `Futures_` before assuming contract semantics.

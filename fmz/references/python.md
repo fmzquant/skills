@@ -210,6 +210,7 @@ if cmd:
 - Assigning a parameter inside a function creates a local unless you declare `global`.
 - `print` is not `Log`; use `Log` for anything you want in the robot log.
 - Source is UTF-8; add `# -*- coding: utf-8 -*-` only if you force Python 2. Strings from the API are `str` (decoded) in Python 3.
+- An uncaught exception ends the robot **without** running `onexit()` (and there is no `onerror` in Python). If orders must not be left behind, wrap the loop: `try: loop()` / `except StopError: raise` / `except Exception: cleanup(); raise`, and call the same `cleanup()` from `onexit()`.
 - Do not swallow `StopError` with a blanket `except Exception: continue`; keep `onexit()` under 5 minutes; close `Dial` handles there.
 - Backtest-only data differences: no `Info`, `_G` wiped at the end, `onexit()` only via the EOF-exception pattern, `HttpQuery` cached.
 

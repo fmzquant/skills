@@ -255,6 +255,13 @@ Push and REST are independent: `GetTicker`/`GetDepth`/`ctx.rest` always hit REST
 - **Futures state.** `SetContractType` before anything else; with `Buy`/`Sell` set `SetDirection` before every order; prefer `CreateOrder` with an explicit symbol and side.
 - **Order lifecycle.** An order id does not mean filled: poll `GetOrder(id).Status` until `ORDER_STATE_CLOSED`, or cancel; `CancelOrder` returning `true` is only "request sent".
 - **One `exchange` per account.** `exchanges[i]` is one configured account; address by index, labels can repeat. `GetAccount` covers only the current pair's two currencies; use `GetAssets` for everything else.
+- **Clean up in one function, called from both exits.** Stopping a robot interrupts `main` where it is: `finally` blocks and the code after the loop do not run, only `onexit()` does. An uncaught exception runs `onerror(msg)` and then `onexit()` does **not** run. So put the clean-up (cancel resting orders, save state) in one function and call it from both; keep it safe to run when nothing is open:
+
+  ```javascript
+  function cleanup(why) { Log("cleanup:", why); (exchange.GetOrders() || []).forEach(o => exchange.CancelOrder(o.Id)); }
+  function onexit() { cleanup("stopped"); }
+  function onerror(msg) { cleanup(msg); }
+  ```
 - **Restarts lose memory.** Globals reset on restart; persist state with `_G`/`DBExec` and rebuild from `GetOrders`/`GetPositions` on start.
 - **Backtest vs live.** `IsVirtual()` tells them apart. Backtest: no `GetCommand`, no push, no `onerror`, no real `threading`/`Go` concurrency, `_G` cleared at the end, `Sleep` jumps the virtual clock; use `Unix()`/`UnixNano()`/`_D()` rather than wall-clock assumptions. Live-only: `EventLoop`, `Dial` sockets, `console.log`, `exchange.Encode/HMAC/GetMeta`, `JSON.parse(s, true)`.
 - **Logging.** `console.log` is invisible in the normal log; `Log` is. Push only works live and is throttled to one message per 20 s.
