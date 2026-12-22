@@ -511,7 +511,7 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 
 #### 托管者监控
 
-在[托管者管理页面](https://www.fmz.com/m/nodes)，托管者列表或托管者详情的操作项中可以开启**托管者监控**。开启后，托管者异常离线以及恢复在线时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱、Telegram，不发送到WebHook）。
+在[托管者管理页面](https://www.fmz.com/m/nodes)，托管者列表或托管者详情的操作项中可以开启**托管者监控**。开启后，托管者异常离线以及恢复在线时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱，不发送到WebHook）。
 
 ### 策略库
 
@@ -572,7 +572,7 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 实盘按小时计费，账户余额不足时无法启动实盘，见`实盘计费与充值`。
 
 #### 实盘监控
-在[实盘管理页面](https://www.fmz.com/m/robots)，点击运行中实盘右侧操作栏中的「监控」即可开启实盘监控。开启后，实盘因手动操作以外的原因退出时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱、Telegram，不发送到WebHook）。
+在[实盘管理页面](https://www.fmz.com/m/robots)，点击运行中实盘右侧操作栏中的「监控」即可开启实盘监控。开启后，实盘因手动操作以外的原因退出时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱，不发送到WebHook）。
 
 #### 实盘数据库
 以实盘ID```123456```为例，数据库文件在所属托管者工作目录中的相对路径为```logs/storage/123456/123456.db3```（```SQLite```格式），数据库包含以下表：
@@ -607,14 +607,13 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 
 #### 实盘消息推送
 
-实盘可以把日志作为消息推送到手机App、邮箱、Telegram或WebHook；推送渠道在[推送设置页面](https://www.fmz.com/m/account#push)中开启。
+实盘可以把日志作为消息推送到手机App、邮箱或WebHook；推送渠道在[推送设置页面](https://www.fmz.com/m/account#push)中开启。
 
 ![推送设置](https://www.fmz.com/upload/asset/2e4ad17706aa842c914ce.png)
 
 ##### 推送渠道
 - 移动端（App）：开启后，推送消息发送到发明者量化移动端App。
 - 邮箱：先验证邮箱，验证通过后即可接收推送消息。
-- Telegram：在推送设置中绑定Telegram并开启推送。
 - WebHook：开启并设置推送地址，例如```http://abc.com/push.php?data={body}```，写法见下文。
 
 托管者监控、实盘监控、额度预警等告警通知同样按推送设置发送，但不会发送到WebHook。
@@ -790,7 +789,7 @@ function main() {
 
 ##### 查询账单与余额预警
 - 在[充值页面](https://www.fmz.com/m/billing)可以查看余额、充值记录和所有计费的账单明细。
-- 在[账号设置的额度预警](https://www.fmz.com/m/account#alertthreshold)中设置预警阈值：可用余额低于该值时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱、Telegram；24小时内最多通知一次，充值或修改设置后重新计算）；设置为0表示关闭。
+- 在[账号设置的额度预警](https://www.fmz.com/m/account#alertthreshold)中设置预警阈值：可用余额低于该值时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱；24小时内最多通知一次，充值或修改设置后重新计算）；设置为0表示关闭。
 
 ##### 充值
 在[充值页面](https://www.fmz.com/m/billing)选择充值方式和金额。使用```USDT```充值时务必注意：

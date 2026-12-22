@@ -513,7 +513,7 @@ The robot's existing logs, profit and other data are then kept on the new machin
 
 #### Docker Monitor
 
-On the [docker management page](https://www.fmz.com/m/nodes), **Docker Monitor** can be enabled from the actions of the docker list or of the docker details. Once enabled, when the docker goes offline abnormally and when it comes back online, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email, Telegram; never to the WebHook).
+On the [docker management page](https://www.fmz.com/m/nodes), **Docker Monitor** can be enabled from the actions of the docker list or of the docker details. Once enabled, when the docker goes offline abnormally and when it comes back online, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email; never to the WebHook).
 
 ### Strategy Library
 
@@ -574,7 +574,7 @@ On the [Create Live Trading page](https://www.fmz.com/m/add-robot), select a str
 Live trading is billed by the hour. Your account must have sufficient balance to start a live trading instance. See `Live Trading Billing and Top-Ups`.
 
 #### Live Trading Monitoring
-On the [Live Trading Management page](https://www.fmz.com/m/robots), click “Monitor” in the Actions column to the right of a running live trading instance to enable monitoring. Once monitoring is enabled, if the instance exits for any reason other than manual intervention, the platform sends a notification according to your [Notification Settings](https://www.fmz.com/m/account#push) (via the app, email, or Telegram. WebHook notifications are excluded).
+On the [Live Trading Management page](https://www.fmz.com/m/robots), click “Monitor” in the Actions column to the right of a running live trading instance to enable monitoring. Once monitoring is enabled, if the instance exits for any reason other than manual intervention, the platform sends a notification according to your [Notification Settings](https://www.fmz.com/m/account#push) (via the app or email. WebHook notifications are excluded).
 
 #### Live Trading Database
 For example, for a live trading instance with ID ```123456```, the database file’s path relative to its Docker’s working directory is ```logs/storage/123456/123456.db3``` (```SQLite``` format). The database contains the following tables:
@@ -609,14 +609,13 @@ Click the "Public" button of a robot in the robot list on the [Live Trading page
 
 #### Live Trading Message Push
 
-A live robot can push log lines as messages to the mobile app, email, Telegram or a WebHook; enable the channels on the [push settings page](https://www.fmz.com/m/account#push).
+A live robot can push log lines as messages to the mobile app, email or a WebHook; enable the channels on the [push settings page](https://www.fmz.com/m/account#push).
 
 ![Push Settings](https://www.fmz.com/upload/asset/2e4ad17706aa842c914ce.png)
 
 ##### Push channels
 - Mobile (App): when enabled, push messages are sent to the FMZ mobile app.
 - Email: verify your email address first; after that you receive push messages.
-- Telegram: bind Telegram in the push settings and enable it.
 - WebHook: enable it and set a push address such as ```http://abc.com/push.php?data={body}```; the format is described below.
 
 Alerts such as docker monitoring, robot monitoring and the balance alert are also sent according to the push settings, but never to the WebHook.
@@ -792,7 +791,7 @@ Live robots are billed by the hour from your platform account balance; this page
 
 ##### Bills and balance alerts
 - The [billing page](https://www.fmz.com/m/billing) shows the balance, top-up records and every billing item.
-- Under [balance alert in account settings](https://www.fmz.com/m/account#alertthreshold), set an alert threshold: when the available balance drops below it, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email, Telegram; at most once every 24 hours unless you top up or change the setting); 0 turns the alert off.
+- Under [balance alert in account settings](https://www.fmz.com/m/account#alertthreshold), set an alert threshold: when the available balance drops below it, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email; at most once every 24 hours unless you top up or change the setting); 0 turns the alert off.
 
 ##### Top-up
 Choose the payment method and amount on the [billing page](https://www.fmz.com/m/billing). When topping up with ```USDT```, check carefully:
