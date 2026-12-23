@@ -29069,6 +29069,7 @@ Binance European options (USDT-settled) are supported; options trading must be e
 - ```exchange.IO("unified", true)``` fails while the current contract is an option; if the account itself is a unified account, options are still traded through the options API.
 - ```exchange.GetMarkets()``` does not list option contracts; get option codes from the Binance API or website.
 - The options account is a separate account; ```exchange.GetAccount()``` and ```exchange.GetAssets()``` do not include its assets.
+- Local paper trading supports options: price precision, amount precision and the contract multiplier come from Binance's option contract information, orders are matched locally against the option's live order book, and funds are kept in the paper account's USDT. Local paper trading books an option as a contract priced at its premium: the margin used follows the leverage (it is neither the full premium nor the exchange's option seller margin), fees follow the contract fee rate, and nothing is exercised or settled automatically at expiry, so the strategy has to close the position itself.
 
 Option code examples: ```BTC-260925-145000-C```, ```XRP-240112-0.5-C```
 
@@ -30898,6 +30899,7 @@ Kraken Futures options are supported. Limitations:
 - Kraken has no option listing endpoint, so ```exchange.GetMarkets()``` does not include option contracts; get the option codes from the Kraken website.
 - In ```exchange.GetTicker()```, ```Last``` is the mark price when the contract has no last trade price, and ```Buy```, ```Sell```, ```High``` and ```Low``` are 0 when nobody is quoting; the raw data in ```Info``` carries the implied volatility, the greeks and other fields.
 - Options have no funding rate, and ```exchange.SetMarginLevel()``` and margin-mode switching are not supported.
+- Local paper trading does not support options: Kraken publishes no contract specifications for options (price precision, amount precision, contract value), so option orders fail in local paper trading; market data functions are unaffected.
 
 Option code examples: ```OF_ETHUSD_261225_4000_C```, ```OF_XBTUSD_261225_100000_P```
 
@@ -31325,6 +31327,7 @@ OKX options are supported and used like futures contracts.
 - When the current contract is an option, ```exchange.GetPositions()```, ```exchange.GetOrders()``` and similar calls without a symbol query the ```USD.option``` range, and the connector queries each underlying in OKX's option underlying list.
 - For an option contract that has never traded, the ```Last``` of ```exchange.GetTicker()``` is the mark price.
 - Option orders carry no ```posSide```.
+- Local paper trading supports options: price precision, amount precision and the contract value come from OKX's option contract information, and orders are matched locally against the option's live order book. Funds are kept in the option's settlement currency: options such as ```BTC-USD``` settle in the coin (the premium is an amount of the coin), so the paper account's initial funds must be that coin (for example BTC); options whose code carries ```_UM``` settle in USD, so the initial funds must be USD. Orders fail when the currency of the initial funds differs from the option's settlement currency. Local paper trading books an option as a contract priced at its premium: the margin used follows the leverage (it is neither the full premium nor the exchange's option seller margin), and nothing is exercised or settled automatically at expiry, so the strategy has to close the position itself.
 
 Option code examples: ```BTC-USD-260925-60000-C```
 

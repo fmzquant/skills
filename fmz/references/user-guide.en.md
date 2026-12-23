@@ -239,6 +239,12 @@ Some exchanges run their own demo environment (testnet). To use it, check “Dem
 - For perpetual contracts, funding is settled at each scheduled funding time using the exchange’s funding rate at that time. Long positions pay when the rate is positive.
 - Liquidation occurs when account equity is at or below the maintenance margin (0.5% of position notional value). All positions are closed at the order book midpoint, and conditional orders are canceled.
 
+##### Options
+- Options are simulated under the derivatives rules above, with the premium as the price. The margin used follows the leverage; it is neither the full premium nor the exchange’s option seller margin. Fees follow the derivatives fee rates.
+- Options are not exercised or settled automatically at expiry. The position stays in the paper trading account, so the strategy must close it before expiry.
+- Funds are kept in the option’s settlement currency, and the initial funds must be in that currency: USDT for Binance options; for OKX, the coin (e.g., BTC) for coin-settled options such as ```BTC-USD```, and USD for options whose code contains ```_UM```. Orders fail when the currency of the initial funds differs from the option’s settlement currency.
+- ```exchange.GetMarkets()``` on Binance and OKX does not list option contracts; this does not affect trading options in a paper trading account.
+
 ##### Securities
 
 Paper trading with Futu Securities (```Futures_Futu```) or Interactive Brokers (```Futures_IB```) requires neither ```FutuOpenD``` nor TWS, and no exchange configuration fields need to be completed. Paper trading uses public market data and supports only U.S. equities (symbols use the ```AAPL.US``` format). Initial funds are denominated in USD. Short selling is unavailable, and the sell quantity cannot exceed the position size.
@@ -273,6 +279,7 @@ Exchange-specific ```exchange.IO``` commands are rejected by default, because th
 ##### Unsupported Features
 - Exchange-specific ```exchange.IO``` commands not listed in the previous section.
 - Isolated margin.
+- Options on Kraken Futures (```Futures_Kraken```): Kraken publishes no contract specifications for options (price precision, amount precision, contract value), so option orders fail; market data functions are unaffected.
 
 #### Local Credential Files
 
