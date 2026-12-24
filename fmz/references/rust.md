@@ -2,7 +2,7 @@
 
 # FMZ Rust strategies
 
-A strategy is one `.rs` source with a `fn main()` entry. The platform compiles it on its build cluster into a cdylib (`libfmz_strategy.so`/`.dll`/`.dylib`, cross-compiled for the node's OS/arch) and the robot's node loads it; a backtest loads the same kind of artifact into the backtest engine. The whole SDK (`exchange`, `exchanges`, `TA`, types, constants, macros, your parameters) is in scope through a prelude: write no `use`, `mod` or `extern crate` for SDK items. Only third-party crates need `use`.
+A strategy is one `.rs` source with a `fn main()` entry. The platform compiles it on its build cluster into a native library (cross-compiled for the node's OS/arch) and the robot's node loads it; a backtest loads the same kind of artifact into the backtest engine. The whole SDK (`exchange`, `exchanges`, `TA`, types, constants, macros, your parameters) is in scope through a prelude: write no `use`, `mod` or `extern crate` for SDK items. Only third-party crates need `use`.
 
 ```rust
 fn init() { Log!("init"); }                       // optional, runs before main
