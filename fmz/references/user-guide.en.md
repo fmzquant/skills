@@ -5467,7 +5467,7 @@ See also: `Web3`, `exchange.IO`
 
 ## Data and Research
 
-Two tools for researching market data, the data explorer for querying and visualizing financial data with SQL and the alpha factor analysis tool for computing and testing factors with formulas.
+Query financial data with SQL and turn the results into charts.
 
 ### Data Explorer
 
@@ -5478,57 +5478,6 @@ Two tools for researching market data, the data explorer for querying and visual
 - Saving research: click "Save" at the top right to save the current SQL query to the resource list of your Data Explorer (the resource list button is to the left of "Save").
 - Visualization: query results can be shown as tables or with various visualization components.
 - Sharing research: as a public link, embed code (e.g. in a community post), an embedded web page, a data link or a preview image link. A "data link" also feeds the data straight to strategies, in both backtests and live robots.
-
-### Alpha Factor Analysis Tool
-
-The [alpha factor analysis tool](https://www.fmz.com/m/alpha) computes formulas over market time series quickly, to test trading ideas. The formulas follow the market calculation methods of ```worldquant```'s public [```alpha101```](https://github.com/yli188/WorldQuant_alpha101_code/blob/master/101%20Formulaic%20Alphas.pdf), are largely compatible with its syntax (unimplemented parts are noted) and add enhancements.
-
-One formula can output several results at once when written as a list: for example ```[sma(close, 10), sma(high, 30)]``` plots two lines on the chart. Without time series data the tool also works as a simple calculator. The functions, operators and available input data are described in the two sections below.
-
-#### Functions and Operators
-
-Functions and operators available in the formulas of the Alpha factor analysis tool. Expressions are case-insensitive; below, ```x``` and ```y``` denote time series, ```d``` denotes the number of periods, and ```{}``` denotes a placeholder.
-
-##### Operators
-
-```+```, ```-```, ```*```, ```/```, ```>```, and ```<``` are calculated with their standard meanings; ```==``` tests for equality, ```||``` denotes logical OR, and ```x ? y : z``` is the ternary conditional operator.
-
-##### Functions
-
-| Function | Description |
-| - | - |
-| ```abs(x)```, ```log(x)```, ```sign(x)``` | Absolute value, logarithm, and sign functions |
-| ```rank(x)``` | Cross-sectional rank: at each point in time, ranks x across the symbols in the symbol pool and returns the percentile, in the range (0, 1]; tied values receive their average rank, and symbols with no data at that time are excluded from the ranking. The symbol pool consists of the multiple symbols selected on the web page, or the symbols specified by a formula prefix, for example ```binance.btc_usdt,binance.eth_usdt:rank(close)```; with only one symbol, the result is always 1 and the ranking has no practical meaning |
-| ```delay(x, d)``` | The value of x d periods ago |
-| ```sma(x, d)``` | The simple moving average of x over d periods |
-| ```correlation(x, y, d)``` | The correlation coefficient of x and y over the past d periods |
-| ```covariance(x, y, d)``` | The covariance of x and y over the past d periods |
-| ```scale(x, a)``` | Normalizes x so that ```sum(abs(x)) = a``` (a defaults to 1) |
-| ```delta(x, d)``` | The current value of x minus its value d periods ago |
-| ```signedpower(x, a)``` | Signed power: ```sign(x) * abs(x)^a```; when x is negative, the result remains negative |
-| ```decay_linear(x, d)``` | The d-period linearly weighted moving average of x, with weights d, d-1, …, 1 (normalized) |
-| ```indneutralize(x, g)``` | Neutralization: subtracts the mean of the symbol pool at each point in time. No industry classification data is currently available, so g has no effect and the entire symbol pool is treated as a single group |
-| ```ts_{O}(x, d)``` | Applies operation O to x over the past d periods (O is min, max, etc.; see the rows below); d is converted to an integer |
-| ```ts_min(x, d)```, ```min(x, d)``` | The minimum value over the past d periods |
-| ```ts_max(x, d)```, ```max(x, d)``` | The maximum value over the past d periods |
-| ```ts_argmin(x, d)``` | The position of ```ts_min(x, d)``` |
-| ```ts_argmax(x, d)``` | The position of ```ts_max(x, d)``` |
-| ```ts_rank(x, d)``` | The rank (percentile) of x over the past d periods |
-| ```sum(x, d)``` | The cumulative sum over the past d periods |
-| ```product(x, d)``` | The cumulative product over the past d periods |
-| ```stddev(x, d)``` | The standard deviation over the past d periods |
-
-#### Input Data
-
-Market data that can be referenced in formulas. Input data names are case-insensitive. By default, the symbols selected on the web page are used (multiple selection is supported), and you can also specify a symbol directly, for example ```binance.ada_bnb```.
-
-| Data | Description |
-| - | - |
-| ```returns``` | Closing price return |
-| ```open```, ```close```, ```high```, ```low```, ```volume``` | Opening price, closing price, highest price, lowest price and trading volume within the period |
-| ```vwap``` | Approximation of the volume-weighted average price: since the market data does not include turnover, it is calculated as ```(high + low + close) / 3``` |
-| ```cap``` | Total market capitalization, not yet implemented |
-| ```IndClass``` | Industry classification, not yet implemented |
 
 ## Extended API Interface
 
