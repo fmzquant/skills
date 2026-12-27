@@ -376,6 +376,12 @@ L<=DISPBOTTOM,SPK;
 AUTOFILTER;
 ```
 
+#### 支持范围
+
+- 编辑时会检查语法，没有定义的名字和写错的语句直接标出来，一次列出全部错误和所在的行。
+- 画线、填充、柱线、文字和图标（例如```DRAWLINE```、```FILLRGN```、```STICKLINE```、```DRAWTEXT```、```DRAWICON```）会画在回测和实盘的K线图上。
+- 需要用到以后的K线的函数（例如```REFX```、```BACKSET```、```ZIGZAG```）不支持，因为交易时还没有这些数据；使用时会报错并说明原因。
+
 - [优宽量化My语言文档](https://www.youquant.com/bbs-topic/8232)
 - [优宽量化My语言--My语言交易类库参数](https://www.youquant.com/digest-topic/8529)
 
@@ -403,6 +409,14 @@ else if direction > 0
     else if strategy.position_size > 0
         strategy.close_all()
 ```
+
+#### 支持范围
+
+- 按第5版语法运行，也可以写```//@version=6```按第6版的规则运行。
+- 支持自定义类型（type）、枚举（enum）、方法（method）、map、matrix，以及```request.security```、```request.security_lower_tf```。
+- ```line```、```label```、```box```、```linefill```、```polyline```、```table```会画在回测和实盘的K线图上。
+- 不支持```import```库，需要把用到的函数复制到脚本里。
+- 编辑时会检查语法，没有定义的名字和写错的语句直接标出来。
 
 - [PINE Script 文档](https://www.youquant.com/bbs-topic/9326)
 
@@ -512,7 +526,7 @@ else if direction > 0
 
 通过**一键租用托管者**功能租用的服务器采用独立计费方式，与实盘计费相互独立。
 
-点击「重新部署」按钮不会删除托管者目录下logs目录中的实盘日志和数据文件。
+「重新部署」同样需要验证账号密码，并会停止该服务器上正在运行的实盘；它不会删除托管者目录下logs目录中的实盘日志和数据文件。
 
 #### 手动部署托管者
 
@@ -712,23 +726,21 @@ function main(){
 
 ### AI助手
 
-优宽量化交易平台集成了先进的AI大模型助手功能，为用户提供智能化的策略开发和交易辅助服务。通过与业界领先的大语言模型深度集成，平台能够帮助用户快速解决编程问题、优化交易策略、分析市场数据，并提供专业的量化交易指导。
+策略编辑器内置AI助手，可以根据描述生成策略代码，解释、修改选中的代码，调整策略参数和交互控件，并自动回测、分析回测结果。
 
-优宽量化平台目前支持以下AI大模型：
-Claude Sonnet 4 - Anthropic最新发布的高性能模型，具备卓越的代码理解和生成能力。
-
-- 如何调用AI助手
-
-  ![策略编辑器菜单中的AI助手](https://www.youquant.com/upload/asset/17814e2df2d333f331686.png)
-
-  在编辑器空白处点击右键，在弹出的菜单中选择「AI助手」选项，即可调用AI助手，或者使用快捷键```⌘K```调用AI助手。
-- 使用AI助手解释代码
+- AI助手面板
+  代码编辑区右侧是AI助手面板，可以收起和展开。在输入框中描述需求即可对话；先在编辑器中选中代码，选中的代码会作为对话的上下文。
+  AI给出的代码、参数和交互控件修改以差异形式显示，可以逐处「接受」或「拒绝」，也可以全部接受；修改策略或自动回测前会先询问是否允许。
+- 选中代码的快捷操作
+  选中代码后点击鼠标右键，菜单中有AI操作（例如解释这段代码、优化代码），也可以用```⌘1```、```⌘2```……（Windows为```Ctrl+1```、```Ctrl+2```……）触发。
 
   ![策略编辑器中的AI助手解释代码](https://www.youquant.com/upload/asset/177b46daa80540718669b.png)
+- 智能补全
+  在右键菜单中选择开启或关闭智能补全，快捷键为```⌘J```（Windows为```Ctrl+J```）。
 
-  AI助手不仅能够帮助您编写代码，还能为您解释代码逻辑。选中需要解释的代码片段后点击右键，在弹出菜单中选择「解释这段代码」，即可查看AI助手提供的详细代码解释。
-- 优化建议和代码重构
-  选中代码片段后点击右键，在弹出菜单中选择「提出优化建议」或「重新优化代码」，AI助手将为您提供代码优化建议或直接生成优化后的代码。
+AI助手按使用量从账户余额扣费，对话中会显示本次费用。
+
+除了编辑器内的AI助手，也可以把自己使用的外部AI助手接入平台，通过对话管理策略、回测和实盘，见`MCP服务`。
 
 ### 命令面板
 
@@ -836,17 +848,75 @@ Claude Sonnet 4 - Anthropic最新发布的高性能模型，具备卓越的代�
 
 ### 回测系统参数调优
 
-优宽量化交易平台的回测系统参数调优功能允许在回测时根据各参数的调优选项设置参数组合。勾选策略参数右侧的**调优**选项即可显示调优设置界面。
+让回测系统替你试多组参数，找出一组稳定的，并检查它是不是碰巧。
 
-![参数调优截图](https://www.youquant.com/upload/asset/1772c133d7d8e4e2e166d.png)
+#### 步骤
 
-- 最小值：设定参数的起始值。
-- 最大值：设定参数递增后的最大值。
-- 步长：参数的递增步进值。
-- 并发线程：
-  参数调优时，设置各回测参数组合并发执行的线程数。该选项仅支持```JavaScript```、```PINE```、```My语言```策略的参数调优，不支持模板参数调优。
+1. 在「模拟回测」分页设置回测时间、交易对等，先正常回测一次，确认策略能跑、有成交。
+2. 在策略参数部分，点击参数左边的图标选中要调优的参数，参数下方会出现范围设置。可以调优数字、布尔和下拉框类型的参数，引用的模板的参数也可以。
+   - 数字：填最小值、最大值和步长。步长可以是小数；自动模式下可以不填。
+   - 布尔：是和否都试。
+   - 下拉框：至少选两个选项。
+3. 选择模式（自动或参数遍历），点击「开始调优」。
 
-系统根据```最小值```、```最大值```、```步长```的设置生成参数组合，并遍历这些参数组合进行回测（即对每种参数组合执行一次回测）。策略参数仅支持**数字型（number）**参数在回测系统中进行参数调优设置。
+建议一次只调少数几个参数。超过5个时很容易凑出只在这段历史上好看的结果，页面会提醒。
+
+#### 两种模式
+
+| | 自动 | 参数遍历 |
+| - | - | - |
+| 怎么试 | 在范围里挑选组合，逐步集中到成绩好的区域 | 每种组合都回测一次 |
+| 结果 | 推荐参数、稳定范围和检验结论 | 按所选指标排名，不做检验 |
+| 限制 | 回测时间至少30天，建议一年以上 | 最多100000种组合 |
+
+参数遍历的第一名只是在这段历史上成绩最好，不代表以后也好。要判断参数能不能用，请用自动模式。
+
+#### 自动模式的设置
+
+- 看重什么：按什么比较好坏，可选收益稳（夏普）、亏得少（索提诺）、回撤小（卡玛）、收益回撤兼顾。各段历史都不错的参数，排在只有一段特别好的前面。
+- 最多试几组：一组参数回测一次。不填时每个参数100组，总数在200到400组之间。试得越多，越容易挑中碰巧的。
+- 参数关系：两个数字参数之间的大小关系，例如快线小于慢线，还可以要求至少差多少。不满足的组合会跳过。参数遍历也可以设置。
+- 高级：
+  - 回撤不超过、至少平仓几次：不满足的参数会淘汰。平仓次数太少时，成绩多半是碰巧。
+  - 留多少历史做检验：留出最后一段历史，不参与找参数，只用来检验，默认25%。
+  - 更严格的检验：分段重新找参数，再到下一段检验，最接近实盘，但慢几倍。
+  - 搜索方法：默认自动，也可以指定均匀取样、贝叶斯或遗传算法。
+
+运行中可以点「跳到检验」，不再试新的参数，直接检验已经跑完的；也可以停止，保留停止前的结果。
+
+#### 看结果
+
+自动模式的结论有三种：
+
+- 检验通过：各项检验都通过了，但不代表实盘一定赚钱。
+- 谨慎使用：有几项没有完全通过，建议先用模拟盘观察。
+- 不建议使用：有检验没通过，成绩多半不能延续。
+
+结论下面列出各项检验：
+
+| 检验 | 看什么 |
+| - | - |
+| 赚钱稳定 | 收益和稳健得分是否都大于0。稳健得分综合各段历史的表现，起伏越小越高 |
+| 没见过的历史也赚钱 | 在留作检验的那段历史上，成绩还在不在 |
+| 往后一段也赚钱 | 用前面的历史选参数，下一段赚不赚钱 |
+| 不像是运气 | 有多大把握是真能赚钱，而不是碰巧 |
+| 参数稍变也行 | 参数稍微改一点，成绩还在不在 |
+| 成本变高也赚钱 | 手续费加倍、滑点加大、成交变慢，还赚不赚钱 |
+
+「仅供参考」的几项（例如PBO、DSR）和历史长度、参数个数的提示用来帮助判断，PBO和DSR不影响结论。
+
+结果里还有推荐参数的稳定范围、累计收益、参数地形图、哪个参数影响最大，以及全部组合的表格（可以下载）。参数地形图上成片的高地比单独的尖峰可靠。
+
+点击「填进策略参数」把推荐参数填回上面的策略参数，点击「用它完整回测」用这组参数正常回测一次，查看完整结果。
+
+#### 在哪里运行
+
+JavaScript、PINE、My语言和Workflow策略在浏览器里运行；Python、Rust策略按「回测节点」的选择，在浏览器（本地）、云端或自己的托管者上运行。源码不可见的策略只能在云端运行。
+
+- 在浏览器里：需要一直开着页面。可以设置同时跑几组，最多到CPU核心数，电脑卡就调小。
+- 在云端或托管者上：可以关掉页面，一小时内回来接着看。云端能试的组数有上限，超过时请减少组数，或改在浏览器里跑。
+
+AI助手也可以调优：接入平台后用```tune_parameters```工具发起，见`MCP服务`。
 
 ### 保存回测设置
 
@@ -1465,108 +1535,43 @@ except:
 - 回测系统状态栏数据下载
   打开具体策略，切换到「回测页面」进行策略回测。回测结束后，在显示的「日志信息」栏右上角有「下载表格」按钮，点击即可下载回测日志数据的CSV格式文件。
 
-### 回测系统夏普算法
+### 回测统计指标
 
-回测系统计算夏普比率的JavaScript源代码如下。
+回测结束后，「收益概览」显示下面的统计指标和收益图（累计收益、回撤和仓位），由回测引擎按模拟账户的权益计算，不需要策略调用```LogProfit()```。使用多个交易所账户时，统计指标按所有账户的合计计算。
 
-```javascript
-function returnAnalyze(totalAssets, profits, ts, te, period, yearDays) {
-    // force by days
-    period = 86400000
-    if (profits.length == 0) {
-        return null
-    }
-    var freeProfit = 0.03 // 0.04
-    var yearRange = yearDays * 86400000
-    var totalReturns = profits[profits.length - 1][1] / totalAssets
-    var annualizedReturns = (totalReturns * yearRange) / (te - ts)
+| 指标 | 含义 |
+| - | - |
+| 回测收益 | 期末权益比初始资金多出的比例。 |
+| 年化 | 按复利折算成一年的收益；回测不到30天不给。 |
+| 年化波动率 | 每天收益率的标准差，折算到一年。 |
+| 夏普 | 年化超额收益 ÷ 年化波动率，越高越好。 |
+| 索提诺 | 和夏普类似，但只算下跌的波动。 |
+| 卡玛 | 年化收益 ÷ 最大回撤。 |
+| 最大回撤 | 权益从最高点往下跌得最多的一次。 |
+| 最长回撤 | 权益低于前一个高点最长持续了多少天。 |
+| 胜率 | 赚钱的平仓次数 ÷ 全部平仓次数。 |
+| 盈亏比 | 赚钱的平仓和亏钱的平仓相比，算法见下表。 |
+| 成交次数 | 成交的订单数，开仓和平仓都算。 |
+| 平仓次数 | 平掉仓位的成交次数。 |
 
-    // MaxDrawDown
-    var maxDrawdown = 0
-    var maxAssets = totalAssets
-    var maxAssetsTime = 0
-    var maxDrawdownTime = 0
-    var maxDrawdownStartTime = 0
-    var winningRate = 0
-    var winningResult = 0
-    for (var i = 0; i < profits.length; i++) {
-        if (i == 0) {
-            if (profits[i][1] > 0) {
-                winningResult++
-            }
-        } else {
-            if (profits[i][1] > profits[i - 1][1]) {
-                winningResult++
-            }
-        }
-        if ((profits[i][1] + totalAssets) > maxAssets) {
-            maxAssets = profits[i][1] + totalAssets
-            maxAssetsTime = profits[i][0]
-        }
-        if (maxAssets > 0) {
-            var drawDown = 1 - (profits[i][1] + totalAssets) / maxAssets
-            if (drawDown > maxDrawdown) {
-                maxDrawdown = drawDown
-                maxDrawdownTime = profits[i][0]
-                maxDrawdownStartTime = maxAssetsTime
-            }
-        }
-    }
-    if (profits.length > 0) {
-        winningRate = winningResult / profits.length
-    }
-    // trim profits
-    var i = 0
-    var datas = []
-    var sum = 0
-    var preProfit = 0
-    var perRatio = 0
-    var rangeEnd = te
-    if ((te - ts) % period > 0) {
-        rangeEnd = (parseInt(te / period) + 1) * period
-    }
-    for (var n = ts; n < rangeEnd; n += period) {
-        var dayProfit = 0.0
-        var cut = n + period
-        while (i < profits.length && profits[i][0] < cut) {
-            dayProfit += (profits[i][1] - preProfit)
-            preProfit = profits[i][1]
-            i++
-        }
-        perRatio = ((dayProfit / totalAssets) * yearRange) / period
-        sum += perRatio
-        datas.push(perRatio)
-    }
+胜率和盈亏比都已扣除手续费和资金费。算不出来的指标（例如没有平仓时的胜率）显示为“—”。
 
-    var sharpeRatio = 0
-    var volatility = 0
-    if (datas.length > 0) {
-        var avg = sum / datas.length;
-        var std = 0;
-        for (i = 0; i < datas.length; i++) {
-            std += Math.pow(datas[i] - avg, 2);
-        }
-        volatility = Math.sqrt(std / datas.length);
-        if (volatility !== 0) {
-            sharpeRatio = (annualizedReturns - freeProfit) / volatility
-        }
-    }
+#### 指标的算法
 
-    return {
-        totalAssets: totalAssets,
-        yearDays: yearDays,
-        totalReturns: totalReturns,
-        annualizedReturns: annualizedReturns,
-        sharpeRatio: sharpeRatio,
-        volatility: volatility,
-        maxDrawdown: maxDrawdown,
-        maxDrawdownTime: maxDrawdownTime,
-        maxAssetsTime: maxAssetsTime,
-        maxDrawdownStartTime: maxDrawdownStartTime,
-        winningRate: winningRate
-    }
-}
-```
+全部账户都是国内期货或股票时按交易日计算，其它情况按自然日计算，两种算法如下：
+
+| | 期货、股票 | 加密货币 |
+| - | - | - |
+| 一年的天数 | 250个交易日，夜盘算下一个交易日，节假日不算 | 365个自然日 |
+| 无风险利率 | 4% | 3% |
+| 日收益率 | 当天收盘权益 ÷ 前一个交易日收盘权益 − 1 | 当天盈亏 ÷ 前一天收盘的权益 |
+| 年化 | (1 + 总收益率)^(250 ÷ 交易日数) − 1 | (1 + 总收益率)^(365 ÷ 天数) − 1 |
+| 年化波动率 | 日收益率的样本标准差 × √250 | 日收益率的样本标准差 × √365 |
+| 夏普 | (年化收益 − 4%) ÷ 年化波动率 | (日收益率均值 × 365 − 3%) ÷ 年化波动率 |
+| 索提诺 | 分子同夏普，分母只计低于平均收益率的日子 | 分子同夏普，分母只计低于无风险利率的日子 |
+| 盈亏比 | 总盈利 ÷ 总亏损 | 平均每次盈利 ÷ 平均每次亏损 |
+
+回撤按回测过程中的权益取样计算，两次取样之间的短暂波动不会计入。
 
 ## 策略入口函数
 
@@ -6067,9 +6072,105 @@ Returns:
 
 ## MCP 服务
 
-MCP（Model Context Protocol）服务是一个用于模型上下文管理的协议服务，提供统一的接口来管理和交换AI模型的上下文信息。该服务支持多种数据格式和通信协议，确保不同AI系统之间的互操作性和数据一致性。
+把优宽量化接入Claude Code、Codex、Cursor等AI编程助手（AI agent）后，可以直接用对话完成写策略、回测、创建和管理实盘、查看日志与收益。AI助手通过平台提供的MCP（Model Context Protocol）服务调用这些功能，用的是一把专门为它创建的API KEY，权限由你在授权时决定，随时可以修改或吊销。
 
-/upload/asset/17867c0f4f0bc9bf2d6fb.png
+### 一句话接入
+
+在AI助手里输入：
+
+```text
+读 https://www.youquant.com/agent/setup.zh-CN.md 然后接入优宽量化
+```
+
+AI助手会按这份说明完成以下步骤，你只需要在浏览器里点一次同意：
+
+1. AI助手向平台申请授权，然后给出一个授权链接（形如```https://www.youquant.com/agent/authorize?code=XXXX-XXXX```），链接10分钟内有效。
+2. 在已登录优宽量化的浏览器中打开链接，确认申请者名称和权限后点击同意。可以在页面上取消勾选不想给的权限。
+3. AI助手取得API KEY，写入自己的MCP配置并连接。之后就可以直接对它说「列出我的实盘」「给这个策略跑一次回测」。
+
+申请时AI助手会用「名字 @ 机器名」（例如```Claude Code @ MacBook```）作为这把API KEY的名称。同一个名称再次申请并同意时，旧的API KEY会被吊销、换成新的，重复接入不会累积多余的API KEY。
+
+### 权限
+
+| 权限 | 允许的操作 | 默认 |
+| - | - | - |
+| read | 查看策略、实盘、托管者、交易所账户列表与详情，读取日志、消息、账户概览（不含任何密钥） | 是 |
+| backtest | 发起、查询、停止回测，参数调优 | 是 |
+| write | 保存策略与版本、分组、告警开关，修改已停止实盘的配置 | 是 |
+| trade | 创建、启动、停止实盘，给实盘发送交互命令（会扣费并真实下单） | 是 |
+| danger | 删除策略、实盘、托管者，公开策略 | 否 |
+
+```danger```权限默认不授予，只有AI助手明确申请、并在授权页面勾选时才会获得。AI助手调用```[trade]```或```[danger]```类工具前，应当先向你确认。
+
+### 手动配置
+
+不能执行命令的客户端（例如Cherry Studio）可以手动配置：
+
+1. 在「账号设置 → API KEY」（```https://www.youquant.com/m/account#apikey```）创建API KEY，记下Access Key和Secret Key。
+2. 在客户端添加一个MCP服务，类型选Streamable HTTP：
+   - URL：```https://www.youquant.com/api/mcp/<Access Key>```
+   - 请求头：```Authorization: Bearer <Secret Key>```
+
+Secret Key只能放在请求头里，不能写进URL。各客户端的配置示例：
+
+```bash
+# Claude Code
+claude mcp add --transport http youquant "https://www.youquant.com/api/mcp/<Access Key>" \
+    --header "Authorization: Bearer <Secret Key>"
+```
+
+```json
+{
+    "mcpServers": {
+        "youquant": {
+            "url": "https://www.youquant.com/api/mcp/<Access Key>",
+            "headers": {"Authorization": "Bearer <Secret Key>"}
+        }
+    }
+}
+```
+
+上面的JSON用于Cursor（```~/.cursor/mcp.json```）等支持Streamable HTTP的客户端；Claude Desktop需要通过```npx mcp-remote```转接，见接入说明原文。
+
+### 安装skills（推荐）
+
+skills是给AI助手阅读的平台知识包：平台操作流程、完整的API文档、各编程语言的策略写法、回测和指标。装上之后AI助手写出的策略更准确。在终端执行：
+
+```bash
+npx skills add fmzquant/skills --global --yes -a claude-code
+```
+
+```-a```后面填你使用的AI助手名称（claude-code、codex、cursor、gemini-cli等）。也可以直接在GitHub阅读：```https://github.com/fmzquant/skills```。
+
+### 可用的工具
+
+连接后AI助手可以使用以下工具，完整说明以AI助手看到的工具列表为准：
+
+- ```read```：```ping```、```get_account_summary```、```list_exchanges```、```list_platforms```、```list_nodes```、```list_strategies```、```get_strategy```、```search_strategy```、```list_strategy_versions```、```get_strategy_version```、```list_robots```、```get_robot```、```get_robot_logs```、```get_robot_profit```、```get_robot_output```、```list_messages```、```list_groups```、```get_klines```、```get_app```、```read_app_file```、```revoke_my_key```
+- ```backtest```：```run_backtest```、```get_backtest```、```list_backtests```、```stop_backtest```、```tune_parameters```、```finish_tuning```
+- ```write```：```save_strategy```、```edit_strategy```、```save_strategy_version```、```delete_strategy_version```、```save_strategy_backtest```、```write_app_file```、```delete_app_file```、```upload_app_bundle```、```set_app_settings```、```update_robot```、```save_group```、```move_to_group```、```delete_group```、```set_robot_alert```、```set_node_alert```、```delete_messages```
+- ```trade```：```create_robot```、```start_robot```、```stop_robot```、```restart_robot```、```send_robot_command```，以及交易终端插件工具```plugin_*```（查询行情、下单等）
+- ```danger```：```delete_strategy```、```delete_robot```、```delete_node```、```publish_strategy```
+
+一个典型的流程：```list_platforms```和```list_nodes```了解账户里有哪些交易所账户和托管者；```save_strategy```保存新策略，改已有策略用```edit_strategy```只替换要改的几处；```run_backtest```和```get_backtest```回测，代码有错会在回测里报出；需要找更好的参数时用```tune_parameters```，它会检验参数是否只是碰巧，见`回测系统参数调优`；确认后```create_robot```创建实盘，再用```get_robot```、```get_robot_logs```观察运行情况。
+
+策略代码较大（超过约40KB）时，```get_strategy```默认只返回开头一段和总行数：AI助手先用```search_strategy```找到要看的位置，再用```get_strategy```的```from_line```、```to_line```只读那几行，需要整份时传```full: true```。历史版本也可以这样读：```get_strategy_version```支持同样的参数，```search_strategy```传```version_id```就在那个版本里搜索。
+
+### 安全与管理
+
+- 交易所的API KEY不经过AI助手：在网页的「交易所」页面添加，AI助手按编号选择。所有工具的返回结果里都不包含任何密钥。
+- 在```https://www.youquant.com/m/account#apikey```可以查看AI助手使用的API KEY，修改权限或锁定。权限除了填写上表的权限名，还可以填工具名，用```!工具名```排除某个工具。
+- 不再使用时，让AI助手调用```revoke_my_key```吊销它自己的API KEY，或在上面的页面中删除。
+- ```stop_robot```只停止实盘，不会平仓。
+- 第一次让AI助手创建实盘时，建议先回测，再用模拟盘或小额资金运行。
+
+### 常见问题
+
+- 提示没有在线托管者：创建实盘需要至少一个在线的托管者，见`托管者`。
+- 提示回测任务过多：同时运行的回测数量有上限，让AI助手先用```stop_backtest```停止不再需要的回测。
+- AI助手说没有某个工具，或者调用被拒绝：这把API KEY没有对应的权限，在API KEY页面修改权限后重新连接。
+
+同一把API KEY也可以用于`扩展API接口`，供脚本和定时任务调用；能用MCP的场景优先使用MCP。
 
 ## 交易终端
 
@@ -6210,33 +6311,6 @@ MCP（Model Context Protocol）服务是一个用于模型上下文管理的协�
 - 插件运行时间
   交易终端插件的最长运行时间为3分钟，超过3分钟将自动停止运行。
 
-## 数据探索
-
-优宽量化自研的**datadata**平台是一个量化金融数据平台，优宽量化交易平台[数据探索](https://www.youquant.com/m/database)模块已集成**datadata**平台的服务和功能。
-
-优宽量化用户无需重新注册**datadata**账号，即可开箱即用。使用户在多维度数据分析、挖掘、数据可视化、交易策略探索等方面更具优势。通过SQL查询分析海量数据，并借助可视化界面进行配置，生成适用于数据分析的多种图表并与团队分享，助您轻松掌握市场动态，精准把握投资机会！使用示例请参考：[数据探索模块专题文章](https://www.youquant.com/digest-topic/9505)。
-
-### 数据源
-
-DataData平台提供的数据源实时持续更新，提供多维度、多类型的数据支持。支持使用私有数据作为数据源，支持上传CSV格式文件，并可在「数据探索」页面预览数据。
-
-### 数据查询
-
-支持使用SQL语句查询数据，并可配置查询参数。支持以下数据导出格式：CSV文件、JSON文件。
-
-### 保存探索研究
-
-如需保存当前数据探索研究的内容，请点击右上角的「保存」按钮，将此SQL查询记录保存至当前优宽量化交易平台账户的「数据探索」资源列表中（资源列表按钮位于保存按钮左侧）。
-
-### 数据图形化
-
-分析和查询得出的数据除了可以使用表格形式展示外，还可以适配多种可视化组件，以更加丰富生动的方式展示数据。
-
-### 分享研究
-
-支持分享数据探索研究成果，支持以下形式：公开链接、嵌入代码（例如：在优宽量化交易平台社区帖子中嵌入）、嵌入网页、数据链接、预览图链接。
-数据探索模块的研究成果除了用于展示外，还可以通过创建的「数据链接」直接为策略提供数据，支持实盘和回测环境。
-
 ## 调试工具
 
 [调试工具](https://www.youquant.com/m/debug)页面提供了一个用于快速测试实盘代码的免费环境，目前仅支持```JavaScript```语言。
@@ -6344,17 +6418,40 @@ fn main() {
 
 优宽量化交易平台提供多种策略实盘展示方式。
 
-### 子账号
+### 实盘授权
 
-登录平台后，点击「控制中心」、「账号设置」跳转到优宽量化交易平台账户[管理页面](https://www.youquant.com/m/account)。点击「子账户组」可查看子账户创建页面，在**操作权限**控件中选择所创建子账号可访问的实盘，在**用户信息**控件中设置子账号的**用户名**和**子账号登录密码**。点击「创建子账户」按钮即可创建子账号。创建完成后，子账号将在当前页面显示，并可进行「修改」、「锁定/解锁」、「删除」等操作。
+把部分或全部实盘授权给别人查看或操作，对方用自己的账号登录，不需要你的账号和密码。
 
-  子账号仅拥有有限权限，只能查看**操作权限**设置中授权的实盘。对于已授权的实盘，子账号拥有修改参数、停止实盘、重启实盘的权限，但无法修改实盘配置的交易所对象。
+#### 授权给别人
 
-  ![子账号设置](https://www.youquant.com/upload/asset/176cd0145e51a65f51b20.png)
+1. 在[账号设置页面](https://www.youquant.com/m/account#access)打开「实盘授权」，点击「授权实盘」。
+2. 填写对方的用户名或邮箱，选择权限、实盘和到期时间。实盘可以指定几个，也可以选全部，全部包括以后新建的。
+3. 对方在同一页面接受后生效。
 
-  子账号的典型使用场景包括：
-  - 1、量化团队管理多个实盘策略时，便于统一登录和管理。
-  - 2、策略出租时，为用户提供实盘调试功能。
+授权可以随时修改或取消，取消后马上失效。对同一个人只能有一份授权，需要调整时修改它。
+
+#### 权限
+
+| 权限 | 可以做什么 |
+| - | - |
+| 查看 | 查看实盘的状态、日志和收益 |
+| 操作 | 除了查看，还可以启动、停止实盘，发送交互命令，查看和修改策略参数 |
+
+对方不能修改实盘的名称、策略版本、托管者和交易所，也不能删除实盘；看不到交易所的密钥。
+
+- 实盘费用仍从你的账户余额扣除。
+- 对方的操作会记在操作记录里，写明是谁做的。
+- 授权只在网页和App中有效，对方的API KEY和用它接入的AI助手不能访问这些实盘。
+- 需要先验证登录密码才能启动的实盘（例如在公用托管者上运行的），要由你自己启动。
+
+#### 接受别人的授权
+
+别人授权给你的实盘列在同一页面的「别人授权给我的」中，接受后可以在实盘列表里查看，也可以随时退出。
+
+#### 常见用途
+
+- 量化团队分工管理多个实盘。
+- 出租策略时，请策略作者协助调试实盘。
 
 ### 实盘围观
 
@@ -6413,6 +6510,10 @@ fn main() {
   在PINE语言/My语言策略所集成的「交易类库」参数中，可以开启交易日志推送，触发交易动作后将自动进行推送。
 
 消息推送存在频率限制，具体规则如下：在一个实盘的20秒周期内，仅保留并推送最后一条消息，其余消息将被过滤，不予推送。
+
+### 消息中心
+推送消息同时保存在[消息中心](https://www.youquant.com/m/msg)，和系统提醒、社区回复、工单进展放在一起，可以按类型查看、搜索、标为已读。
+不想再收到某个实盘的推送时，在它的消息上选择「不再提醒这个实盘」：以后的消息仍会存进消息中心并直接算作已读，不再发到手机和邮箱，WebHook照常发送。在「不再提醒的来源」里可以恢复。
 
 ## 实盘报错、异常退出的常见原因
 

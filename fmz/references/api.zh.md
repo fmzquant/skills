@@ -6824,7 +6824,7 @@ fn main() {
 
 ```condition```的```ConditionType```可取`ORDER_CONDITION_TYPE`中定义的OCO、TP、SL；`ORDER_CONDITION_TYPE_GENERIC`仅在查询结果中用于标识交易所特有的条件单（如追踪止损单），创建或修改条件单时不得使用该类型，传入该类型将报错并返回空值。所选类型要求的触发价格和执行价格均须传入且不得为0（OCO须提供全部四项，TP须提供止盈的两项，SL须提供止损的两项），否则将报错并返回空值；执行价格为-1表示触发后提交市价单。
 
-不支持条件单的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`、`Exchange`、`Web3`。在上述交易所调用条件单接口将报错并返回空值，各交易所的支持情况参见`能力矩阵`。
+不支持的交易所：`Bithumb`、`Bitstamp`、`Coinw`、`DigiFinex`、`Futures_DigiFinex`、`Gemini`、`HashKey`、`Korbit`、`LBank`、`MEXC`、`Upbit`、`WEEX`、`Zaif`、`Hyperliquid`、`Pendle`、`Uniswap`、`PancakeSwap`、`Aerodrome`、`Velodrome`、`KyberSwap`、`OneInch`、`Jupiter`、`OKX_DEX`、`Futures_Kalshi`、`Futures_Polymarket`、`Futures_PredictFun`、`Futures_Futu`、`Futures_IB`、`Exchange`、`Web3`。调用时报错并返回空值，所有交易所的对照见`能力矩阵`。
 
 模拟交易账户（添加交易所时将交易模式设为「模拟交易」）也支持条件单（预测市场除外），触发规则与回测系统相同：买入条件单在价格跌至触发价或更低时触发止盈、在价格涨至触发价或更高时触发止损，卖出条件单的触发方向相反；OCO仅执行最先满足触发条件的一侧，各条件单均以盘口中间价作为触发判断依据。触发后按对应的委托价提交普通限价单，委托价为-1时提交市价单。触发前不冻结资金，触发时按普通订单的规则检查余额和保证金，若下单请求被拒绝则将条件单标记为已取消并记录原因。通过`exchange.ModifyConditionOrder`修改条件单后，条件单Id保持不变。模拟交易的其他规则参见用户指南「平台基础 → 交易所 → 模拟交易」。
 

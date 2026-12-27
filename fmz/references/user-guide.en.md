@@ -357,7 +357,7 @@ The platform rents a server for you and deploys the docker on it automatically, 
 ###### Notes
 - The server is rented by the platform on your behalf and has limited system permissions, with no remote login. If you need third-party Python libraries that are not pre-installed, deploy on your own server instead (`Manual Deployment of Docker`).
 - Rented servers are billed separately from live robots.
-- "Redeploy" does not delete the robot logs and data files in the ```logs``` directory of the docker.
+- "Redeploy" also asks for your account password and stops the robots running on that server; it does not delete the robot logs and data files in the ```logs``` directory of the docker.
 
 ##### Manual Deployment of Docker
 
@@ -521,7 +521,7 @@ The robot's existing logs, profit and other data are then kept on the new machin
 
 #### Docker Monitor
 
-On the [docker management page](https://www.fmz.com/m/nodes), **Docker Monitor** can be enabled from the actions of the docker list or of the docker details. Once enabled, when the docker goes offline abnormally and when it comes back online, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email; never to the WebHook).
+On the [docker management page](https://www.fmz.com/m/nodes), **Docker Monitor** can be enabled from the actions of the docker list or of the docker details. Once enabled, when the docker goes offline abnormally and when it comes back online, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email, Telegram; never to the WebHook).
 
 ### Strategy Library
 
@@ -582,7 +582,7 @@ On the [Create Live Trading page](https://www.fmz.com/m/add-robot), select a str
 Live trading is billed by the hour. Your account must have sufficient balance to start a live trading instance. See `Live Trading Billing and Top-Ups`.
 
 #### Live Trading Monitoring
-On the [Live Trading Management page](https://www.fmz.com/m/robots), click “Monitor” in the Actions column to the right of a running live trading instance to enable monitoring. Once monitoring is enabled, if the instance exits for any reason other than manual intervention, the platform sends a notification according to your [Notification Settings](https://www.fmz.com/m/account#push) (via the app or email. WebHook notifications are excluded).
+On the [Live Trading Management page](https://www.fmz.com/m/robots), click “Monitor” in the Actions column to the right of a running live trading instance to enable monitoring. Once monitoring is enabled, if the instance exits for any reason other than manual intervention, the platform sends a notification according to your [Notification Settings](https://www.fmz.com/m/account#push) (via the app, email, or Telegram. WebHook notifications are excluded).
 
 #### Live Trading Database
 For example, for a live trading instance with ID ```123456```, the database file’s path relative to its Docker’s working directory is ```logs/storage/123456/123456.db3``` (```SQLite``` format). The database contains the following tables:
@@ -594,7 +594,7 @@ For example, for a live trading instance with ID ```123456```, the database file
 
 The same directory also contains the strategy process’s standard output log ```stdout.log``` and standard error log ```stderr.log```.
 
-You can use `Sub-Accounts` to authorize others to view and manage specific live trading instances.
+To let other people view or operate your live robots, use `Robot Access`.
 
 #### Grouping
 
@@ -617,13 +617,14 @@ Click the "Public" button of a robot in the robot list on the [Live Trading page
 
 #### Live Trading Message Push
 
-A live robot can push log lines as messages to the mobile app, email or a WebHook; enable the channels on the [push settings page](https://www.fmz.com/m/account#push).
+A live robot can push log lines as messages to the mobile app, email, Telegram or a WebHook; enable the channels on the [push settings page](https://www.fmz.com/m/account#push).
 
 ![Push Settings](https://www.fmz.com/upload/asset/2e4ad17706aa842c914ce.png)
 
 ##### Push channels
 - Mobile (App): when enabled, push messages are sent to the FMZ mobile app.
 - Email: verify your email address first; after that you receive push messages.
+- Telegram: bind Telegram in the push settings and enable it.
 - WebHook: enable it and set a push address such as ```http://abc.com/push.php?data={body}```; the format is described below.
 
 Alerts such as docker monitoring, robot monitoring and the balance alert are also sent according to the push settings, but never to the WebHook.
@@ -639,6 +640,10 @@ To send a ```POST``` request, write the push address as ```request URL||request 
 
 ##### Push limits
 The docker reports push messages with its heartbeat (about every 20 seconds), and several pushes in one cycle are merged into one; each account can push at most 50 messages per hour (a merged message counts as one), and the body of each push is at most 200 characters. The backtest system and the debugging tool do not push messages. See `Log` for the full rules.
+
+##### Message center
+Push messages are also kept in the [message center](https://www.fmz.com/m/msg), together with system alerts, community replies and ticket updates. You can view them by type, search them and mark them as read.
+To stop being notified by one robot, choose "Mute this robot" on one of its messages: later messages are still kept in the message center, marked as read, but are not sent to your phone or email; the WebHook is still called. "Muted sources" lists what is muted and lets you undo it.
 
 #### Common Causes of Live Trading Errors and Abnormal Exits
 
@@ -785,7 +790,7 @@ function main() {
 
 ### Account and Billing
 
-How live robots are billed, how to top up, and how to hand some live robots to other people with sub-accounts. Other account settings (push notifications, two-factor authentication, API keys, etc.) are on the [account settings page](https://www.fmz.com/m/account).
+How live robots are billed, how to top up, and how to let other people view or operate your live robots. Other account settings (push notifications, two-factor authentication, API keys, etc.) are on the [account settings page](https://www.fmz.com/m/account).
 
 #### Live Robot Billing and Top-up
 
@@ -799,7 +804,7 @@ Live robots are billed by the hour from your platform account balance; this page
 
 ##### Bills and balance alerts
 - The [billing page](https://www.fmz.com/m/billing) shows the balance, top-up records and every billing item.
-- Under [balance alert in account settings](https://www.fmz.com/m/account#alertthreshold), set an alert threshold: when the available balance drops below it, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email; at most once every 24 hours unless you top up or change the setting); 0 turns the alert off.
+- Under [balance alert in account settings](https://www.fmz.com/m/account#alertthreshold), set an alert threshold: when the available balance drops below it, the platform sends a notification according to the [push settings](https://www.fmz.com/m/account#push) (App, email, Telegram; at most once every 24 hours unless you top up or change the setting); 0 turns the alert off.
 
 ##### Top-up
 Choose the payment method and amount on the [billing page](https://www.fmz.com/m/billing). When topping up with ```USDT```, check carefully:
@@ -807,21 +812,40 @@ Choose the payment method and amount on the [billing page](https://www.fmz.com/m
 - The asset is ```USDT```.
 - The destination address is the one shown on the billing page.
 
-#### Sub-accounts
+#### Robot Access
 
-Lets other people view and operate some of your live robots without giving them the main account.
+Let other people view or operate some or all of your live robots. They sign in with their own accounts and never need your account or password.
 
-##### Create a sub-account
-On the [account settings page](https://www.fmz.com/m/account#shadowmember), open the sub-account tab, select the live robots the sub-account may access under operation permissions, enter its username and login password, and create it. Sub-accounts are listed on the same page, where you can edit, lock/unlock or delete them.
+##### Give access
 
-![Sub-account settings](https://www.fmz.com/upload/asset/2e46d725dbe6b471f1b33.png)
+1. On the [account settings page](https://www.fmz.com/m/account#access), open "Bot access" and click "Give access".
+2. Enter the person's username or email, and choose the permission, the robots and when the access expires. You can select certain robots or all of them; all includes robots created later.
+3. It takes effect once the person accepts it on the same page.
+
+You can change or remove the access at any time; removing it takes effect immediately. Each person can have only one access entry from you; edit it when something changes.
 
 ##### Permissions
-A sub-account sees only the live robots authorized to it. On those robots it can view logs and charts, change strategy parameters, send interactive commands, stop and restart; it cannot change the robot's docker, strategy, version, name, exchange objects or other configuration.
+
+| Permission | What it allows |
+| - | - |
+| View | See the status, logs and profit of the robot |
+| Operate | Also start and stop the robot, send interactive commands, and view and change the strategy parameters |
+
+The other person cannot change the robot's name, strategy version, docker or exchanges, cannot delete the robot, and never sees the exchange keys.
+
+- The cost of running the robots is still charged to your balance.
+- What the other person does is written to the activity log with their name.
+- Access works on the website and in the app only. The other person's API KEYs, and AI assistants connected with them, cannot reach these robots.
+- Robots that need a verified login password before they start (for example on a public docker) have to be started by you.
+
+##### Accept access from others
+
+Robots other people let you use are listed under "Access given to me" on the same page. After you accept, they appear in your robot list; you can leave at any time.
 
 ##### Typical uses
+
 - A quant team sharing the management of several live robots.
-- Letting the renter of a strategy help debug a live robot.
+- Asking the author of a rented strategy to help debug a live robot.
 
 ## Writing Strategies
 
@@ -1698,6 +1722,12 @@ L<=DISPBOTTOM,SPK;
 AUTOFILTER;
 ```
 
+##### What is supported
+
+- The editor checks the syntax while you type, marks undefined names and wrong statements, and lists all errors with their lines at once.
+- Lines, fills, sticks, text and icons (such as ```DRAWLINE```, ```FILLRGN```, ```STICKLINE```, ```DRAWTEXT``` and ```DRAWICON```) are drawn on the K-line chart of backtests and live robots.
+- Functions that need later bars (such as ```REFX```, ```BACKSET``` and ```ZIGZAG```) are not supported, because those bars do not exist yet when a strategy trades; using one gives an error that explains why.
+
 - [FMZ Quant MyLanguage Documentation](https://www.fmz.com/bbs-topic/2569)
 - [FMZ Quant MyLanguage--MyLanguage Trading Library Parameters](https://www.fmz.com/bbs-topic/5768)
 
@@ -1725,6 +1755,14 @@ else if direction > 0
     else if strategy.position_size > 0
         strategy.close_all()
 ```
+
+##### What is supported
+
+- Scripts run with version 5 syntax; write ```//@version=6``` to use the rules of version 6.
+- User types (type), enum, method, map and matrix, as well as ```request.security``` and ```request.security_lower_tf```.
+- ```line```, ```label```, ```box```, ```linefill```, ```polyline``` and ```table``` are drawn on the K-line chart of backtests and live robots.
+- ```import``` of libraries is not supported; copy the functions you need into the script.
+- The editor checks the syntax while you type and marks undefined names and wrong statements.
 
 - [PINE Script Documentation](https://www.fmz.com/bbs-topic/9315)
 
@@ -2009,7 +2047,7 @@ When a strategy version is saved, the frontend resources are saved with that ver
 
 #### Which Live Trading Instance the Frontend Connects To
 
-The frontend's backend is the author's **most recent live trading instance** running the strategy. The connection is established automatically after the live trading instance starts, so no connection code is needed. When no live trading instance is running, the page still opens normally but shows an offline status, and requests fail. For pure-page frontends that run entirely in the browser, you can select "No live trading required" in "Frontend Settings".
+The frontend's backend is the author's **most recent live trading instance** running the strategy. The connection is established automatically after the live trading instance starts, so no connection code is needed. When no live trading instance is running, the page still opens normally but shows an offline status, and requests fail. For pure-page frontends that run entirely in the browser, you can select "No live trading required" in "Frontend Settings" (AI tools connected via MCP can set it with ```set_app_settings```), so that the address works even when no live trading instance is running. A live trading instance that is already running must be restarted to connect or disconnect after this setting changes.
 
 Each live trading instance also has its own address, which only its owner can open. Use it to target a specific instance when the same strategy runs in several live trading instances.
 
@@ -2017,7 +2055,9 @@ A user who rents a strategy with a frontend gets a dedicated frontend address, w
 
 #### Access Permissions
 
-By default, only the author can open the frontend. After "Publish to App Square" is enabled in "Frontend Settings" (you can choose tags and add a one-line description), anyone can use the frontend through its address (no login required), and the frontend also appears in the App Square. Whether the frontend is public is independent of whether the strategy or the live trading instance is public.
+By default, only the author can open the frontend. After "Publish to App Square" is enabled in "Frontend Settings", anyone can use the frontend through its address (no login required), and the frontend also appears in the App Square. Only the author can enable "Publish to App Square", on the website; the tags (up to 3) and the one-line description (up to 160 characters) shown in the App Square can be changed in "Frontend Settings" or set by AI tools with ```set_app_settings```. Whether the frontend is public is independent of whether the strategy or the live trading instance is public.
+
+A frontend that needs a live trading instance appears in the App Square only while the author has a live trading instance of the strategy queued or running; a frontend set to "No live trading required" stays in the App Square once published.
 
 #### Security: The Strategy Must Verify Identity
 
@@ -3330,148 +3370,132 @@ function main() {
 
 ### Reading Backtest Results
 
-When a backtest finishes, the backtest page shows the profit curve, statistics, status information, logs and account information.
+When a backtest finishes, the backtest page shows the account information, the price chart, status information, the performance overview, the profit curve, charts drawn by the strategy and the logs, whichever of them exist.
 
-#### Profit curve
+#### Performance overview
 
-When the strategy calls ```LogProfit()``` (`LogProfit`), the profit curve consists of the recorded values and the statistics below are computed from that series. When it never calls ```LogProfit()```, the backtest page computes profit and loss from the account snapshots recorded by the engine and draws the curve and computes the statistics from them (using the first exchange account).
+The engine computes it from the equity of the simulated accounts; the strategy does not have to call ```LogProfit()```. It contains the statistics and a chart of the cumulative return, drawdown and position, compared with simply holding. Backtests that span several months also show monthly returns, and those with several symbols the profit of each symbol.
 
-The ```profit``` and ```max_drawdown``` returned by the MCP tool ```get_backtest``` come from the values recorded with ```LogProfit()```; ```max_drawdown``` is the largest peak-to-trough fall of that series (an absolute amount, not a ratio). When the strategy has no profit records, ```profit``` is the profit computed by the engine and ```max_drawdown``` is not returned.
-
-#### Statistics
-
-The statistics are computed from the profit series ```profits``` (each element ```[timestamp, profit]```) and the initial assets ```totalAssets``` with the algorithm below:
+With several exchange accounts, the first page is the total of all accounts and each account has a page of its own after it. The statistics are for the total; accounts in different currencies are converted at the market price of the time.
 
 | Metric | Meaning |
 | - | - |
-| Return (totalReturns) | Last profit value ÷ initial assets. |
-| Annualized return (annualizedReturns) | Return × one year (yearDays days) ÷ backtest duration, scaled linearly. |
-| Max drawdown (maxDrawdown) | The largest fractional drop of assets (initial assets + profit) from their previous peak. |
-| Win rate (winningRate) | Share of points in the profit series higher than the previous point (the first point is compared with 0). |
-| Volatility (volatility) | Population standard deviation of each day's profit ÷ initial assets, annualized by multiplying by yearDays. |
-| Sharpe ratio (sharpeRatio) | (Annualized return − risk-free rate 3%) ÷ volatility; 0 when volatility is 0. |
+| Return | Final equity over the starting funds. |
+| Annualized | Return compounded to one year; not given for backtests under 30 days. |
+| Volatility | Standard deviation of daily returns, scaled to a year. |
+| Sharpe | Annualized excess return ÷ volatility; higher is better. |
+| Sortino | Like Sharpe, but counts only downward moves. |
+| Calmar | Annualized return ÷ max drawdown. |
+| Max drawdown | The largest fall of the equity from a previous high. |
+| Longest drawdown | The longest time, in days, that the equity stayed below a previous high. |
+| Win rate | Closing trades that made money ÷ all closing trades. |
+| Profit/loss ratio | Winning closing trades compared with losing ones; see the table below. |
+| Trades | Filled orders, both opening and closing. |
+| Closing trades | Fills that closed a position. |
 
-- Max drawdown: maxDrawdownStartTime is the time of the asset peak before the drawdown, maxDrawdownTime the time of the deepest point.
-- Win rate: it counts profit records, not individual trades.
-- Volatility: the backtest period is cut into days to compute daily profit; days without profit records count as 0.
-- yearDays is the number of days per year used for annualization, fixed at 365. Daily returns are annualized by multiplying by yearDays rather than the usual √yearDays, so this Sharpe ratio should not be compared directly with values from other platforms.
+The win rate and the profit/loss ratio are after fees and funding. A metric that cannot be computed (such as the win rate when nothing was closed) is shown as "—".
 
-Algorithm source:
+#### How the metrics are computed
 
-```javascript
-function returnAnalyze(totalAssets, profits, ts, te, period, yearDays) {
-    // always by day
-    period = 86400000
-    if (profits.length == 0) {
-        return null
-    }
-    var freeProfit = 0.03   // risk-free rate
-    var yearRange = yearDays * 86400000
-    var totalReturns = profits[profits.length - 1][1] / totalAssets
-    var annualizedReturns = (totalReturns * yearRange) / (te - ts)
+When all accounts are Chinese futures or stocks, trading days are counted; otherwise calendar days:
 
-    // MaxDrawDown
-    var maxDrawdown = 0
-    var maxAssets = totalAssets
-    var maxAssetsTime = 0
-    var maxDrawdownTime = 0
-    var maxDrawdownStartTime = 0
-    var winningRate = 0
-    var winningResult = 0
-    for (var i = 0; i < profits.length; i++) {
-        if (i == 0) {
-            if (profits[i][1] > 0) {
-                winningResult++
-            }
-        } else {
-            if (profits[i][1] > profits[i - 1][1]) {
-                winningResult++
-            }
-        }
-        if ((profits[i][1] + totalAssets) > maxAssets) {
-            maxAssets = profits[i][1] + totalAssets
-            maxAssetsTime = profits[i][0]
-        }
-        if (maxAssets > 0) {
-            var drawDown = 1 - (profits[i][1] + totalAssets) / maxAssets
-            if (drawDown > maxDrawdown) {
-                maxDrawdown = drawDown
-                maxDrawdownTime = profits[i][0]
-                maxDrawdownStartTime = maxAssetsTime
-            }
-        }
-    }
-    if (profits.length > 0) {
-        winningRate = winningResult / profits.length
-    }
-    // trim profits
-    var i = 0
-    var datas = []
-    var sum = 0
-    var preProfit = 0
-    var perRatio = 0
-    var rangeEnd = te
-    if ((te - ts) % period > 0) {
-        rangeEnd = (parseInt(te / period) + 1) * period
-    }
-    for (var n = ts; n < rangeEnd; n += period) {
-        var dayProfit = 0.0
-        var cut = n + period
-        while (i < profits.length && profits[i][0] < cut) {
-            dayProfit += (profits[i][1] - preProfit)
-            preProfit = profits[i][1]
-            i++
-        }
-        perRatio = ((dayProfit / totalAssets) * yearRange) / period
-        sum += perRatio
-        datas.push(perRatio)
-    }
+| | Crypto | Futures, stocks |
+| - | - | - |
+| Days in a year | 365 calendar days | 250 trading days; a night session belongs to the next trading day, holidays are not counted |
+| Risk-free rate | 3% | 4% |
+| Daily return | Profit of the day ÷ closing equity of the day before | Closing equity ÷ closing equity of the previous trading day − 1 |
+| Annualized | (1 + total return)^(365 ÷ days) − 1 | (1 + total return)^(250 ÷ trading days) − 1 |
+| Volatility | Sample standard deviation of daily returns × √365 | Sample standard deviation of daily returns × √250 |
+| Sharpe | (mean daily return × 365 − 3%) ÷ volatility | (annualized return − 4%) ÷ volatility |
+| Sortino | Same numerator; the denominator counts only days below the risk-free rate | Same numerator; the denominator counts only days below the average return |
+| Profit/loss ratio | Average win ÷ average loss | Total won ÷ total lost |
 
-    var sharpeRatio = 0
-    var volatility = 0
-    if (datas.length > 0) {
-        var avg = sum / datas.length;
-        var std = 0;
-        for (i = 0; i < datas.length; i++) {
-            std += Math.pow(datas[i] - avg, 2);
-        }
-        volatility = Math.sqrt(std / datas.length);
-        if (volatility !== 0) {
-            sharpeRatio = (annualizedReturns - freeProfit) / volatility
-        }
-    }
+The drawdown is computed from samples of the equity taken during the backtest; a brief move between two samples is not counted.
 
-    return {
-        totalAssets: totalAssets,
-        yearDays: yearDays,
-        totalReturns: totalReturns,
-        annualizedReturns: annualizedReturns,
-        sharpeRatio: sharpeRatio,
-        volatility: volatility,
-        maxDrawdown: maxDrawdown,
-        maxDrawdownTime: maxDrawdownTime,
-        maxAssetsTime: maxAssetsTime,
-        maxDrawdownStartTime: maxDrawdownStartTime,
-        winningRate: winningRate
-    }
-}
-```
+#### Profit curve
+
+When the strategy calls ```LogProfit()``` (`LogProfit`), a profit curve made of those values is shown as well. It does not affect the statistics above.
+
+#### Reading results through MCP
+
+In the result of ```get_backtest```, ```pnl``` is the profit and loss at the end (open positions included), ```max_drawdown``` the largest peak-to-trough fall of the profit curve as an amount, and ```max_drawdown_ratio``` the max drawdown as a ratio. ```sharpe```, ```sortino```, ```calmar```, ```win_rate```, ```profit_loss_ratio``` and the others are the metrics shown on the page; those that cannot be computed are left out. When the strategy calls ```LogProfit()```, its last value is in ```logged_profit```.
 
 #### Downloading data
 
 - Status bar data: after the backtest finishes, click "Download Table" at the top right of the "Status" panel to download the final status bar data as a CSV file.
 - Log data: click "Download Table" at the top right of the "Logs" panel to download the backtest logs as a CSV file.
 
-### Parameter Optimization
+### Parameter Tuning
 
-Generates several parameter sets from the ranges you configure and backtests each of them. In the strategy parameter section of the "Backtest" tab, tick the **Optimize** option to the right of a parameter to show its settings:
+Let the backtest system try many parameter sets for you, find a steady one, and check whether it is just luck.
 
-- Min: the starting value of the parameter.
-- Max: the largest value the parameter is increased to.
-- Step: the increment.
-- Concurrent threads: how many backtests run at the same time during optimization. This option only takes effect for backtests that run in the browser: JavaScript, PINE and MyLanguage strategies, and Python and Rust strategies with the "Local" backtest node; otherwise backtests run one at a time. Parameters of referenced templates can be selected for optimization too and are included in the combinations.
+#### Steps
 
-The system generates parameter combinations from ```Min```, ```Max``` and ```Step``` and backtests every combination once. Only **number** parameters can be optimized.
+1. Set the time range, trading pair and so on in the "Backtest" tab, and run one normal backtest first to make sure the strategy works and trades.
+2. In the strategy parameter section, click the icon to the left of a parameter to select it for tuning; its range settings appear below it. Number, boolean and drop-down parameters can be tuned, including those of referenced templates.
+   - Number: fill in the minimum, the maximum and the step. The step can be a decimal; in Auto mode it can be left empty.
+   - Boolean: both values are tried.
+   - Drop-down: select at least two options.
+3. Choose a mode (Auto or Parameter sweep) and click "Start tuning".
+
+Tune only a few parameters at a time. With more than 5 it is easy to end up with a result that only looks good on this stretch of history; the page warns you.
+
+#### The two modes
+
+| | Auto | Parameter sweep |
+| - | - | - |
+| How it tries | Picks sets within the ranges and gradually focuses on the areas that do well | Backtests every combination once |
+| Result | Recommended parameters, a stable range and the outcome of the checks | A ranking by the metric you choose, no checks |
+| Limits | At least 30 days of backtest time, a year or more is better | At most 100000 combinations |
+
+The winner of a sweep only did best on this stretch of history; that says nothing about later. Use Auto to judge whether parameters are worth using.
+
+#### Settings of Auto mode
+
+- What matters most: how sets are compared: Steady (Sharpe), Small losses (Sortino), Low drawdown (Calmar), or Return and drawdown. Sets that are good in every part of history rank above those that are very good in only one.
+- Sets to try, at most: one backtest per set. Left empty, it is 100 per parameter, between 200 and 400 in total. The more you try, the easier it is to pick a lucky one.
+- Parameter rules: how two number parameters must compare, for example the fast line below the slow line, optionally with a minimum difference. Combinations that break a rule are skipped. Rules work in a sweep too.
+- Advanced:
+  - Drawdown at most, Closed trades at least: sets that do not meet them are dropped. With few closed trades the result is mostly chance.
+  - History kept for checking: the last part of history is kept out of the search and used only to check, 25% by default.
+  - Stricter check: searches again in each part of history and checks on the next. This is closest to live use, but several times slower.
+  - Search method: automatic by default; even sampling, Bayesian or genetic can be chosen.
+
+While it runs, "Skip to checks" stops trying new sets and checks what has run; you can also stop it and keep the results so far.
+
+#### Reading the result
+
+Auto mode ends with one of three conclusions:
+
+- Checks passed: all checks passed, but live profit is not promised.
+- Use with care: some checks were not fully met; try it on a paper account first.
+- Not recommended: some checks failed, and the result is unlikely to last.
+
+The checks are listed below the conclusion:
+
+| Check | What it looks at |
+| - | - |
+| Steady profit | Whether the return and the steady score are both above 0. The steady score combines all parts of history; the smaller the swings, the higher it is |
+| Profits on unseen history | Whether the result holds on the history kept for checking |
+| Profits in the next stretch | Whether parameters picked on earlier history make money in the next part |
+| Not just luck | How sure it is that the strategy really makes money |
+| Small changes are fine | Whether the result holds when the parameters move a little |
+| Profits at higher cost | Whether it still makes money with double fees, more slippage and slower fills |
+
+Items marked "for reference" (such as PBO and DSR) and the hints about history length and the number of parameters help you judge; PBO and DSR do not affect the conclusion.
+
+The result also shows the stable range of the recommended parameters, their cumulative return, the parameter landscape, which parameter matters most, and a table of all combinations (downloadable). On the landscape, a broad high area is more reliable than a single spike.
+
+"Use these parameters" fills the recommended values into the strategy parameters above; "Run a full backtest" backtests them normally so that you can see the full result.
+
+#### Where it runs
+
+JavaScript, PINE, MyLanguage and Workflow strategies run in the browser. Python and Rust strategies run in the browser (local), in the cloud or on your own docker, depending on the backtest node you choose. Strategies whose source is hidden run only in the cloud.
+
+- In the browser: keep the page open. You can set how many sets run at the same time, up to the number of CPU cores; lower it if the computer slows down.
+- In the cloud or on a docker: you can close the page and come back within an hour. The cloud limits the number of sets; beyond it, reduce the sets or run in the browser.
+
+AI assistants can tune too: once connected to the platform they use the ```tune_parameters``` tool, see `AI Integration`.
 
 ### Custom Data Source
 
@@ -5466,20 +5490,6 @@ function main() {
 
 See also: `Web3`, `exchange.IO`
 
-## Data and Research
-
-Query financial data with SQL and turn the results into charts.
-
-### Data Explorer
-
-**datadata**, developed by FMZ Quant, is a quantitative financial data platform. The [Data Explorer](https://www.fmz.com/m/database) module of FMZ integrates its services and features, and FMZ users can use it without registering a separate **datadata** account. Analyze large amounts of data with SQL, build various charts through a visual interface and share them with your team. For examples, see the [Data Explorer articles](https://www.fmz.com/digest-topic/10370).
-
-- Data sources: the data sources provided by datadata are updated continuously in real time and cover many kinds of data; you can also upload CSV files as private data sources and preview them on the Data Explorer page.
-- Queries: query data with SQL, with query parameters; results can be downloaded as CSV or JSON files.
-- Saving research: click "Save" at the top right to save the current SQL query to the resource list of your Data Explorer (the resource list button is to the left of "Save").
-- Visualization: query results can be shown as tables or with various visualization components.
-- Sharing research: as a public link, embed code (e.g. in a community post), an embedded web page, a data link or a preview image link. A "data link" also feeds the data straight to strategies, in both backtests and live robots.
-
 ## Extended API Interface
 
 The platform's HTTP interface (```https://www.fmz.com/api/v1```) for scripts, scheduled jobs and other programs: query the account, dockers, strategies and robots, create, restart and stop robots, send interactive commands to robots, and so on.
@@ -5513,7 +5523,7 @@ The assistant names the key "name @ machine" (for example ```Claude Code @ MacBo
 | Permission | Allows | Default |
 | - | - | - |
 | read | Lists and details of strategies, robots, dockers and exchange accounts; logs, messages, account summary (no secrets) | Yes |
-| backtest | Start, query and stop backtests | Yes |
+| backtest | Start, query and stop backtests, tune parameters | Yes |
 | write | Save strategies and versions, groups, alert switches; change the configuration of stopped live trading | Yes |
 | trade | Create, start and stop live trading, send interactive commands (costs balance and places real orders) | Yes |
 | danger | Delete strategies, live trading and nodes; publish strategies | No |
@@ -5564,13 +5574,13 @@ Put your assistant's name after ```-a``` (claude-code, codex, cursor, gemini-cli
 
 Once connected the assistant can use the tools below; the list the assistant sees is authoritative:
 
-- ```read```: ```ping```, ```get_account_summary```, ```list_exchanges```, ```list_platforms```, ```list_nodes```, ```list_strategies```, ```get_strategy```, ```search_strategy```, ```list_strategy_versions```, ```get_strategy_version```, ```list_robots```, ```get_robot```, ```get_robot_logs```, ```get_robot_profit```, ```get_robot_output```, ```list_messages```, ```list_groups```, ```get_app```, ```read_app_file```, ```revoke_my_key```
-- ```backtest```: ```run_backtest```, ```get_backtest```, ```list_backtests```, ```stop_backtest```
-- ```write```: ```save_strategy```, ```edit_strategy```, ```save_strategy_version```, ```delete_strategy_version```, ```write_app_file```, ```delete_app_file```, ```upload_app_bundle```, ```set_app_settings```, ```update_robot```, ```save_group```, ```move_to_group```, ```delete_group```, ```set_robot_alert```, ```set_node_alert```, ```delete_messages```
+- ```read```: ```ping```, ```get_account_summary```, ```list_exchanges```, ```list_platforms```, ```list_nodes```, ```list_strategies```, ```get_strategy```, ```search_strategy```, ```list_strategy_versions```, ```get_strategy_version```, ```list_robots```, ```get_robot```, ```get_robot_logs```, ```get_robot_profit```, ```get_robot_output```, ```list_messages```, ```list_groups```, ```get_klines```, ```get_app```, ```read_app_file```, ```revoke_my_key```
+- ```backtest```: ```run_backtest```, ```get_backtest```, ```list_backtests```, ```stop_backtest```, ```tune_parameters```, ```finish_tuning```
+- ```write```: ```save_strategy```, ```edit_strategy```, ```save_strategy_version```, ```delete_strategy_version```, ```save_strategy_backtest```, ```write_app_file```, ```delete_app_file```, ```upload_app_bundle```, ```set_app_settings```, ```update_robot```, ```save_group```, ```move_to_group```, ```delete_group```, ```set_robot_alert```, ```set_node_alert```, ```delete_messages```
 - ```trade```: ```create_robot```, ```start_robot```, ```stop_robot```, ```restart_robot```, ```send_robot_command```, and the trading terminal plugin tools ```plugin_*``` (market data, orders, ...)
 - ```danger```: ```delete_strategy```, ```delete_robot```, ```delete_node```, ```publish_strategy```
 
-A typical session: ```list_platforms``` and ```list_nodes``` to see which exchange accounts and nodes the account has; ```save_strategy``` to save a new strategy, and ```edit_strategy``` to replace just the parts of an existing one that change; ```run_backtest``` and ```get_backtest``` to backtest, which also reports any error in the code; then ```create_robot``` to go live and ```get_robot``` / ```get_robot_logs``` to watch it.
+A typical session: ```list_platforms``` and ```list_nodes``` to see which exchange accounts and nodes the account has; ```save_strategy``` to save a new strategy, and ```edit_strategy``` to replace just the parts of an existing one that change; ```run_backtest``` and ```get_backtest``` to backtest, which also reports any error in the code; ```tune_parameters``` to look for better parameter values, checked for luck (see `Parameter Tuning`); then ```create_robot``` to go live and ```get_robot``` / ```get_robot_logs``` to watch it.
 
 When a strategy's code is large (over about 40 KB), ```get_strategy``` returns only its first part and the line count by default: the assistant finds the place with ```search_strategy```, then reads just those lines with ```from_line``` and ```to_line``` of ```get_strategy```; ```full: true``` returns the whole source. Saved versions are read the same way: ```get_strategy_version``` takes the same parameters, and ```search_strategy``` with ```version_id``` searches that version.
 

@@ -9,7 +9,7 @@ The backtest engine is one native program, compiled to WebAssembly for in-browse
 Two ways to run a backtest, same engine core and the same history data:
 
 - **Cloud** — `run_backtest` / `get_backtest` through MCP. Any language, templates and class libraries attached automatically, the result is also visible on the website. Costs an account concurrency slot and a round trip of tens of seconds to minutes. Everything below describes this path.
-- **Local** — the open-source engine installed on the machine the agent runs on (`pip install` of `fmzquant/backtest_python`). JavaScript/Python strategies only, no templates, but a two-week run finishes in well under a second and there is no slot to wait for. Use it for the write–run–fix loop and parameter sweeps, then confirm once on the cloud. Details, install and result format: `references/backtest-local.md`.
+- **Local** — the open-source engine installed on the machine the agent runs on (`pip install` of `fmzquant/backtest_python`). JavaScript/Python strategies only, no templates, but a two-week run finishes in well under a second and there is no slot to wait for. Use it for the write–run–fix loop, then confirm once on the cloud. For choosing parameter values use `tune_parameters` (section 7), which also checks them for overfitting. Details, install and result format: `references/backtest-local.md`.
 
 ## 1. How a cloud backtest runs (MCP)
 
@@ -77,7 +77,7 @@ The open-source local engines (`backtest_python`: `VCtx(__doc__)`, `backtest_jav
 - Pair is `BASE_QUOTE`, upper case (`BTC_USDT`). The MCP tool uppercases it and, if there is no `_`, appends `_USD`.
 - Crypto futures: the pair is the **margin pair** (`BTC_USDT` for USDT-margined, `BTC_USD` for coin-margined). The contract is chosen in the strategy with `exchange.SetContractType("swap" | "this_week" | "next_week" | "quarter" | "next_quarter")`, or by passing a full symbol such as `BTC_USDT.swap` to `GetRecords/GetTicker`. Until a contract is set, the engine raises `symbol BTC_USDT not set contract on Futures_Binance`. Do not put `.swap` into the MCP `pair` (it is split on `_`).
 - Futu (`Futures_Futu`) supports daily data only, with `currency: "STOCK"` and `exchange.SetContractType("TLSA.US")`-style codes.
-- The history data server is chosen by the platform (the cloud nodes reach it through the cluster's own proxy); you never set it. No data for the pair in the date range -> the task ends with a symbol-not-found error (see section 7).
+- The history data server is chosen by the platform (the cloud nodes reach it through the cluster's own proxy); you never set it. No data for the pair in the date range -> the task ends with a symbol-not-found error (see section 8).
 
 ## 4. The simulation model (what the engine does)
 
@@ -107,7 +107,10 @@ The open-source local engines (`backtest_python`: `VCtx(__doc__)`, `backtest_jav
 | `pnl` | profit and loss of the accounts at the end, open positions included |
 | `max_drawdown` | largest peak-to-trough drop of `pnl`, absolute, same unit |
 | `pnl_curve` | `pnl` over the run, evenly spaced samples |
-| `total_return`, `annualized_return`, `max_drawdown_ratio`, `volatility`, `sharpe`, `win_rate` | ratios (0.1 = 10%); absent when the account starts with coins |
+| `total_return`, `max_drawdown_ratio`, `volatility`, `sharpe`, `sortino` | ratios (0.1 = 10%) over all accounts together |
+| `annualized_return`, `calmar` | compounded to a year; absent when the run is shorter than 30 days |
+| `win_rate`, `profit_loss_ratio` | over the closing trades, net of fees |
+| `year_days` | how the ratios are counted. `365`: crypto, calendar days, 3% risk-free, `profit_loss_ratio` = average win / average loss. `250`: only futures and stock accounts, trading days, 4% risk-free, `profit_loss_ratio` = total won / total lost. Do not compare a Sharpe of one kind with the other |
 | `orders` | orders the exchange **accepted**, filled or not, whether placed with `exchange.*` or `ctx.order`. What filled is in `final_accounts` (`Symbols[..].TradeStatus`: `BuyDealAmount`, `SellDealAmount`) |
 | `errors`, `error_lines` | number of error log lines, and the first distinct ones |
 | `exception` | the uncaught exception that ended the run, if any |
@@ -120,9 +123,38 @@ The open-source local engines (`backtest_python`: `VCtx(__doc__)`, `backtest_jav
 
 Workflow: start with `detail=summary`; if `errors > 0` read `error_lines`; if the logic is suspect use `detail=logs`; use `full` only when you need the raw curve or snapshots.
 
-The accounts are sampled at an interval that depends on the length of the run: up to 2 hours, every minute; up to 2 days, every 5 minutes; under 30 days, every hour; longer, once a day. Drawdown, volatility and Sharpe see only those samples, so a spike between two of them is missed: for a strategy that trades within minutes, test short ranges (2 days or less) or record equity in the strategy with `LogProfit`.
+The accounts are sampled at an interval that depends on the length of the run: up to 2 hours, every minute; up to 2 days, every 5 minutes; under 30 days, every hour; longer, once a day. `pnl_curve` and `final_accounts` use those samples; the ratios also read the accounts every hour in the daily case. A spike between two samples is missed: for a strategy that trades within minutes, test short ranges (2 days or less) or record equity in the strategy with `LogProfit`.
 
-## 7. Common failures and what they mean
+A ratio that cannot be computed (no trades, too few days, no losing trade) is absent; that is not a zero.
+
+To show a finished run on the strategy's page, call `save_strategy_backtest` (`strategy_id`, `task_id`) within 5 minutes of the last `get_backtest` and before `stop_backtest`. It replaces the one shown there, and on a public strategy everybody sees it, losses included: tell the user the result first.
+
+## 7. Tuning parameters (`tune_parameters`)
+
+Runs the strategy many times with different values and says which are worth using. It takes the same `strategy_id` or `source` + `language`, `begin`, `end`, `period`, `exchanges`, `args`, `slippage` and `net_delay` as `run_backtest`. Run one normal backtest first: a strategy that fails or never trades would fail hundreds of times.
+
+| Param | Meaning |
+|---|---|
+| `params` | `[{name, min, max, step}]`: numbers need `min` and `max` (and a `step` in mode sweep when not whole); booleans need nothing; choices and text need `values`; `template` when the parameter belongs to a template. Tune few of them, 5 at most: the more there are, the easier it is to overfit |
+| `rules` | how two parameters must compare: `[{"left":"Fast","op":"<","right":"Slow","gap":5}]`. Combinations that break a rule are never run |
+| `mode` | `auto` (default) searches, prefers a stable region over a lucky peak, then checks the values on history the search never saw and with higher costs. Needs 30 days, works best with a year or more. `sweep` runs every combination and ranks them on the whole history, with no check |
+| `goal` (auto) | `robust_sharpe` (default), `robust_sortino`, `robust_calmar`, `pareto` (return against drawdown) |
+| `sort_by` (sweep) | `return` (default), `annual`, `sharpe`, `sortino`, `calmar`, `max_drawdown`, `win_rate`, `profit_loss_ratio` |
+| `max_drawdown`, `min_closes` | leave out combinations with a larger drawdown (percent) or fewer closing trades |
+| `trials` (auto) | how many combinations to try; 200 to 400 when omitted |
+| `walk_forward` (auto) | also tune again on three rolling windows and test each on what follows: the closest to live use, about 2.5 times as many runs |
+
+It returns `task_id`; poll with `get_backtest` (`wait` up to 60). While it runs you get `progress`, `stage`, `remaining_ms` and the best so far in `top`; at the end:
+
+- `recommended`: `params`, `stable_ranges` (values around them that do about as well), `stats`, and a `warning` when they are an isolated spike.
+- `verdict` and `checks` (auto): no clear sign of overfitting, doubtful, or not recommended, with the checks behind it. Checks with status `info` (`pbo`, `dsr`, `length`, `params`) are background and do not decide it.
+- `not_counted`, `first_error`: how many combinations failed or were left out, and why. Read them when `top` is empty.
+
+`finish_tuning` ends the search early and goes on to the checks; `stop_backtest` discards the task. It holds one backtest slot and is kept for an hour after the last `get_backtest`.
+
+Report the verdict honestly: "not recommended" means do not use the values, and the winner of a sweep only did best on that stretch of history. Do not tune again and again on the same history until a run passes. Afterwards run one normal backtest with the chosen `args`, so the user can see the full result.
+
+## 8. Common failures and what they mean
 
 | Message | Cause / fix |
 |---|---|
@@ -141,9 +173,9 @@ The accounts are sampled at an interval that depends on the length of the run: u
 | `orders` > 0 but no position and `pnl` 0 | orders were accepted and never filled: the limit price was not touched |
 | `data columns length mismatch` | custom feeder returned rows that do not match its `schema` |
 
-## 8. Website-only features (for completeness)
+## 9. Website-only features (for completeness)
 
 - **Real-tick mode** (`mode: 1`): per-second recorded ticks with depth (1-20 levels) and optional trade prints; up to 50 MB of data per run, so shorten the range or lower depth/disable trades. `GetDepth`/`GetTrades` return real data there.
-- **Parameter optimisation**: min/max/step on numeric parameters, run as a grid; concurrency only for JavaScript/Pine/My language.
+- **Tuning in the browser**: the same tuning as `tune_parameters` (section 7), run in the page, with charts of the parameter landscape; no cloud slot, but the page has to stay open.
 - **Local engines**: `backtest_python` and `backtest_javascript` on GitHub, driven by the same header; the run ends with an `EOF` exception you catch to print results.
-- The result page's CSV downloads (status table, log table) and the Sharpe algorithm are described in the platform user guide ("Backtesting System").
+- What every metric on the result page means is described in the platform user guide ("Backtesting System").

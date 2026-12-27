@@ -33,7 +33,7 @@ The assistant names the key "name @ machine" (for example ```Claude Code @ MacBo
 | Permission | Allows | Default |
 | - | - | - |
 | read | Lists and details of strategies, robots, dockers and exchange accounts; logs, messages, account summary (no secrets) | Yes |
-| backtest | Start, query and stop backtests | Yes |
+| backtest | Start, query and stop backtests, tune parameters | Yes |
 | write | Save strategies and versions, groups, alert switches; change the configuration of stopped live trading | Yes |
 | trade | Create, start and stop live trading, send interactive commands (costs balance and places real orders) | Yes |
 | danger | Delete strategies, live trading and nodes; publish strategies | No |
@@ -84,13 +84,13 @@ Put your assistant's name after ```-a``` (claude-code, codex, cursor, gemini-cli
 
 Once connected the assistant can use the tools below; the list the assistant sees is authoritative:
 
-- ```read```: ```ping```, ```get_account_summary```, ```list_exchanges```, ```list_platforms```, ```list_nodes```, ```list_strategies```, ```get_strategy```, ```search_strategy```, ```list_strategy_versions```, ```get_strategy_version```, ```list_robots```, ```get_robot```, ```get_robot_logs```, ```get_robot_profit```, ```get_robot_output```, ```list_messages```, ```list_groups```, ```get_app```, ```read_app_file```, ```revoke_my_key```
-- ```backtest```: ```run_backtest```, ```get_backtest```, ```list_backtests```, ```stop_backtest```
-- ```write```: ```save_strategy```, ```edit_strategy```, ```save_strategy_version```, ```delete_strategy_version```, ```write_app_file```, ```delete_app_file```, ```upload_app_bundle```, ```set_app_settings```, ```update_robot```, ```save_group```, ```move_to_group```, ```delete_group```, ```set_robot_alert```, ```set_node_alert```, ```delete_messages```
+- ```read```: ```ping```, ```get_account_summary```, ```list_exchanges```, ```list_platforms```, ```list_nodes```, ```list_strategies```, ```get_strategy```, ```search_strategy```, ```list_strategy_versions```, ```get_strategy_version```, ```list_robots```, ```get_robot```, ```get_robot_logs```, ```get_robot_profit```, ```get_robot_output```, ```list_messages```, ```list_groups```, ```get_klines```, ```get_app```, ```read_app_file```, ```revoke_my_key```
+- ```backtest```: ```run_backtest```, ```get_backtest```, ```list_backtests```, ```stop_backtest```, ```tune_parameters```, ```finish_tuning```
+- ```write```: ```save_strategy```, ```edit_strategy```, ```save_strategy_version```, ```delete_strategy_version```, ```save_strategy_backtest```, ```write_app_file```, ```delete_app_file```, ```upload_app_bundle```, ```set_app_settings```, ```update_robot```, ```save_group```, ```move_to_group```, ```delete_group```, ```set_robot_alert```, ```set_node_alert```, ```delete_messages```
 - ```trade```: ```create_robot```, ```start_robot```, ```stop_robot```, ```restart_robot```, ```send_robot_command```, and the trading terminal plugin tools ```plugin_*``` (market data, orders, ...)
 - ```danger```: ```delete_strategy```, ```delete_robot```, ```delete_node```, ```publish_strategy```
 
-A typical session: ```list_platforms``` and ```list_nodes``` to see which exchange accounts and nodes the account has; ```save_strategy``` to save a new strategy, and ```edit_strategy``` to replace just the parts of an existing one that change; ```run_backtest``` and ```get_backtest``` to backtest, which also reports any error in the code; then ```create_robot``` to go live and ```get_robot``` / ```get_robot_logs``` to watch it.
+A typical session: ```list_platforms``` and ```list_nodes``` to see which exchange accounts and nodes the account has; ```save_strategy``` to save a new strategy, and ```edit_strategy``` to replace just the parts of an existing one that change; ```run_backtest``` and ```get_backtest``` to backtest, which also reports any error in the code; ```tune_parameters``` to look for better parameter values, checked for luck (see `Parameter Tuning`); then ```create_robot``` to go live and ```get_robot``` / ```get_robot_logs``` to watch it.
 
 When a strategy's code is large (over about 40 KB), ```get_strategy``` returns only its first part and the line count by default: the assistant finds the place with ```search_strategy```, then reads just those lines with ```from_line``` and ```to_line``` of ```get_strategy```; ```full: true``` returns the whole source. Saved versions are read the same way: ```get_strategy_version``` takes the same parameters, and ```search_strategy``` with ```version_id``` searches that version.
 

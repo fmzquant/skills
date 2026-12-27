@@ -216,3 +216,112 @@
 | `MOD` | (A,B),A对B求模 | (A, B), A to B to modeling |
 | `ASK2VOL` | 取得TICK图该笔TICK的卖二量 | Get the tick's second latest selling volume |
 | `HHVBARS` | (X,N),求N周期内X最高值到当前周期数 | (X, N), find the highest value of X in the N period to the current number of cycles |
+| `DRAWTEXT` | (COND,PRICE,TEXT),满足条件时在 PRICE 的位置写字。后面可以加颜色、ALIGN0/1/2（左、中、右）和 FONTSIZE12 | write TEXT at PRICE when the condition holds. A color, ALIGN0/1/2 (left, center, right) and FONTSIZE12 can follow |
+| `KTEXT` | (COND,POSITION,PRICE,ALIGN,COLOR,TEXT),满足条件时写字，POSITION 是往前几根 K 线，ALIGN 0 左 1 中 2 右 | write TEXT when the condition holds. POSITION is how many bars back, ALIGN is 0 left, 1 center, 2 right |
+| `DRAWNUMBER` | (COND,PRICE,NUMBER,PRECISION,COLOR),满足条件时在 PRICE 的位置写数字，PRECISION 是小数位数 | write NUMBER at PRICE with PRECISION decimals when the condition holds |
+| `WORD` | (TYPE,TEXT),在 K 线上写字，TYPE 为 1 写在最高价，为 0 写在最低价。写成：条件,WORD(1,'字') | write TEXT on the bar, at the high when TYPE is 1 and at the low when it is 0. Write: condition,WORD(1,'text') |
+| `DRAWICON` | (COND,PRICE,ICON),满足条件时在 PRICE 的位置画箭头，低处向上，高处向下 | draw an arrow at PRICE when the condition holds: up when it is low, down when it is high |
+| `ICON` | (TYPE,ICON),在 K 线上画箭头，TYPE 为 1 画在最高价，为 0 画在最低价 | draw an arrow on the bar, at the high when TYPE is 1 and at the low when it is 0 |
+| `DRAWLINE` | (COND1,P1,COND2,P2,COLOR),同一根 K 线两个条件都满足时，从 P1 到 P2 画竖线 | draw a vertical line from P1 to P2 on a bar where both conditions hold |
+| `DRAWLINE3` | (COND1,P1,N1,COND2,P2,N2,EXPAND),两个条件都满足时，从 N1 根前的 P1 到 N2 根前的 P2 画线 | when both conditions hold, draw a line from P1 of N1 bars ago to P2 of N2 bars ago |
+| `DRAWSL` | (COND,DATA,SLOPE,LEN,EXPAND,COLOR),满足条件时从 DATA 开始画斜率为 SLOPE、长 LEN 根的线。EXPAND 0 不延长 1 向左 2 向右 3 两边 | when the condition holds, draw a line from DATA with SLOPE per bar and LEN bars long. EXPAND is 0 none, 1 left, 2 right, 3 both |
+| `DRAWTRENDLINE` | (COND1,P1,COND2,P2,COLOR),趋势线：从满足 COND1 的 P1 到其后第一次满足 COND2 的 P2，并向后延长 | trend line from P1 where COND1 holds to P2 where COND2 first holds after it, extended to the right |
+| `DRAWTRENDLINE1` | (COND1,P1,COND2,P2,COLOR),趋势线，终点跟着最后一次满足 COND2 的位置走 | trend line whose end follows the last bar where COND2 holds |
+| `DRAWANGLELINE` | (COND1,P1,COND2,P2,RATIO,COLOR),角度线：和趋势线一样取两点，高度乘以 RATIO | angle line between the same two points as a trend line, with the height multiplied by RATIO |
+| `DRAWANGLELINE1` | (COND1,P1,COND2,P2,RATIO,COLOR),角度线，终点跟着最后一次满足 COND2 的位置走 | angle line whose end follows the last bar where COND2 holds |
+| `DRAWGOLDENLINE` | (COND1,P1,COND2,P2,RATIO,COLOR),黄金分割线：在两点之间 RATIO 的高度画水平线 | golden section: a horizontal line at RATIO of the height between the two points |
+| `DRAWGOLDENLINE1` | (COND1,P1,COND2,P2,RATIO,COLOR),黄金分割线，终点跟着最后一次满足 COND2 的位置走 | golden section whose end follows the last bar where COND2 holds |
+| `DRAWWAVERULER` | (COND1,P1,COND2,P2,COND3,P3,RATIO,COLOR),波浪尺：依次找三个点，从第三点按前两点的高度乘 RATIO 画水平线 | wave ruler: finds three points in turn, then draws a horizontal line from the third at RATIO of the height of the first two |
+| `DRAWHORIZONTALLINE` | (COND,PRICE,COLOR),满足条件时在 PRICE 画水平线，到下一次满足为止 | draw a horizontal line at PRICE when the condition holds, until it holds again |
+| `HORLINE` | (COND,PRICE,COLOR),满足条件时在 PRICE 画水平线，到下一次满足为止 | draw a horizontal line at PRICE when the condition holds, until it holds again |
+| `VERTLINE` | (COND,COLOR),满足条件时画竖线 | draw a vertical line across the chart when the condition holds |
+| `PARTLINE` | (COND,DATA,COLOR),只画满足条件的那一段线，不满足的断开 | draw the line only where the condition holds, with gaps elsewhere |
+| `POLYLINE` | (COND,DATA,COLOR),把满足条件的各点用折线连起来 | join the points where the condition holds |
+| `DRAWCOLORLINE` | (COND,DATA,COLOR1,COLOR2),画线，满足条件的部分用 COLOR1，其余用 COLOR2 | draw a line in COLOR1 where the condition holds and in COLOR2 elsewhere |
+| `FILLRGN` | (COND,DATA1,DATA2,COLOR),满足条件时填充 DATA1 和 DATA2 之间的区域 | fill the area between DATA1 and DATA2 where the condition holds |
+| `STICKLINE` | (COND,P1,P2,COLOR,EMPTY),满足条件时从 P1 到 P2 画柱子，EMPTY 为 1 是空心 | draw a bar from P1 to P2 when the condition holds, hollow when EMPTY is 1 |
+| `STICKLINE1` | (COND,P1,P2,COLOR,EMPTY),满足条件时从 P1 到 P2 画柱子，EMPTY 为 1 是空心 | draw a bar from P1 to P2 when the condition holds, hollow when EMPTY is 1 |
+| `STICK` | (COND,P1,P2,WIDTH,COLOR,EMPTY),满足条件时从 P1 到 P2 画柱子，WIDTH 是宽度 | draw a bar from P1 to P2 when the condition holds, WIDTH is its width |
+| `DRAWCOLUMNCHART` | (X,C1,C2),在副图画柱状图：X 是高度，C1 决定向上还是向下，C2 决定红色还是绿色 | column chart in a pane: X is the height, C1 decides up or down, C2 decides red or green |
+| `DRAWKLINE` | (WIDTH,COLOR1,EMPTY1,COLOR2,EMPTY2),给 K 线换颜色：COLOR1 是阳线的，COLOR2 是阴线的 | recolor the bars: COLOR1 for rising bars, COLOR2 for falling ones |
+| `DRAWKLINE1` | (HIGH,OPEN,LOW,CLOSE),用给出的四个价格画 K 线 | draw candles from the four prices given |
+| `DRAWKLINE2` | (WIDTH,COLOR1,EMPTY1,COLOR2,EMPTY2),给 K 线换颜色：COLOR1 是阳线的，COLOR2 是阴线的 | recolor the bars: COLOR1 for rising bars, COLOR2 for falling ones |
+| `DRAWCOLORKLINE` | (COND,COLOR,EMPTY),满足条件的 K 线换成 COLOR 颜色 | paint the bars where the condition holds |
+| `DRAWGBK` | (COND,COLOR1,COLOR2),满足条件时给背景上色 | color the background where the condition holds |
+| `RGB` | (R,G,B),任意颜色，三个数都是 0 到 255 | any color, each number from 0 to 255 |
+| `SETSTYLECOLOR` | (STYLE,COLOR),把线型和颜色写在一起，例如 SETSTYLECOLOR(LINETHICK2,COLORRED) | a line style together with a color, such as SETSTYLECOLOR(LINETHICK2,COLORRED) |
+| `TRENDLINES` | (COND1,P1,COND2,P2),趋势线在当前 K 线上的价位 | the price of the trend line at the current bar |
+| `TRENDLINES1` | (COND1,P1,COND2,P2),趋势线在当前 K 线上的价位，终点跟着最后一次满足 COND2 的位置走 | the price of the trend line at the current bar, its end follows the last bar where COND2 holds |
+| `ANGLELINE` | (COND1,P1,COND2,P2,RATIO),角度线在当前 K 线上的价位 | the price of the angle line at the current bar |
+| `ANGLELINE1` | (COND1,P1,COND2,P2,RATIO),角度线在当前 K 线上的价位，终点跟着最后一次满足 COND2 的位置走 | the price of the angle line at the current bar, its end follows the last bar where COND2 holds |
+| `GOLDENLINE` | (COND1,P1,COND2,P2,RATIO),黄金分割线的价位 | the price of the golden section line |
+| `GOLDENLINE1` | (COND1,P1,COND2,P2,RATIO),黄金分割线的价位，终点跟着最后一次满足 COND2 的位置走 | the price of the golden section line, its end follows the last bar where COND2 holds |
+| `WAVERULER` | (COND1,P1,COND2,P2,COND3,P3,RATIO),波浪尺的价位 | the price of the wave ruler line |
+| `HORIZONTALLINE` | (COND,X),最近一次满足条件时 X 的值 | the value of X at the last bar where the condition held |
+| `PEAK` | (X,N,M,TYPE),倒数第 M 个已经确认的峰的数值。从最高点回落 N 才算，TYPE 为 1 时 N 是百分比 | the M-th last confirmed peak of X. It is confirmed once X falls by N, a percentage when TYPE is 1 |
+| `TROUGH` | (X,N,M,TYPE),倒数第 M 个已经确认的谷的数值。从最低点回升 N 才算，TYPE 为 1 时 N 是百分比 | the M-th last confirmed trough of X. It is confirmed once X rises by N, a percentage when TYPE is 1 |
+| `PEAKBARS` | (X,N,M,TYPE),倒数第 M 个已经确认的峰到现在有几根 K 线 | bars since the M-th last confirmed peak of X |
+| `TROUGHBARS` | (X,N,M,TYPE),倒数第 M 个已经确认的谷到现在有几根 K 线 | bars since the M-th last confirmed trough of X |
+| `FILTER` | (COND,N),条件满足后，接下来的 N 根里不再算满足 | once the condition holds, it is ignored for the next N bars |
+| `BARSLASTCOUNT` | (COND),条件连续满足了几根 K 线 | how many bars in a row the condition has held |
+| `CROSS2` | (A,B,N),N 根以内 A 第偶数次上穿 B 时为 1 | 1 when A crosses above B for an even time within N bars |
+| `DIVERGENCE` | (X1,X2,N,L,TYPE),L 根以内 X1 创了新高、X2 没有（顶背离）时为 1，TYPE 为 -1 是底背离 | 1 when X1 makes a new high within L bars and X2 does not. TYPE -1 looks for lows |
+| `EXPMA` | (X,N),指数加权移动平均，和 EMA 一样 | exponential moving average, the same as EMA |
+| `LWMA` | (X,N),线性加权移动平均 | linearly weighted moving average |
+| `WMA` | (X,N),线性加权移动平均 | linearly weighted moving average |
+| `TRMA` | (X,N),三角移动平均 | triangular moving average |
+| `TSMA` | (X,N),时间序列移动平均，线性回归在当前 K 线上的值 | time series moving average, the linear regression value at the current bar |
+| `ADMA` | (X,N,P,Q),自适应均线，P、Q 是最快和最慢时的周期 | adaptive moving average, P and Q are its fastest and slowest periods |
+| `REFWH` | (X,N),N 根以前的 X，K 线不够时取最早的一根 | X of N bars ago, or of the first bar when there are not enough |
+| `SAR` | (N,STEP,MAX),抛物转向，STEP 是步长，MAX 是极限值，例如 SAR(4,2,20) | parabolic SAR, STEP is the step and MAX the limit, such as SAR(4,2,20) |
+| `INFO` | (COND,MSG,...),满足条件时记一条日志 | write a log line when the condition holds |
+| `RAND` | (X,Y),X 到 Y 之间的随机整数 | a random whole number between X and Y |
+| `AVPRICE` | 这根 K 线的均价，用 (H+L+C)/3 计算 | average price of the bar, computed as (H+L+C)/3 |
+| `SETTLE` | 当天的均价，用 K 线的 (H+L+C)/3 按成交量加权 | average price of the day, (H+L+C)/3 of the bars weighted by volume |
+| `OPI` | 持仓量 | open interest |
+| `CDATE` | 这根 K 线的日期 | date of the bar |
+| `NOW_TIME` | 现在的时间，例如 930 | the time now, such as 930 |
+| `ISLASTKLINE` | 是不是最后一根 K 线 | whether this is the last bar |
+| `KLINESTART` | K 线刚开始时为 1 | 1 when the bar has just started |
+| `KLINEEND` | K 线走完时为 1 | 1 when the bar is complete |
+| `LASTSIG` | 上一个信号，可以和 BK、SK、BP、SP、BPK、SPK 比较，例如 LASTSIG=BK | the last signal, compare it with BK, SK, BP, SP, BPK or SPK, such as LASTSIG=BK |
+| `PROFIT` | 持仓盈亏 | profit of the open positions |
+| `OFFSETPROFIT` | 平仓盈亏 | profit of the closed positions |
+| `LONG_VOL` | 多头持仓手数 | size of the long position |
+| `SHORT_VOL` | 空头持仓手数 | size of the short position |
+| `LONG_PRICE` | 多头开仓价 | entry price of the long position |
+| `SHORT_PRICE` | 空头开仓价 | entry price of the short position |
+| `LONG_TIME` | 多头开仓时间 | entry time of the long position |
+| `SHORT_TIME` | 空头开仓时间 | entry time of the short position |
+| `BKPRICE1` | 交易合约最近一次买开的价格 | last price bought to open |
+| `SKPRICE1` | 交易合约最近一次卖开的价格 | last price sold to open |
+| `UNIT1` | 交易合约的交易单位 | contract size |
+| `VOLMARGIN` | 持仓占用的保证金 | margin used by the positions |
+| `MONEYRATIO` | 保证金占权益的比例 | margin used as a share of the equity |
+| `UNITLIMIT` | 一次最多下单的手数 | most lots in one order |
+| `NEXTDELIVERYDAY` | 下一个交割日 | next delivery day |
+| `ISDELIVERYDAY` | 今天是不是交割日 | whether today is a delivery day |
+| `MONO_SIGNAL` | 一根 K 线只出一个信号 | only one signal per bar |
+| `SETSIGMAXNUM` | (N),一天最多出 N 个信号 | at most N signals a day |
+| `SETDEALPERCENT` | (N),每次用可用资金的百分之 N 下单 | use N percent of the available money for each order |
+| `IF` | (X,A,B),满足条件 X 取 A，否则取 B | A when the condition X holds, B otherwise |
+| `EXIT` | (MSG),停止策略并记下原因。写成：条件,EXIT('原因') | stop the strategy and log the reason. Write: condition,EXIT('reason') |
+| `BARSSINCE` | (COND),第一次满足条件到现在有几根 K 线 | bars since the condition first held |
+| `BARSSINCEN` | (COND,N),N 根以内第一次满足条件到现在有几根 K 线 | bars since the condition first held within the last N bars |
+| `DATA` | (NAME),读取外部数据 | read external data |
+| `COUNTSIG` | (SIG,N),N 根以内有几个 SIG 信号，SIG 可以是 BK、SK、BP、SP、BPK、SPK、CLOSEOUT | how many SIG signals in the last N bars, SIG is BK, SK, BP, SP, BPK, SPK or CLOSEOUT |
+| `ENTRYSIG_PLACE` | (N),这次持仓第 N 个开仓信号到现在有几根 K 线 | bars since the N-th entry signal of this position |
+| `ENTRYSIG_PRICE` | (N),这次持仓第 N 个开仓信号的价格 | price of the N-th entry signal of this position |
+| `ENTRYSIG_VOL` | (N),这次持仓第 N 个开仓信号的手数 | lots of the N-th entry signal of this position |
+| `EXITSIG_PLACE` | (N),这次持仓第 N 个平仓信号到现在有几根 K 线 | bars since the N-th exit signal of this position |
+| `EXITSIG_PRICE` | (N),这次持仓第 N 个平仓信号的价格 | price of the N-th exit signal of this position |
+| `EXITSIG_VOL` | (N),这次持仓第 N 个平仓信号的手数 | lots of the N-th exit signal of this position |
+| `REFSIG_VOL` | (SIG,N),倒数第 N 个 SIG 信号的手数，反手指令取开仓的手数 | lots of the N-th last SIG signal, for a reversal the lots opened |
+| `REFSIG_PRICE` | (SIG,N),倒数第 N 个 SIG 信号的价格 | price of the N-th last SIG signal |
+| `REFSIG_PLACE` | (SIG,N),倒数第 N 个 SIG 信号到现在有几根 K 线 | bars since the N-th last SIG signal |
+| `CONTRACT` | 当前合约的名称 | name of the current contract |
+| `CLOSEMINUTE` | 离收盘还有几分钟 | minutes until the market closes |
+| `ACCOUNTMONEY` | 账户的可用资金 | available money of the account |
+| `ACCOUNTMONEYTOT` | 账户的总权益 | total equity of the account |
+| `DAYBARPOS` | 这根 K 线是当天第几根 | the position of this bar within its day |
+| `BAMBOOLINE` | 画竹节线 | draw a bamboo line |

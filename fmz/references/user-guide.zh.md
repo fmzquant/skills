@@ -355,7 +355,7 @@ Polymarket、predict.fun的模拟交易规则如下：买入时须全额支付�
 ###### 注意事项
 - 服务器由平台代为租用，只有有限的系统权限，不支持远程登录。需要使用没有预装的第三方Python库时，建议用自己的服务器`手动部署托管者`。
 - 租用的服务器单独计费，与实盘计费无关。
-- 点击「重新部署」不会删除托管者目录下```logs```目录中的实盘日志和数据文件。
+- 「重新部署」同样需要验证账号密码，并会停止该服务器上正在运行的实盘；它不会删除托管者目录下```logs```目录中的实盘日志和数据文件。
 
 ##### 手动部署托管者
 
@@ -519,7 +519,7 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 
 #### 托管者监控
 
-在[托管者管理页面](https://www.fmz.com/m/nodes)，托管者列表或托管者详情的操作项中可以开启**托管者监控**。开启后，托管者异常离线以及恢复在线时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱，不发送到WebHook）。
+在[托管者管理页面](https://www.fmz.com/m/nodes)，托管者列表或托管者详情的操作项中可以开启**托管者监控**。开启后，托管者异常离线以及恢复在线时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱、Telegram，不发送到WebHook）。
 
 ### 策略库
 
@@ -580,7 +580,7 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 实盘按小时计费，账户余额不足时无法启动实盘，见`实盘计费与充值`。
 
 #### 实盘监控
-在[实盘管理页面](https://www.fmz.com/m/robots)，点击运行中实盘右侧操作栏中的「监控」即可开启实盘监控。开启后，实盘因手动操作以外的原因退出时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱，不发送到WebHook）。
+在[实盘管理页面](https://www.fmz.com/m/robots)，点击运行中实盘右侧操作栏中的「监控」即可开启实盘监控。开启后，实盘因手动操作以外的原因退出时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱、Telegram，不发送到WebHook）。
 
 #### 实盘数据库
 以实盘ID```123456```为例，数据库文件在所属托管者工作目录中的相对路径为```logs/storage/123456/123456.db3```（```SQLite```格式），数据库包含以下表：
@@ -592,7 +592,7 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 
 同一目录下还保存了策略进程的标准输出日志```stdout.log```和标准错误日志```stderr.log```。
 
-可使用`子账号`授权他人查看和操作指定实盘。
+让他人查看、操作实盘可以使用`实盘授权`。
 
 #### 分组
 
@@ -615,13 +615,14 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 
 #### 实盘消息推送
 
-实盘可以把日志作为消息推送到手机App、邮箱或WebHook；推送渠道在[推送设置页面](https://www.fmz.com/m/account#push)中开启。
+实盘可以把日志作为消息推送到手机App、邮箱、Telegram或WebHook；推送渠道在[推送设置页面](https://www.fmz.com/m/account#push)中开启。
 
 ![推送设置](https://www.fmz.com/upload/asset/2e4ad17706aa842c914ce.png)
 
 ##### 推送渠道
 - 移动端（App）：开启后，推送消息发送到发明者量化移动端App。
 - 邮箱：先验证邮箱，验证通过后即可接收推送消息。
+- Telegram：在推送设置中绑定Telegram并开启推送。
 - WebHook：开启并设置推送地址，例如```http://abc.com/push.php?data={body}```，写法见下文。
 
 托管者监控、实盘监控、额度预警等告警通知同样按推送设置发送，但不会发送到WebHook。
@@ -637,6 +638,10 @@ Windows界面版没有IP设置，需要指定出口IP时请使用命令行版。
 
 ##### 推送限制
 推送消息由托管者随心跳（约20秒一次）上报，同一周期内的多条推送合并为一条；每个账号每小时最多推送50条（合并后的一条计为一条），每条正文最长200个字符。回测系统和调试工具不推送消息。完整规则见`Log`。
+
+##### 消息中心
+推送消息同时保存在[消息中心](https://www.fmz.com/m/msg)，和系统提醒、社区回复、工单进展放在一起，可以按类型查看、搜索、标为已读。
+不想再收到某个实盘的推送时，在它的消息上选择「不再提醒这个实盘」：以后的消息仍会存进消息中心并直接算作已读，不再发到手机和邮箱，WebHook照常发送。在「不再提醒的来源」里可以恢复。
 
 #### 实盘报错、异常退出的常见原因
 
@@ -783,7 +788,7 @@ function main() {
 
 ### 账号与计费
 
-实盘怎样计费、如何充值，以及如何用子账号把部分实盘交给他人管理。账号的其它设置（推送、二次验证、API接口等）在[账号设置页面](https://www.fmz.com/m/account)。
+实盘怎样计费、如何充值，以及如何授权别人查看、操作实盘。账号的其它设置（推送、二次验证、API接口等）在[账号设置页面](https://www.fmz.com/m/account)。
 
 #### 实盘计费与充值
 
@@ -797,7 +802,7 @@ function main() {
 
 ##### 查询账单与余额预警
 - 在[充值页面](https://www.fmz.com/m/billing)可以查看余额、充值记录和所有计费的账单明细。
-- 在[账号设置的额度预警](https://www.fmz.com/m/account#alertthreshold)中设置预警阈值：可用余额低于该值时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱；24小时内最多通知一次，充值或修改设置后重新计算）；设置为0表示关闭。
+- 在[账号设置的额度预警](https://www.fmz.com/m/account#alertthreshold)中设置预警阈值：可用余额低于该值时，平台会按[推送设置](https://www.fmz.com/m/account#push)发送通知（App、邮箱、Telegram；24小时内最多通知一次，充值或修改设置后重新计算）；设置为0表示关闭。
 
 ##### 充值
 在[充值页面](https://www.fmz.com/m/billing)选择充值方式和金额。使用```USDT```充值时务必注意：
@@ -805,21 +810,40 @@ function main() {
 - 充值资产选择```USDT```。
 - 转账地址与充值页面显示的地址一致。
 
-#### 子账号
+#### 实盘授权
 
-把部分实盘交给他人查看和操作，而不交出主账号。
+把部分或全部实盘授权给别人查看或操作，对方用自己的账号登录，不需要你的账号和密码。
 
-##### 创建子账号
-在[账号设置页面](https://www.fmz.com/m/account#shadowmember)打开子账号页签，在操作权限中选择该子账号可以访问的实盘，填写子账号的用户名和登录密码后创建。创建后的子账号显示在同一页面，可以修改、锁定/解锁、删除。
+##### 授权给别人
 
-![子账号设置](https://www.fmz.com/upload/asset/2e46d725dbe6b471f1b33.png)
+1. 在[账号设置页面](https://www.fmz.com/m/account#access)打开「实盘授权」，点击「授权实盘」。
+2. 填写对方的用户名或邮箱，选择权限、实盘和到期时间。实盘可以指定几个，也可以选全部，全部包括以后新建的。
+3. 对方在同一页面接受后生效。
 
-##### 子账号的权限
-子账号只能看到授权给它的实盘。对这些实盘可以查看日志和图表、修改策略参数、发送交互命令、停止和重启；不能修改实盘的托管者、策略、版本、名称和交易所对象等配置。
+授权可以随时修改或取消，取消后马上失效。对同一个人只能有一份授权，需要调整时修改它。
+
+##### 权限
+
+| 权限 | 可以做什么 |
+| - | - |
+| 查看 | 查看实盘的状态、日志和收益 |
+| 操作 | 除了查看，还可以启动、停止实盘，发送交互命令，查看和修改策略参数 |
+
+对方不能修改实盘的名称、策略版本、托管者和交易所，也不能删除实盘；看不到交易所的密钥。
+
+- 实盘费用仍从你的账户余额扣除。
+- 对方的操作会记在操作记录里，写明是谁做的。
+- 授权只在网页和App中有效，对方的API KEY和用它接入的AI助手不能访问这些实盘。
+- 需要先验证登录密码才能启动的实盘（例如在公用托管者上运行的），要由你自己启动。
+
+##### 接受别人的授权
+
+别人授权给你的实盘列在同一页面的「别人授权给我的」中，接受后可以在实盘列表里查看，也可以随时退出。
 
 ##### 常见用途
+
 - 量化团队分工管理多个实盘。
-- 出租策略时，让租用方协助调试实盘。
+- 出租策略时，请策略作者协助调试实盘。
 
 ## 编写策略
 
@@ -1696,6 +1720,12 @@ L<=DISPBOTTOM,SPK;
 AUTOFILTER;
 ```
 
+##### 支持范围
+
+- 编辑时会检查语法，没有定义的名字和写错的语句直接标出来，一次列出全部错误和所在的行。
+- 画线、填充、柱线、文字和图标（例如```DRAWLINE```、```FILLRGN```、```STICKLINE```、```DRAWTEXT```、```DRAWICON```）会画在回测和实盘的K线图上。
+- 需要用到以后的K线的函数（例如```REFX```、```BACKSET```、```ZIGZAG```）不支持，因为交易时还没有这些数据；使用时会报错并说明原因。
+
 - [FMZ量化My语言文档](https://www.fmz.com/bbs-topic/2569)
 - [FMZ量化My语言--My语言交易类库参数](https://www.fmz.com/bbs-topic/5768)
 
@@ -1723,6 +1753,14 @@ else if direction > 0
     else if strategy.position_size > 0
         strategy.close_all()
 ```
+
+##### 支持范围
+
+- 按第5版语法运行，也可以写```//@version=6```按第6版的规则运行。
+- 支持自定义类型（type）、枚举（enum）、方法（method）、map、matrix，以及```request.security```、```request.security_lower_tf```。
+- ```line```、```label```、```box```、```linefill```、```polyline```、```table```会画在回测和实盘的K线图上。
+- 不支持```import```库，需要把用到的函数复制到脚本里。
+- 编辑时会检查语法，没有定义的名字和写错的语句直接标出来。
 
 - [PINE Script 文档](https://www.fmz.com/bbs-topic/9315)
 
@@ -2007,7 +2045,7 @@ function main() {
 
 #### 前端连接哪个实盘
 
-前端的后端是作者本人运行该策略的**最新实盘**。实盘启动后会自动连接，无需编写连接代码。没有实盘运行时，页面仍可正常打开，但会显示离线状态，且请求会失败。对于完全在浏览器中运行的纯页面前端，可在“前端设置”中设为“不需要实盘”。
+前端的后端是作者本人运行该策略的**最新实盘**。实盘启动后会自动连接，无需编写连接代码。没有实盘运行时，页面仍可正常打开，但会显示离线状态，且请求会失败。对于完全在浏览器中运行的纯页面前端，可在“前端设置”中设为“不需要实盘”（通过MCP连接的AI工具也可以使用```set_app_settings```设置），这样没有实盘时地址也能正常使用。已在运行的实盘修改该设置后需要重启，才会连接或断开。
 
 每个实盘另有独立的地址，仅实盘所有者可以打开，用于在同一策略运行多个实盘时指定其中某一个。
 
@@ -2015,7 +2053,9 @@ function main() {
 
 #### 访问权限
 
-默认仅作者本人可以打开。在“前端设置”中开启“公开到应用广场”（可选择标签并填写一句简介）后，任何人都可以通过地址使用该前端（无需登录），该前端也会出现在应用广场中。前端是否公开，与策略、实盘是否公开相互独立。
+默认仅作者本人可以打开。在“前端设置”中开启“公开到应用广场”后，任何人都可以通过地址使用该前端（无需登录），该前端也会出现在应用广场中。“公开到应用广场”只能由作者在网站上开启；应用广场上显示的标签（最多3个）和一句话简介（最多160字）既可以在“前端设置”中修改，也可以由AI工具使用```set_app_settings```设置。前端是否公开，与策略、实盘是否公开相互独立。
+
+需要实盘的前端，只有作者有该策略的实盘在排队或运行时才会出现在应用广场；设为“不需要实盘”的前端，公开后会一直显示在广场上。
 
 #### 安全：策略须校验身份
 
@@ -3328,132 +3368,55 @@ function main() {
 
 ### 结果解读
 
-回测结束后，回测页面显示收益曲线、统计指标、状态信息、日志信息和账户信息。
+回测结束后，回测页面显示账户信息、行情图、状态信息、收益概览、收益曲线、策略画的图表和日志，有哪样显示哪样。
 
-#### 收益曲线
+#### 收益概览
 
-策略调用```LogProfit()```（`LogProfit`）时，收益曲线由记录的收益值组成，下面的统计指标也按这个收益序列计算。策略不调用```LogProfit()```时，回测页面按回测引擎记录的账户快照计算盈亏，据此画出曲线、计算统计指标（使用第一个交易所账户的盈亏）。
+由回测引擎按模拟账户的权益计算，不需要策略调用```LogProfit()```。包括统计指标、收益图（累计收益、回撤和仓位，以及一直持有的对照），跨月的回测还有月度收益，多品种的回测还有各品种盈亏。
 
-MCP工具```get_backtest```返回的```profit```、```max_drawdown```来自```LogProfit()```记录的收益，其中```max_drawdown```是收益序列从峰值到谷值的最大回落（绝对值，不是比例）；策略没有收益记录时，```profit```为回测引擎统计的收益，并且不返回```max_drawdown```。
-
-#### 统计指标
-
-统计指标由收益序列```profits```（每个元素为```[时间戳, 收益]```）和初始资产```totalAssets```按下面的算法计算：
+使用多个交易所账户时，第一页是所有账户的合计，后面每个账户一页；统计指标按合计计算，币种不同的账户按当时的行情价折算。
 
 | 指标 | 含义 |
 | - | - |
-| 收益率（totalReturns） | 最后一个收益值 ÷ 初始资产。 |
-| 年化收益（annualizedReturns） | 收益率 × 一年的时长（yearDays天）÷ 回测时长，按比例线性折算。 |
-| 最大回撤（maxDrawdown） | 资产（初始资产 + 收益）相对此前最高点下跌的最大比例。 |
-| 胜率（winningRate） | 收益序列中高于前一个点的点所占的比例（第一个点与0比较）。 |
-| 波动率（volatility） | 每天的收益额 ÷ 初始资产，乘以yearDays折算为年化值，取这些值的总体标准差。 |
-| 夏普比率（sharpeRatio） | （年化收益 − 无风险利率3%）÷ 波动率；波动率为0时为0。 |
+| 回测收益 | 期末权益比初始资金多出的比例。 |
+| 年化 | 按复利折算成一年的收益；回测不到30天不给。 |
+| 年化波动率 | 每天收益率的标准差，折算到一年。 |
+| 夏普 | 年化超额收益 ÷ 年化波动率，越高越好。 |
+| 索提诺 | 和夏普类似，但只算下跌的波动。 |
+| 卡玛 | 年化收益 ÷ 最大回撤。 |
+| 最大回撤 | 权益从最高点往下跌得最多的一次。 |
+| 最长回撤 | 权益低于前一个高点最长持续了多少天。 |
+| 胜率 | 赚钱的平仓次数 ÷ 全部平仓次数。 |
+| 盈亏比 | 赚钱的平仓和亏钱的平仓相比，算法见下表。 |
+| 成交次数 | 成交的订单数，开仓和平仓都算。 |
+| 平仓次数 | 平掉仓位的成交次数。 |
 
-- 最大回撤：maxDrawdownStartTime为回撤开始前资产最高点的时间，maxDrawdownTime为回撤最深的时间。
-- 胜率：统计的是收益记录，不是逐笔交易的胜率。
-- 波动率：把回测时间按天切分计算每天的收益，没有收益记录的日子按0计。
-- yearDays是年化时使用的一年天数，固定为365。波动率是把每日收益率直接乘以yearDays年化，而不是常见的乘以√yearDays，因此这里的夏普比率不宜与其他平台的数值直接比较。
+胜率和盈亏比都已扣除手续费和资金费。算不出来的指标（例如没有平仓时的胜率）显示为“—”。
 
-算法源码：
+#### 指标的算法
 
-```javascript
-function returnAnalyze(totalAssets, profits, ts, te, period, yearDays) {
-    // 按天统计
-    period = 86400000
-    if (profits.length == 0) {
-        return null
-    }
-    var freeProfit = 0.03   // 无风险利率
-    var yearRange = yearDays * 86400000
-    var totalReturns = profits[profits.length - 1][1] / totalAssets
-    var annualizedReturns = (totalReturns * yearRange) / (te - ts)
+全部账户都是国内期货或股票时按交易日计算，其它情况按自然日计算，两种算法如下：
 
-    // MaxDrawDown
-    var maxDrawdown = 0
-    var maxAssets = totalAssets
-    var maxAssetsTime = 0
-    var maxDrawdownTime = 0
-    var maxDrawdownStartTime = 0
-    var winningRate = 0
-    var winningResult = 0
-    for (var i = 0; i < profits.length; i++) {
-        if (i == 0) {
-            if (profits[i][1] > 0) {
-                winningResult++
-            }
-        } else {
-            if (profits[i][1] > profits[i - 1][1]) {
-                winningResult++
-            }
-        }
-        if ((profits[i][1] + totalAssets) > maxAssets) {
-            maxAssets = profits[i][1] + totalAssets
-            maxAssetsTime = profits[i][0]
-        }
-        if (maxAssets > 0) {
-            var drawDown = 1 - (profits[i][1] + totalAssets) / maxAssets
-            if (drawDown > maxDrawdown) {
-                maxDrawdown = drawDown
-                maxDrawdownTime = profits[i][0]
-                maxDrawdownStartTime = maxAssetsTime
-            }
-        }
-    }
-    if (profits.length > 0) {
-        winningRate = winningResult / profits.length
-    }
-    // trim profits
-    var i = 0
-    var datas = []
-    var sum = 0
-    var preProfit = 0
-    var perRatio = 0
-    var rangeEnd = te
-    if ((te - ts) % period > 0) {
-        rangeEnd = (parseInt(te / period) + 1) * period
-    }
-    for (var n = ts; n < rangeEnd; n += period) {
-        var dayProfit = 0.0
-        var cut = n + period
-        while (i < profits.length && profits[i][0] < cut) {
-            dayProfit += (profits[i][1] - preProfit)
-            preProfit = profits[i][1]
-            i++
-        }
-        perRatio = ((dayProfit / totalAssets) * yearRange) / period
-        sum += perRatio
-        datas.push(perRatio)
-    }
+| | 加密货币 | 期货、股票 |
+| - | - | - |
+| 一年的天数 | 365个自然日 | 250个交易日，夜盘算下一个交易日，节假日不算 |
+| 无风险利率 | 3% | 4% |
+| 日收益率 | 当天盈亏 ÷ 前一天收盘的权益 | 当天收盘权益 ÷ 前一个交易日收盘权益 − 1 |
+| 年化 | (1 + 总收益率)^(365 ÷ 天数) − 1 | (1 + 总收益率)^(250 ÷ 交易日数) − 1 |
+| 年化波动率 | 日收益率的样本标准差 × √365 | 日收益率的样本标准差 × √250 |
+| 夏普 | (日收益率均值 × 365 − 3%) ÷ 年化波动率 | (年化收益 − 4%) ÷ 年化波动率 |
+| 索提诺 | 分子同夏普，分母只计低于无风险利率的日子 | 分子同夏普，分母只计低于平均收益率的日子 |
+| 盈亏比 | 平均每次盈利 ÷ 平均每次亏损 | 总盈利 ÷ 总亏损 |
 
-    var sharpeRatio = 0
-    var volatility = 0
-    if (datas.length > 0) {
-        var avg = sum / datas.length;
-        var std = 0;
-        for (i = 0; i < datas.length; i++) {
-            std += Math.pow(datas[i] - avg, 2);
-        }
-        volatility = Math.sqrt(std / datas.length);
-        if (volatility !== 0) {
-            sharpeRatio = (annualizedReturns - freeProfit) / volatility
-        }
-    }
+回撤按回测过程中的权益取样计算，两次取样之间的短暂波动不会计入。
 
-    return {
-        totalAssets: totalAssets,
-        yearDays: yearDays,
-        totalReturns: totalReturns,
-        annualizedReturns: annualizedReturns,
-        sharpeRatio: sharpeRatio,
-        volatility: volatility,
-        maxDrawdown: maxDrawdown,
-        maxDrawdownTime: maxDrawdownTime,
-        maxAssetsTime: maxAssetsTime,
-        maxDrawdownStartTime: maxDrawdownStartTime,
-        winningRate: winningRate
-    }
-}
-```
+#### 收益曲线
+
+策略调用```LogProfit()```（`LogProfit`）时，另外显示由这些收益值组成的收益曲线，它不影响上面的统计指标。
+
+#### 通过MCP工具读取
+
+```get_backtest```返回的```pnl```是期末盈亏（包括未平仓的），```max_drawdown```是盈亏曲线从峰值到谷值的最大回落（金额），```max_drawdown_ratio```是最大回撤的比例；```sharpe```、```sortino```、```calmar```、```win_rate```、```profit_loss_ratio```等与页面上的指标相同，算不出来的不返回。策略调用```LogProfit()```时，最后一个收益值在```logged_profit```中。
 
 #### 数据下载
 
@@ -3462,14 +3425,75 @@ function returnAnalyze(totalAssets, profits, ts, te, period, yearDays) {
 
 ### 参数调优
 
-回测时按设置的范围生成多组参数，逐组回测。在「模拟回测」分页的策略参数部分，勾选参数右侧的**调优**选项后出现调优设置：
+让回测系统替你试多组参数，找出一组稳定的，并检查它是不是碰巧。
 
-- 最小值：参数的起始值。
-- 最大值：参数递增后的最大值。
-- 步长：每次递增的量。
-- 并发线程：参数调优时同时执行的回测数。该选项只对在浏览器中运行的回测生效：JavaScript、PINE、My语言策略，以及回测节点选择「本地」的Python、Rust策略；其它情况按1个并发执行。引用的模板的参数同样可以勾选调优，参与参数组合。
+#### 步骤
 
-回测系统按```最小值```、```最大值```、```步长```生成参数组合，对每种组合各回测一次。只有**数字型（number）**的策略参数可以设置调优。
+1. 在「模拟回测」分页设置回测时间、交易对等，先正常回测一次，确认策略能跑、有成交。
+2. 在策略参数部分，点击参数左边的图标选中要调优的参数，参数下方会出现范围设置。可以调优数字、布尔和下拉框类型的参数，引用的模板的参数也可以。
+   - 数字：填最小值、最大值和步长。步长可以是小数；自动模式下可以不填。
+   - 布尔：是和否都试。
+   - 下拉框：至少选两个选项。
+3. 选择模式（自动或参数遍历），点击「开始调优」。
+
+建议一次只调少数几个参数。超过5个时很容易凑出只在这段历史上好看的结果，页面会提醒。
+
+#### 两种模式
+
+| | 自动 | 参数遍历 |
+| - | - | - |
+| 怎么试 | 在范围里挑选组合，逐步集中到成绩好的区域 | 每种组合都回测一次 |
+| 结果 | 推荐参数、稳定范围和检验结论 | 按所选指标排名，不做检验 |
+| 限制 | 回测时间至少30天，建议一年以上 | 最多100000种组合 |
+
+参数遍历的第一名只是在这段历史上成绩最好，不代表以后也好。要判断参数能不能用，请用自动模式。
+
+#### 自动模式的设置
+
+- 看重什么：按什么比较好坏，可选收益稳（夏普）、亏得少（索提诺）、回撤小（卡玛）、收益回撤兼顾。各段历史都不错的参数，排在只有一段特别好的前面。
+- 最多试几组：一组参数回测一次。不填时每个参数100组，总数在200到400组之间。试得越多，越容易挑中碰巧的。
+- 参数关系：两个数字参数之间的大小关系，例如快线小于慢线，还可以要求至少差多少。不满足的组合会跳过。参数遍历也可以设置。
+- 高级：
+  - 回撤不超过、至少平仓几次：不满足的参数会淘汰。平仓次数太少时，成绩多半是碰巧。
+  - 留多少历史做检验：留出最后一段历史，不参与找参数，只用来检验，默认25%。
+  - 更严格的检验：分段重新找参数，再到下一段检验，最接近实盘，但慢几倍。
+  - 搜索方法：默认自动，也可以指定均匀取样、贝叶斯或遗传算法。
+
+运行中可以点「跳到检验」，不再试新的参数，直接检验已经跑完的；也可以停止，保留停止前的结果。
+
+#### 看结果
+
+自动模式的结论有三种：
+
+- 检验通过：各项检验都通过了，但不代表实盘一定赚钱。
+- 谨慎使用：有几项没有完全通过，建议先用模拟盘观察。
+- 不建议使用：有检验没通过，成绩多半不能延续。
+
+结论下面列出各项检验：
+
+| 检验 | 看什么 |
+| - | - |
+| 赚钱稳定 | 收益和稳健得分是否都大于0。稳健得分综合各段历史的表现，起伏越小越高 |
+| 没见过的历史也赚钱 | 在留作检验的那段历史上，成绩还在不在 |
+| 往后一段也赚钱 | 用前面的历史选参数，下一段赚不赚钱 |
+| 不像是运气 | 有多大把握是真能赚钱，而不是碰巧 |
+| 参数稍变也行 | 参数稍微改一点，成绩还在不在 |
+| 成本变高也赚钱 | 手续费加倍、滑点加大、成交变慢，还赚不赚钱 |
+
+「仅供参考」的几项（例如PBO、DSR）和历史长度、参数个数的提示用来帮助判断，PBO和DSR不影响结论。
+
+结果里还有推荐参数的稳定范围、累计收益、参数地形图、哪个参数影响最大，以及全部组合的表格（可以下载）。参数地形图上成片的高地比单独的尖峰可靠。
+
+点击「填进策略参数」把推荐参数填回上面的策略参数，点击「用它完整回测」用这组参数正常回测一次，查看完整结果。
+
+#### 在哪里运行
+
+JavaScript、PINE、My语言和Workflow策略在浏览器里运行；Python、Rust策略按「回测节点」的选择，在浏览器（本地）、云端或自己的托管者上运行。源码不可见的策略只能在云端运行。
+
+- 在浏览器里：需要一直开着页面。可以设置同时跑几组，最多到CPU核心数，电脑卡就调小。
+- 在云端或托管者上：可以关掉页面，一小时内回来接着看。云端能试的组数有上限，超过时请减少组数，或改在浏览器里跑。
+
+AI助手也可以调优：接入平台后用```tune_parameters```工具发起，见`AI接入`。
 
 ### 自定义数据源
 
@@ -5461,20 +5485,6 @@ function main() {
 
 See also: `Web3`, `exchange.IO`
 
-## 数据与研究
-
-用SQL查询金融数据，并把结果画成图表。
-
-### 数据探索
-
-发明者量化自研的**datadata**是一个量化金融数据平台，发明者量化交易平台的[数据探索](https://www.fmz.com/m/database)模块集成了它的服务和功能，发明者量化用户无需另外注册**datadata**账号即可使用。可以用SQL查询分析海量数据，通过可视化界面生成多种图表，并与团队分享。使用例子可以参考[数据探索模块专题文章](https://www.fmz.com/digest-topic/10370)。
-
-- 数据源：datadata提供的数据源实时、持续更新，涵盖多种类型的数据；也可以上传CSV文件作为私有数据源，并在「数据探索」页面预览。
-- 数据查询：用SQL语句查询数据，支持查询参数；查询结果可以下载为CSV或JSON文件。
-- 保存研究：点击右上角的「保存」，把当前SQL查询保存到账号「数据探索」的资源列表中（资源列表按钮在「保存」按钮左侧）。
-- 数据图形化：查询结果除了以表格展示，还可以用多种可视化组件展示。
-- 分享研究：支持公开链接、嵌入代码（例如嵌入平台社区帖子）、嵌入网页、数据链接、预览图链接等形式。用「数据链接」还可以把数据直接提供给策略使用，回测和实盘都支持。
-
 ## 扩展API接口
 
 平台的HTTP接口（```https://www.fmz.com/api/v1```），供脚本、定时任务等程序调用平台功能：查询账号、托管者、策略和实盘，创建、重启、停止实盘，向实盘发送交互命令等。
@@ -5508,7 +5518,7 @@ AI助手会按这份说明完成以下步骤，你只需要在浏览器里点一
 | 权限 | 允许的操作 | 默认 |
 | - | - | - |
 | read | 查看策略、实盘、托管者、交易所账户列表与详情，读取日志、消息、账户概览（不含任何密钥） | 是 |
-| backtest | 发起、查询、停止回测 | 是 |
+| backtest | 发起、查询、停止回测，参数调优 | 是 |
 | write | 保存策略与版本、分组、告警开关，修改已停止实盘的配置 | 是 |
 | trade | 创建、启动、停止实盘，给实盘发送交互命令（会扣费并真实下单） | 是 |
 | danger | 删除策略、实盘、托管者，公开策略 | 否 |
@@ -5559,13 +5569,13 @@ npx skills add fmzquant/skills --global --yes -a claude-code
 
 连接后AI助手可以使用以下工具，完整说明以AI助手看到的工具列表为准：
 
-- ```read```：```ping```、```get_account_summary```、```list_exchanges```、```list_platforms```、```list_nodes```、```list_strategies```、```get_strategy```、```search_strategy```、```list_strategy_versions```、```get_strategy_version```、```list_robots```、```get_robot```、```get_robot_logs```、```get_robot_profit```、```get_robot_output```、```list_messages```、```list_groups```、```get_app```、```read_app_file```、```revoke_my_key```
-- ```backtest```：```run_backtest```、```get_backtest```、```list_backtests```、```stop_backtest```
-- ```write```：```save_strategy```、```edit_strategy```、```save_strategy_version```、```delete_strategy_version```、```write_app_file```、```delete_app_file```、```upload_app_bundle```、```set_app_settings```、```update_robot```、```save_group```、```move_to_group```、```delete_group```、```set_robot_alert```、```set_node_alert```、```delete_messages```
+- ```read```：```ping```、```get_account_summary```、```list_exchanges```、```list_platforms```、```list_nodes```、```list_strategies```、```get_strategy```、```search_strategy```、```list_strategy_versions```、```get_strategy_version```、```list_robots```、```get_robot```、```get_robot_logs```、```get_robot_profit```、```get_robot_output```、```list_messages```、```list_groups```、```get_klines```、```get_app```、```read_app_file```、```revoke_my_key```
+- ```backtest```：```run_backtest```、```get_backtest```、```list_backtests```、```stop_backtest```、```tune_parameters```、```finish_tuning```
+- ```write```：```save_strategy```、```edit_strategy```、```save_strategy_version```、```delete_strategy_version```、```save_strategy_backtest```、```write_app_file```、```delete_app_file```、```upload_app_bundle```、```set_app_settings```、```update_robot```、```save_group```、```move_to_group```、```delete_group```、```set_robot_alert```、```set_node_alert```、```delete_messages```
 - ```trade```：```create_robot```、```start_robot```、```stop_robot```、```restart_robot```、```send_robot_command```，以及交易终端插件工具```plugin_*```（查询行情、下单等）
 - ```danger```：```delete_strategy```、```delete_robot```、```delete_node```、```publish_strategy```
 
-一个典型的流程：```list_platforms```和```list_nodes```了解账户里有哪些交易所账户和托管者；```save_strategy```保存新策略，改已有策略用```edit_strategy```只替换要改的几处；```run_backtest```和```get_backtest```回测，代码有错会在回测里报出；确认后```create_robot```创建实盘，再用```get_robot```、```get_robot_logs```观察运行情况。
+一个典型的流程：```list_platforms```和```list_nodes```了解账户里有哪些交易所账户和托管者；```save_strategy```保存新策略，改已有策略用```edit_strategy```只替换要改的几处；```run_backtest```和```get_backtest```回测，代码有错会在回测里报出；需要找更好的参数时用```tune_parameters```，它会检验参数是否只是碰巧，见`参数调优`；确认后```create_robot```创建实盘，再用```get_robot```、```get_robot_logs```观察运行情况。
 
 策略代码较大（超过约40KB）时，```get_strategy```默认只返回开头一段和总行数：AI助手先用```search_strategy```找到要看的位置，再用```get_strategy```的```from_line```、```to_line```只读那几行，需要整份时传```full: true```。历史版本也可以这样读：```get_strategy_version```支持同样的参数，```search_strategy```传```version_id```就在那个版本里搜索。
 

@@ -2,7 +2,7 @@
 
 # Local backtesting on your own machine
 
-The platform publishes its backtest engine as a local package, so a JavaScript or Python strategy can be backtested on the machine the agent runs on, in seconds, without a cloud slot. Same engine core, same history data (downloaded from the platform's data server), same result format as the cloud. Use it for the write–run–fix loop and parameter sweeps; use `run_backtest` (cloud) for the confirming run, for Pine / MyLanguage / Rust, and whenever the user wants the result on the website.
+The platform publishes its backtest engine as a local package, so a JavaScript or Python strategy can be backtested on the machine the agent runs on, in seconds, without a cloud slot. Same engine core, same history data (downloaded from the platform's data server), same result format as the cloud. Use it for the write–run–fix loop; use `tune_parameters` (`references/backtest.md`) to choose parameter values, and `run_backtest` (cloud) for the confirming run, for Pine / MyLanguage / Rust, and whenever the user wants the result on the website.
 
 | | Local engine | Cloud (`run_backtest`) |
 |---|---|---|
@@ -109,6 +109,6 @@ console.log(result.Profit, result.LogsCount)
 
 ## Recommended loop
 
-1. Write `strategy.py` with the header for the period you care about; run locally; fix errors and logic until the result makes sense. Each run takes seconds, so sweep parameters by looping over values and re-running `VCtx` in fresh processes.
+1. Write `strategy.py` with the header for the period you care about; run locally; fix errors and logic until the result makes sense. Each run takes seconds, so you can compare a few parameter values by re-running `VCtx` in fresh processes. To choose values, use `tune_parameters`: the best of a loop is often just luck.
 2. Remove the harness lines (header docstring may stay; the platform ignores it, the website even reads it to fill the backtest form), `save_strategy` with the parameters declared in `args`, run `run_backtest` once with the same dates and exchanges and compare `profit` / `orders` with the local numbers.
 3. Only then `create_robot`.

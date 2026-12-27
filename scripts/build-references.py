@@ -16,7 +16,7 @@ Inputs (all public or in the platform's own repositories):
   - MCP tool table: dumped from the server (`mcpToolTable`, JSON with scope + mcp.Tool)
         → fmz/references/tools.md
   - talib descriptions: fmz/server tools/helper/talib/api_gen.js (`talibInfo`)        → fmz/references/talib.md
-  - Pine built-ins: fmz/server langs/pine-runtime/src/lib_*.js (`scope.register`)  → fmz/references/pine-builtins.md
+  - Pine built-ins: fmz/server lib/pinejs/builtins.txt (the compiler's table)      → fmz/references/pine-builtins.md
   - MyLanguage dictionary: fmz/server tools/helper/my/trans_dic.txt                 → fmz/references/mylanguage-functions.md
   - Declaration files are copied verbatim from fmz/client/sdk/api/ (js .d.ts, ctx.d.ts, python .pyi, rust types.rs)
     and fmz/client/sdk/docs/ (EVENTS.md).
@@ -27,10 +27,10 @@ Usage:
   build-references.py rest  <user-guide.data|guide_en_US.json> <out.md>             # English guide only
   build-references.py tools <mcp_tools.json> <out.md>
   build-references.py talib <api_gen.js> <out.md>
-  build-references.py pine  <pinescript/src dir> <out.md>
+  build-references.py pine  <builtins.txt> <out.md>
   build-references.py my    <trans_dic.txt> <out.md>
 """
-import glob, json, os, re, sys
+import json, re, sys
 
 SITE = "https://www.fmz.com"
 REF = re.compile(r"\{@([^\s{}]+)\s+([^{}]+)\}")
@@ -188,7 +188,7 @@ YOUQUANT_TITLES = {
 def build_tools(src, dst):
     d = json.load(open(src, encoding="utf-8"))
     order = ["read", "backtest", "write", "trade", "danger"]
-    desc = {"read": "List/inspect, including strategy frontends; results never contain secrets.", "backtest": "Start, poll, stop cloud backtests.",
+    desc = {"read": "List/inspect, including strategy frontends; results never contain secrets.", "backtest": "Start, poll and stop cloud backtests and parameter tuning.",
             "write": "Save strategies and versions, strategy frontend files, groups, alert switches, edit stopped robots.",
             "trade": "Create/start/stop robots and send them commands: spends balance and places real orders. Confirm with the user first.",
             "danger": "Delete strategies/robots/nodes, publish strategies. Never included in a key by default; confirm with the user first."}
@@ -199,7 +199,7 @@ def build_tools(src, dst):
         for name, p in props.items():
             t = p.get("type", "any")
             if "enum" in p: t += " one of " + "/".join(map(str, p["enum"]))
-            if t == "array" and isinstance(p.get("items"), dict): t = "array of " + p["items"].get("type", "any")
+            if t == "array" and isinstance(p.get("items"), dict): it = p["items"].get("type", "any"); t = "array of " + (it if isinstance(it, str) else "/".join(it))
             lines.append(f"{'  '*indent}- `{name}` ({t}{', required' if name in req else ''}): {p.get('description','')}".rstrip(": "))
             if t.startswith("array of object") and p["items"].get("properties"): lines += schema_lines(p["items"], indent + 1)
             elif p.get("type") == "object" and p.get("properties"): lines += schema_lines(p, indent + 1)
@@ -230,23 +230,31 @@ def build_talib(src, dst):
     for e in arr: out.append(f"| `{e['name']}` | {e.get('hint','')} | {e.get('cn','')} | `{e.get('help','')}` |")
     open(dst, "w", encoding="utf-8").write("\n".join(out) + "\n")
 
-def build_pine(srcdir, dst):
-    pretty = {"lib_ta.js": "ta.*", "lib_math.js": "math.*", "lib_str.js": "str.*", "lib_array.js": "array.*", "lib_strategy.js": "strategy.* (orders, position, risk)", "lib_plot.js": "plot / shapes / colors / input", "lib_timeframe.js": "timeframe / time", "lib_request.js": "request.* / runtime", "lib_other.js": "other built-ins", "lib_alert.js": "alert"}
-    out = ["# Pine Script built-ins implemented by the FMZ Pine engine (generated from the engine source)", "",
-           "Only the names below exist in FMZ's Pine runtime; a script that uses anything else fails to compile. Parameter lists are the engine's own signatures (`:name` = a series argument, `[name, default]` = optional with default). Semantics follow TradingView Pine v5.", ""]
-    for f in sorted(glob.glob(os.path.join(srcdir, "lib_*.js"))):
-        src = open(f, encoding="utf-8").read(); out += [f"## {pretty.get(os.path.basename(f), os.path.basename(f))}", ""]
-        for m in re.finditer(r'scope\.register\(\s*"([^"]+)"\s*,\s*', src):
-            rest = src[m.end():m.end() + 600]; args = None
-            if rest.startswith("["):
-                depth = 0
-                for i, ch in enumerate(rest):
-                    if ch == "[": depth += 1
-                    elif ch == "]":
-                        depth -= 1
-                        if depth == 0: args = rest[:i + 1]; break
-            out.append(f"- `{m.group(1)}`" + (f" {args}" if args else ""))
-        out.append("")
+def build_pine(src, dst):
+    """builtins.txt: one name per line, the first letter says what it is (s series, g value, f function, c constants, a old names)."""
+    pretty = {"": "General", "ta": "ta.*", "math": "math.*", "str": "str.*", "array": "array.*", "strategy": "strategy.* (orders, position, risk)",
+              "request": "request.* (other data)", "ticker": "ticker.*", "timeframe": "timeframe.*", "input": "input.* (robot parameters)"}
+    values, funcs, consts, old = {}, {}, [], []
+    group = lambda name: name.split(".")[0] if "." in name else ""
+    for l in open(src, encoding="utf-8"):
+        kind, _, rest = l.strip().partition(" ")
+        if kind in ("s", "g", "g@"):
+            for name in rest.split(): values.setdefault(group(name), []).append(name)
+        elif kind in ("f", "f@"):
+            name = rest.split("(")[0]
+            if ".point" in name[-6:] or name.endswith(".gradient"): continue  # another argument form of the same function
+            funcs.setdefault(group(name), []).append(re.sub(r"\?(\w+)=(\w+)", r"\1=\2", rest).replace(",", ", "))
+        elif kind == "c":
+            prefix, *names = rest.split(); consts.append((prefix, [n.split("=")[0] for n in names]))
+        elif kind == "a": old += rest.split()
+    out = ["# Pine Script built-ins of the FMZ Pine engine (generated from the compiler's table)", "",
+           "Every built-in the platform knows, with its parameters in order. A name that is not here is a compile error. Behaviour follows TradingView; what differs is in `references/pine.md`.", ""]
+    for k in sorted(set(values) | set(funcs)):
+        out += [f"## {pretty.get(k, k + '.*')}", ""]
+        if k in values: out += ["Variables: " + ", ".join(f"`{v}`" for v in values[k]), ""]
+        if k in funcs: out += [f"- `{f}`" for f in funcs[k]] + [""]
+    out += ["## Constants", ""] + [f"- `{p}*`: {', '.join(names)}" for p, names in consts] + [""]
+    out += ["## Old names", "", "Names of earlier Pine versions that still work: " + ", ".join(f"`{x.split('=')[0]}` (`{x.split('=')[1]}`)" for x in old if x.split("=")[0] != x.split("=")[1]) + ".", ""]
     open(dst, "w", encoding="utf-8").write("\n".join(out))
 
 def build_my(src, dst):

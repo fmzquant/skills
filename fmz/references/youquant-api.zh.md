@@ -7209,7 +7209,7 @@ fn main() {
 
 ```javascript
 function main() {
-    // 链接中的xxx部分为查询数据的编码，此处xxx仅为示例。具体查询链接可登录datadata.cn平台创建，也可在优宽量化平台的「数据探索」页面创建
+    // 链接中的xxx部分为查询数据的编码，此处xxx仅为示例。具体查询链接可登录datadata.cn平台创建
     Log(exchange.GetData("https://www.datadata.cn/api/v1/query/xxx/data"))
 }
 ```
@@ -7221,7 +7221,7 @@ def main():
 
 ```rust
 fn main() {
-    // 链接中的xxx部分为查询数据的编码，此处xxx仅为示例。具体查询链接可登录datadata.cn平台创建，也可在优宽量化平台的「数据探索」页面创建
+    // 链接中的xxx部分为查询数据的编码，此处xxx仅为示例。具体查询链接可登录datadata.cn平台创建
     Log!(exchange.GetData("https://www.datadata.cn/api/v1/query/xxx/data"));
 }
 ```
