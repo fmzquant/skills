@@ -161,7 +161,7 @@ HTTP, database, crypto, misc:
 | Suffix / form | Effect |
 |---|---|
 | `"... #ff0000"` | colours the line |
-| `"...@"` | also pushes it (email/webhook from the account's push settings); one push per 20 s is kept; none in backtest or debug tool |
+| `"...@"` | also pushes it (app/email/Telegram, as enabled in the account's push settings); one push per 20 s is kept; none in backtest or debug tool |
 | `"...&"` | private line (hidden when the robot is shared publicly) |
 | `` "`data:image/png;base64,...`" `` | embeds an image |
 | `"[trans]中文|abc[/trans]"` | localised text |

@@ -2851,51 +2851,9 @@ fn main() {
 
 若```Log()```函数输出的内容以```@```字符结尾，则该条日志会进入消息推送队列。
 
-消息将推送到当前优宽量化交易平台账号[推送设置](https://www.youquant.com/m/account)中配置的邮箱、WebHook地址等。[调试工具](https://www.youquant.com/m/debug)与回测系统不支持消息推送。消息推送存在频率限制，具体规则如下：在一个实盘的20秒周期内，仅保留并推送最后一条推送消息，其余消息将被过滤而不予推送（通过 Log 函数输出的推送日志仍会正常打印显示在日志区域）。
+消息将推送到当前优宽量化交易平台账号[推送设置](https://www.youquant.com/m/account)中开启的渠道（App、邮箱）。[调试工具](https://www.youquant.com/m/debug)与回测系统不支持消息推送。消息推送存在频率限制，具体规则如下：在一个实盘的20秒周期内，仅保留并推送最后一条推送消息，其余消息将被过滤而不予推送（通过 Log 函数输出的推送日志仍会正常打印显示在日志区域）。
 
 若```Log()```函数输出的内容以```&```字符结尾，则该条日志将被标记为私密日志。当实盘公开展示时，该条日志对其他用户隐藏，但在实盘拥有者账户视角下不隐藏。可用于记录API密钥、账户余额等敏感信息。例如：```Log("私密信息", "&")```。
-
-关于```WebHook```推送，可以使用```Golang```编写服务程序：
-
-```go
-package main
-
-import (
-    "fmt"
-    "net/http"
-)
-
-func Handle (w http.ResponseWriter, r *http.Request) {
-    defer func() {
-        fmt.Println("req:", *r)
-    }()
-}
-
-func main () {
-    fmt.Println("listen http://localhost:9090")
-    http.HandleFunc("/data", Handle)
-    http.ListenAndServe(":9090", nil)
-}
-```
-
-在[推送设置](https://www.youquant.com/m/account)中设置```WebHook```地址：```http://XXX.XX.XXX.XX:9090/data?data=Hello_youquant```。运行编写好的```Golang```服务程序后，启动策略进行实盘运行。以下为使用```JavaScript```语言编写的策略，策略运行时会执行```Log()```函数并推送消息：
-```javascript
-function main() {
-    Log("msg", "@")
-}
-```
-
-```Golang```语言编写的服务程序接收到推送后，打印如下信息：
-```text
-listen http://localhost:9090
-
-req: {GET /data?data=Hello_youquant HTTP/1.1 1 1
-map[User-Agent:[Mozilla/5.0 (Macintosh; Intel Mac OS X 10_9_3)
-AppleWebKit/537.36 (KHTML, like Gecko) Chrome/xx.x.xxxx.xxx
-Safari/537.36] Accept-Encoding:[gzip]] {} <nil> 0 [] false
-1XX.XX.X.XX:9090 map[] map[] <nil> map[] XXX.XX.XXX.XX:4xxx2
-/data?data=Hello_youquant <nil> <nil> <nil> 0xc420056300
-```
 
 See also: `LogReset`, `LogVacuum`
 

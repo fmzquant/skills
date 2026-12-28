@@ -146,7 +146,7 @@ def main():
 
 ## Logging, status, timing, persistence
 
-- `Log(*args)` joins arguments with spaces. Trailing `"#ff0000"` colours the line, trailing `"@"` pushes it (email/webhook, live only, ~1 per 20 s), trailing `"&"` marks it private. `` Log("`data:image/png;base64,...`") `` shows an image; `Log(plt)` logs a matplotlib figure. `print()` goes to the process stdout (`get_robot_output` / debug panel), not the strategy log.
+- `Log(*args)` joins arguments with spaces. Trailing `"#ff0000"` colours the line, trailing `"@"` pushes it (app/email/Telegram, live only, ~1 per 20 s), trailing `"&"` marks it private. `` Log("`data:image/png;base64,...`") `` shows an image; `Log(plt)` logs a matplotlib figure. `print()` goes to the process stdout (`get_robot_output` / debug panel), not the strategy log.
 - `LogProfit(value, *extra)` draws the profit curve; `LogProfitReset(remain=0)`, `LogReset(remain=0)`, `LogVacuum()`, `EnableLog(False)`.
 - `LogStatus(*args)` sets the status bar. Tables: `` LogStatus("`" + json.dumps(tbl) + "`") `` with `tbl = {"type": "table", "title": "...", "cols": [...], "rows": [[...], ...]}`; a list of tables renders as tabs; a cell or standalone `{"type": "button", "cmd": "coverAll", "name": "Close all"}` arrives in `GetCommand()` as `"coverAll"`. Multi-line text and `#ff0000` colours work too.
 - `GetCommand()` → `"name:value"` (`"name"` for bare buttons; dropdowns send the option index) or falsy when nothing is queued. Poll it every loop and split it yourself.
