@@ -1631,6 +1631,23 @@ impl KLineChart {
     pub fn signal(&mut self, direction: &str, price: f64, qty: f64, id: &str) {
         todo!()
     }
+    /// Mark a filled order. The same `id` again changes it: write only the fields
+    /// to change. `json`: side ("buy"/"sell"), price, qty, text, close, time (ms,
+    /// defaults to the current bar). Sent with the next `close()`. Use either
+    /// `order` or `signal` in one chart.
+    pub fn order(&mut self, id: &str, json: &str) {
+        todo!()
+    }
+    /// Draw a shape. The same `id` again changes it: write only the fields to
+    /// change. `json`: `type` (line, label, box, polyline, table) and its fields;
+    /// x values are times in ms. Sent with the next `close()`.
+    pub fn draw(&mut self, id: &str, json: &str) {
+        todo!()
+    }
+    /// Remove what `order` or `draw` added with this `id`.
+    pub fn remove(&mut self, id: &str) {
+        todo!()
+    }
 }
 
 /// A method token for [`Exchange::Go`]: carries the op name and result type. The

@@ -1552,6 +1552,23 @@ class IKLineChart:
         ``"closesell"``/``"closeshort"``; ``id`` defaults to ``direction``."""
         ...
 
+    def order(self, id: Union[str, int], options: Optional[dict[str, Any]] = None, **kwargs: Any) -> None:
+        """Mark a filled order. The same ``id`` again changes it: write only the fields to change. Sent with the next ``close()``.
+        Fields: ``side`` (``"buy"``/``"sell"``), ``price``, ``qty``, ``text``, ``close`` (closes a position), ``time`` (ms, defaults to the current bar).
+        Use either ``order`` or ``signal`` in one chart: when both are used, only the signal marks are drawn."""
+        ...
+
+    def draw(self, id: Union[str, int], options: Optional[dict[str, Any]] = None, **kwargs: Any) -> None:
+        """Draw a shape. The same ``id`` again changes it: write only the fields to change. Sent with the next ``close()``.
+        ``type`` is ``line`` (x1, y1, x2, y2, extend, color, style, width), ``label`` (x, y, text, color, textColor, style),
+        ``box`` (left, top, right, bottom, bgcolor, borderColor, text), ``polyline`` (points, closed, lineColor, fillColor)
+        or ``table`` (position, cells). x values are times in ms."""
+        ...
+
+    def remove(self, id: Union[str, int]) -> None:
+        """Remove what ``order`` or ``draw`` added with this ``id``. Sent with the next ``close()``."""
+        ...
+
 class IHttpOptions(TypedDict, total=False):
     """Options of ``HttpQuery()`` (all optional)."""
     method: str

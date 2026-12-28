@@ -6181,6 +6181,74 @@ c.signal("long", bar.High, 1.5)
 c.signal("long", bar.High, 1.5, "long");
 ```
 
+```order```是Pine语言中没有的函数，用于在K线上标出一张成交的订单。
+
+> order(id, options)
+>
+> options的字段：side（"buy"、"sell"）、price（成交价格）、qty（成交数量）、text（标记上的文字）、close（平仓单设置为真）、time（成交时间，毫秒时间戳，不写时为当前K线的时间）
+
+用同一个```id```再次调用是修改这张订单的标记，只需写要改的字段。同一个图表中```order()```和```signal()```只使用一种，两种都使用时只显示```signal()```的标记。
+
+```javascript
+c.order("open1", {side: "buy", price: bar.Close, qty: 1, text: "开多"})
+```
+
+```python
+c.order("open1", {"side": "buy", "price": bar.Close, "qty": 1, "text": "开多"})
+```
+
+```rust
+c.order("open1", &format!(r#"{{"side": "buy", "price": {}, "qty": 1, "text": "开多"}}"#, bar.Close));
+```
+
+```draw```是Pine语言中没有的函数，用于画一个图形。
+
+> draw(id, options)
+>
+> options的type字段为图形的种类，其余字段由种类决定。横坐标都是毫秒时间戳，纵坐标都是价格
+>
+> "line"（线）：x1、y1、x2、y2、color、width、style（"solid"、"dashed"、"dotted"）、extend（"left"、"right"、"both"，向哪一边延长）
+>
+> "label"（标签）：x、y、text、color、textColor、size、style（"label_down"、"label_up"等）
+>
+> "box"（方块）：left、top、right、bottom、bgcolor、borderColor、borderWidth、text
+>
+> "polyline"（多段线）：points（[[x, y], ...]）、closed、lineColor、fillColor、lineWidth
+>
+> "table"（表格）：position（"top_right"等）、cells（[{column, row, text, textColor, bgcolor}, ...]）
+
+用同一个```id```再次调用是修改这个图形，只需写要改的字段。图形默认画在主图，```overlay```设置为假时画在副图。
+
+```javascript
+c.draw("stop", {type: "line", x1: bar.Time, y1: bar.Low, x2: bar.Time + 3600000, y2: bar.Low, extend: "right"})
+```
+
+```python
+c.draw("stop", {"type": "line", "x1": bar.Time, "y1": bar.Low, "x2": bar.Time + 3600000, "y2": bar.Low, "extend": "right"})
+```
+
+```rust
+c.draw("stop", &format!(r#"{{"type": "line", "x1": {}, "y1": {}, "x2": {}, "y2": {}, "extend": "right"}}"#, bar.Time, bar.Low, bar.Time + 3600000, bar.Low));
+```
+
+```remove```是Pine语言中没有的函数，用于去掉以这个```id```添加的订单标记或图形。
+
+> remove(id)
+
+```order()```、```draw()```、```remove()```都在```close(bar)```时一起更新到图表。
+
+```javascript
+c.remove("stop")
+```
+
+```python
+c.remove("stop")
+```
+
+```rust
+c.remove("stop");
+```
+
 ```reset```是Pine语言中没有的函数，用于清空图表数据。
 
 > reset(remain)
@@ -6197,6 +6265,97 @@ c.reset()
 
 ```rust
 c.reset(0);
+```
+
+标出成交的订单，画一条止损线：止损价变了移动这条线，平仓后去掉。
+
+```javascript
+function main() {
+    var c = KLineChart({overlay: true})
+    var records = exchange.GetRecords("rb888")
+    if (!records) return
+    var n = 0, stop = 0
+    for (var bar of records) {
+        c.begin(bar)
+        if (stop == 0 && bar.Close > bar.Open) {
+            // 开仓：标出订单，画一条止损线
+            n++
+            stop = bar.Low
+            c.order("open" + n, {side: "buy", price: bar.Close, qty: 1, text: "开多"})
+            c.draw("stop", {type: "line", x1: bar.Time, y1: stop, x2: bar.Time + 3600000, y2: stop, extend: "right", color: "#ef5350"})
+        } else if (stop > 0 && bar.Low <= stop) {
+            // 平仓：标出订单，去掉止损线
+            c.order("close" + n, {side: "sell", close: true, price: stop, qty: 1, text: "止损"})
+            c.remove("stop")
+            stop = 0
+        } else if (stop > 0 && bar.Low > stop * 1.01) {
+            // 价格上涨后移动止损线：同一个id，只写要改的字段
+            stop = bar.Low
+            c.draw("stop", {y1: stop, y2: stop})
+        }
+        c.close()
+    }
+}
+```
+
+```python
+def main():
+    c = KLineChart({"overlay": True})
+    records = exchange.GetRecords("rb888")
+    if not records:
+        return
+    n = 0
+    stop = 0
+    for bar in records:
+        c.begin(bar)
+        if stop == 0 and bar.Close > bar.Open:
+            # 开仓：标出订单，画一条止损线
+            n += 1
+            stop = bar.Low
+            c.order("open" + str(n), {"side": "buy", "price": bar.Close, "qty": 1, "text": "开多"})
+            c.draw("stop", {"type": "line", "x1": bar.Time, "y1": stop, "x2": bar.Time + 3600000, "y2": stop, "extend": "right", "color": "#ef5350"})
+        elif stop > 0 and bar.Low <= stop:
+            # 平仓：标出订单，去掉止损线
+            c.order("close" + str(n), {"side": "sell", "close": True, "price": stop, "qty": 1, "text": "止损"})
+            c.remove("stop")
+            stop = 0
+        elif stop > 0 and bar.Low > stop * 1.01:
+            # 价格上涨后移动止损线：同一个id，只写要改的字段
+            stop = bar.Low
+            c.draw("stop", {"y1": stop, "y2": stop})
+        c.close()
+```
+
+```rust
+fn main() {
+    let mut c = KLineChart::new(r#"{"overlay": true}"#);
+    let Ok(records) = exchange.GetRecords("rb888", None, None) else { return };
+    let mut n = 0;
+    let mut stop = 0.0;
+    for bar in &records {
+        c.begin(bar);
+        if stop == 0.0 && bar.Close > bar.Open {
+            // 开仓：标出订单，画一条止损线
+            n += 1;
+            stop = bar.Low;
+            c.order(&format!("open{}", n), &format!(r#"{{"side": "buy", "price": {}, "qty": 1, "text": "开多"}}"#, bar.Close));
+            c.draw("stop", &format!(
+                r##"{{"type": "line", "x1": {}, "y1": {}, "x2": {}, "y2": {}, "extend": "right", "color": "#ef5350"}}"##,
+                bar.Time, stop, bar.Time + 3600000, stop
+            ));
+        } else if stop > 0.0 && bar.Low <= stop {
+            // 平仓：标出订单，去掉止损线
+            c.order(&format!("close{}", n), &format!(r#"{{"side": "sell", "close": true, "price": {}, "qty": 1, "text": "止损"}}"#, stop));
+            c.remove("stop");
+            stop = 0.0;
+        } else if stop > 0.0 && bar.Low > stop * 1.01 {
+            // 价格上涨后移动止损线：同一个id，只写要改的字段
+            stop = bar.Low;
+            c.draw("stop", &format!(r#"{{"y1": {}, "y2": {}}}"#, stop, stop));
+        }
+        c.close();
+    }
+}
 ```
 
 策略自定义绘图只能采用```KLineChart()```函数或```Chart()```函数两种方式中的一种。有关```KLineChart()```函数调用时所用的颜色、样式等设置，请参阅[使用KLineChart函数画图的专题文章](https://www.youquant.com/digest-topic/9471)。

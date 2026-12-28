@@ -3922,7 +3922,7 @@ Parameters:
 
 - `options` (object / object数组, required): 图表配置对象：```overlay```为```true```时画在主图、```false```时画在副图；```pricePrecision```、```volumePrecision```为价格、成交量显示的小数位数（0为取整）。其它字段见`KLineChart-options`。
 
-Returns (object): 图表对象，画图方法（```barcolor```、```bgcolor```、```plot```、```fill```、```hline```、```plotarrow```、```plotshape```、```plotchar```、```plotcandle```、```signal```、```reset```）的参数见`KLineChart-return`。在K线数据上遍历画图时，每根K线的画图操作必须以```begin(bar)```开始、以```close(bar)```结束。
+Returns (object): 图表对象，画图方法（```barcolor```、```bgcolor```、```plot```、```fill```、```hline```、```plotarrow```、```plotshape```、```plotchar```、```plotcandle```、```signal```、```order```、```draw```、```remove```、```reset```）的参数见`KLineChart-return`。在K线数据上遍历画图时，每根K线的画图操作必须以```begin(bar)```开始、以```close(bar)```结束。
 
 画出K线，并在K线上叠加收盘价曲线。
 
@@ -4162,6 +4162,97 @@ fn main() {
         c.barcolor(if bar.Close > bar.Open { "rgba(255, 0, 0, 0.2)" } else { "rgba(0, 0, 0, 0.2)" }, "{}");
         c.plot(bar.High, r#"{"title": "high"}"#);
         c.plot(bar.Low, r#"{"title": "low"}"#);
+        c.close();
+    }
+}
+```
+
+标出成交的订单，画一条止损线：止损价变了移动这条线，平仓后去掉。
+
+```javascript
+function main() {
+    var c = KLineChart({overlay: true})
+    var records = exchange.GetRecords()
+    if (!records) return
+    var n = 0, stop = 0
+    for (var bar of records) {
+        c.begin(bar)
+        if (stop == 0 && bar.Close > bar.Open) {
+            // 开仓：标出订单，画一条止损线
+            n++
+            stop = bar.Low
+            c.order("open" + n, {side: "buy", price: bar.Close, qty: 1, text: "开多"})
+            c.draw("stop", {type: "line", x1: bar.Time, y1: stop, x2: bar.Time + 3600000, y2: stop, extend: "right", color: "#ef5350"})
+        } else if (stop > 0 && bar.Low <= stop) {
+            // 平仓：标出订单，去掉止损线
+            c.order("close" + n, {side: "sell", close: true, price: stop, qty: 1, text: "止损"})
+            c.remove("stop")
+            stop = 0
+        } else if (stop > 0 && bar.Low > stop * 1.01) {
+            // 价格上涨后移动止损线：同一个id，只写要改的字段
+            stop = bar.Low
+            c.draw("stop", {y1: stop, y2: stop})
+        }
+        c.close()
+    }
+}
+```
+
+```python
+def main():
+    c = KLineChart({"overlay": True})
+    records = exchange.GetRecords()
+    if not records:
+        return
+    n = 0
+    stop = 0
+    for bar in records:
+        c.begin(bar)
+        if stop == 0 and bar.Close > bar.Open:
+            # 开仓：标出订单，画一条止损线
+            n += 1
+            stop = bar.Low
+            c.order("open" + str(n), {"side": "buy", "price": bar.Close, "qty": 1, "text": "开多"})
+            c.draw("stop", {"type": "line", "x1": bar.Time, "y1": stop, "x2": bar.Time + 3600000, "y2": stop, "extend": "right", "color": "#ef5350"})
+        elif stop > 0 and bar.Low <= stop:
+            # 平仓：标出订单，去掉止损线
+            c.order("close" + str(n), {"side": "sell", "close": True, "price": stop, "qty": 1, "text": "止损"})
+            c.remove("stop")
+            stop = 0
+        elif stop > 0 and bar.Low > stop * 1.01:
+            # 价格上涨后移动止损线：同一个id，只写要改的字段
+            stop = bar.Low
+            c.draw("stop", {"y1": stop, "y2": stop})
+        c.close()
+```
+
+```rust
+fn main() {
+    let mut c = KLineChart::new(r#"{"overlay": true}"#);
+    let Ok(records) = exchange.GetRecords(None, None, None) else { return };
+    let mut n = 0;
+    let mut stop = 0.0;
+    for bar in &records {
+        c.begin(bar);
+        if stop == 0.0 && bar.Close > bar.Open {
+            // 开仓：标出订单，画一条止损线
+            n += 1;
+            stop = bar.Low;
+            c.order(&format!("open{}", n), &format!(r#"{{"side": "buy", "price": {}, "qty": 1, "text": "开多"}}"#, bar.Close));
+            c.draw("stop", &format!(
+                r##"{{"type": "line", "x1": {}, "y1": {}, "x2": {}, "y2": {}, "extend": "right", "color": "#ef5350"}}"##,
+                bar.Time, stop, bar.Time + 3600000, stop
+            ));
+        } else if stop > 0.0 && bar.Low <= stop {
+            // 平仓：标出订单，去掉止损线
+            c.order(&format!("close{}", n), &format!(r#"{{"side": "sell", "close": true, "price": {}, "qty": 1, "text": "止损"}}"#, stop));
+            c.remove("stop");
+            stop = 0.0;
+        } else if stop > 0.0 && bar.Low > stop * 1.01 {
+            // 价格上涨后移动止损线：同一个id，只写要改的字段
+            stop = bar.Low;
+            c.draw("stop", &format!(r#"{{"y1": {}, "y2": {}}}"#, stop, stop));
+        }
         c.close();
     }
 }
@@ -27475,6 +27566,9 @@ Fields:
 - `plotchar(series, title, char, location, color, offset, text, textcolor, editable, size, show_last, display, overlay)` (function): 用任意Unicode字符画形状。```location```、```size```、```display```的取值同```plotshape()```。
 - `plotcandle(open, high, low, close, title, color, wickcolor, editable, show_last, bordercolor, display, overlay)` (function): 画K线。```display```可选```none```、```all```。
 - `signal(direction, price, qty, id)` (function): Pine语言没有的方法，画买卖信号。```direction```可选```long```、```closelong```、```short```、```closeshort```；```price```为标记的纵轴位置；```qty```为交易数量；```id```可选，替换默认显示的文字（默认为交易方向）。
+- `order(id, options)` (function): Pine语言没有的方法，在K线上标出一张成交的订单。```id```为字符串或数字（```Rust```中为字符串），用同一个```id```再次调用是修改这张订单的标记，只需写要改的字段。```options```的字段见备注。
+- `draw(id, options)` (function): Pine语言没有的方法，画一个图形（线、标签、方块、多段线、表格）。用同一个```id```再次调用是修改这个图形，只需写要改的字段。```options```的字段见备注。
+- `remove(id)` (function): Pine语言没有的方法，去掉用```order()```或```draw()```以这个```id```添加的内容。
 - `reset(remain)` (function): Pine语言没有的方法，清空图表数据；```remain```为保留的数据条数，不传时清空全部。```Rust```中必须传入```remain```。
 
 参数列表中第一个参数之后的参数都可以省略。```JavaScript```不能按参数名传参，用一个```{参数名: 值}```对象指定，例如```c.fill(h, l, {color: "rgba(255, 0, 0, 0.2)", title: "fill"})```、```c.plotshape(bar.Low, {style: "diamond"})```；```Python```使用关键字参数，例如```c.plotshape(bar.Low, style = "diamond")```；```Rust```中各方法的最后一个参数是JSON字符串形式的选项（没有选项时传```"{}"```），例如```c.plot(bar.High, r#"{"title": "high"}"#)```，```plotshape()```、```plotchar()```的第一个参数为布尔值，为真时在该K线上画出。
@@ -27484,6 +27578,20 @@ Fields:
 ```plot()```参数的取值：```style```可选```stepline_diamond```、```stepline```、```cross```、```areabr```、```area```、```circles```、```columns```、```histogram```、```linebr```、```line```；```display```可选```none```、```all```。数值传```NaN```（```Python```为```None```）时该点不画，配合```linebr```可以画不连续的线。
 
 ```plotshape()```参数的取值：```style```可选```diamond```、```square```、```label_down```、```label_up```、```arrow_down```、```arrow_up```、```circle```、```flag```、```triangle_down```、```triangle_up```、```cross```、```xcross```；```location```可选```abovebar```、```belowbar```、```top```、```bottom```、```absolute```；```size```可选```10px```、```14px```、```20px```、```40px```、```80px```（对应Pine语言的```size.tiny```、```size.small```、```size.normal```、```size.large```、```size.huge```，```size.auto```即```size.small```）；```display```可选```none```、```all```。
+
+```order()```的```options```字段：```side```为买卖方向，可选```buy```、```sell```；```price```为成交价格；```qty```为成交数量；```text```为标记上的文字；```close```为布尔值，平仓单设置为真；```time```为成交时间（毫秒时间戳），不写时为当前K线的时间。
+
+```draw()```的```options```字段：```type```为图形的种类，其余字段由种类决定。横坐标都是毫秒时间戳，纵坐标都是价格。图形默认画在主图，```overlay```设置为假时画在副图。
+
+| type | 图形 | 字段 |
+| - | - | - |
+| line | 线 | x1、y1、x2、y2、color、width、style（solid、dashed、dotted）、extend（left、right、both，向哪一边延长） |
+| label | 标签 | x、y、text、color、textColor、size、style（label_down、label_up等，同plotshape()） |
+| box | 方块 | left、top、right、bottom、bgcolor、borderColor、borderWidth、text |
+| polyline | 多段线 | points（[[x, y], ...]）、closed（是否首尾相连）、lineColor、fillColor、lineWidth |
+| table | 表格 | position（top_right、bottom_left等）、cells（[{column, row, text, textColor, bgcolor}, ...]） |
+
+```order()```、```draw()```、```remove()```写在```begin(bar)```和```close(bar)```之间，在```close(bar)```时一起更新到图表。同一个图表中```order()```和```signal()```只使用一种，两种都使用时只显示```signal()```的标记。
 
 See also: `KLineChart`, `KLineChart-options`
 

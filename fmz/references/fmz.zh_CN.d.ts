@@ -2456,6 +2456,40 @@ interface IKLineChart {
      * ```
      */
     signal(direction: string, price: number, qty: number, id?: string): void;
+
+    /**
+     * 在图表上标一张成交的单。同一个 id 再调用一次是改它，只写要改的。随下一次 close() 送出
+     * 一张图里 order 和 signal 用一种：两种都用时只画 signal 的标记
+     * @param id - 这张单的标识
+     * @param options - { side: "buy" 或 "sell", price, qty, text, close(平仓为 true), time(毫秒，默认是当前这根 K 线) }
+     * ```js
+     * c.order("a1", { side: "buy", price: 50000, qty: 0.1, text: "开多" });
+     * c.order("a1", { price: 50010, qty: 0.2 });
+     * ```
+     */
+    order(id: string | number, options: { [key: string]: any }): void;
+
+    /**
+     * 在图表上画一个图形。同一个 id 再调用一次是改它，只写要改的。随下一次 close() 送出
+     * @param id - 这个图形的标识
+     * @param options - type 和它的字段，横坐标都是毫秒时间。画在主图上，overlay 为 false 时画在副图
+     * - line 线: { x1, y1, x2, y2, extend: "left" | "right" | "both", color, style: "solid" | "dashed" | "dotted", width }
+     * - label 标签: { x, y, text, color, textColor, style: "label_down" | "label_up" 等, size }
+     * - box 方块: { left, top, right, bottom, bgcolor, borderColor, borderWidth, text }
+     * - polyline 多段线: { points: [[时间, 价格], ...], closed, lineColor, fillColor, lineWidth }
+     * - table 表格: { position: "top_right" 等, cells: [{ column, row, text, textColor, bgcolor }] }
+     * ```js
+     * c.draw("stop", { type: "line", x1: bar.Time, y1: 49000, x2: bar.Time + 3600000, y2: 49000, extend: "right", color: "#ef5350" });
+     * c.draw("stop", { y1: 49500, y2: 49500 });
+     * ```
+     */
+    draw(id: string | number, options: { [key: string]: any }): void;
+
+    /**
+     * 去掉 order 或 draw 用这个 id 加的。随下一次 close() 送出
+     * @param id - 传给 order 或 draw 的标识
+     */
+    remove(id: string | number): void;
 }
 
 /**

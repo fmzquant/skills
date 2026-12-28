@@ -1525,6 +1525,23 @@ class IKLineChart:
         ``"closesell"``/``"closeshort"``；``id`` 缺省为 ``direction``。"""
         ...
 
+    def order(self, id: Union[str, int], options: Optional[dict[str, Any]] = None, **kwargs: Any) -> None:
+        """标一张成交的单。同一个 ``id`` 再调用一次是改它，只写要改的。随下一次 ``close()`` 送出。
+        字段：``side``（``"buy"``/``"sell"``）、``price``、``qty``、``text``、``close``（平仓）、``time``（毫秒，缺省是当前这根 K 线）。
+        一张图里 ``order`` 和 ``signal`` 用一种：两种都用时只画 signal 的标记。"""
+        ...
+
+    def draw(self, id: Union[str, int], options: Optional[dict[str, Any]] = None, **kwargs: Any) -> None:
+        """画一个图形。同一个 ``id`` 再调用一次是改它，只写要改的。随下一次 ``close()`` 送出。
+        ``type``：``line``（x1、y1、x2、y2、extend、color、style、width）、``label``（x、y、text、color、textColor、style）、
+        ``box``（left、top、right、bottom、bgcolor、borderColor、text）、``polyline``（points、closed、lineColor、fillColor）
+        或 ``table``（position、cells）。横坐标都是毫秒时间。"""
+        ...
+
+    def remove(self, id: Union[str, int]) -> None:
+        """去掉 ``order`` 或 ``draw`` 用这个 ``id`` 加的。随下一次 ``close()`` 送出。"""
+        ...
+
 class IHttpOptions(TypedDict, total=False):
     """``HttpQuery()`` 的请求设置（所有字段都可选）。"""
     method: str

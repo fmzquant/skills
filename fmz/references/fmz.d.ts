@@ -2473,6 +2473,40 @@ interface IKLineChart {
      * ```
      */
     signal(direction: string, price: number, qty: number, id?: string): void;
+
+    /**
+     * Mark a filled order on the chart. Calling again with the same id changes it: write only the fields to change. Sent with the next close()
+     * Use either order or signal in one chart: when both are used, only the signal marks are drawn
+     * @param id - Identifier of the order
+     * @param options - { side: "buy" or "sell", price, qty, text, close (true if it closes a position), time (ms, defaults to the current bar) }
+     * ```js
+     * c.order("a1", { side: "buy", price: 50000, qty: 0.1, text: "Open" });
+     * c.order("a1", { price: 50010, qty: 0.2 });
+     * ```
+     */
+    order(id: string | number, options: { [key: string]: any }): void;
+
+    /**
+     * Draw a shape on the chart. Calling again with the same id changes it: write only the fields to change. Sent with the next close()
+     * @param id - Identifier of the shape
+     * @param options - type and its fields; x values are times in ms. Drawn on the price chart unless overlay is false
+     * - line: { x1, y1, x2, y2, extend: "left" | "right" | "both", color, style: "solid" | "dashed" | "dotted", width }
+     * - label: { x, y, text, color, textColor, style: "label_down" | "label_up" | ..., size }
+     * - box: { left, top, right, bottom, bgcolor, borderColor, borderWidth, text }
+     * - polyline: { points: [[time, price], ...], closed, lineColor, fillColor, lineWidth }
+     * - table: { position: "top_right" | ..., cells: [{ column, row, text, textColor, bgcolor }] }
+     * ```js
+     * c.draw("stop", { type: "line", x1: bar.Time, y1: 49000, x2: bar.Time + 3600000, y2: 49000, extend: "right", color: "#ef5350" });
+     * c.draw("stop", { y1: 49500, y2: 49500 });
+     * ```
+     */
+    draw(id: string | number, options: { [key: string]: any }): void;
+
+    /**
+     * Remove what order or draw added with this id. Sent with the next close()
+     * @param id - Identifier given to order or draw
+     */
+    remove(id: string | number): void;
 }
 
 /**

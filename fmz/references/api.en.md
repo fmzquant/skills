@@ -3964,7 +3964,7 @@ Parameters:
 
 - `options` (object / object array, required): Chart configuration object: ```overlay``` draws on the main chart when ```true``` and on a sub-chart when ```false```; ```pricePrecision``` and ```volumePrecision``` set the decimals shown for prices and volumes (0 rounds to integers). See `KLineChart-options` for other fields.
 
-Returns (object): A chart object; the parameters of its drawing methods (```barcolor```, ```bgcolor```, ```plot```, ```fill```, ```hline```, ```plotarrow```, ```plotshape```, ```plotchar```, ```plotcandle```, ```signal```, ```reset```) are described in `KLineChart-return`. When drawing over K-line data, the drawing calls for each bar must start with ```begin(bar)``` and end with ```close(bar)```.
+Returns (object): A chart object; the parameters of its drawing methods (```barcolor```, ```bgcolor```, ```plot```, ```fill```, ```hline```, ```plotarrow```, ```plotshape```, ```plotchar```, ```plotcandle```, ```signal```, ```order```, ```draw```, ```remove```, ```reset```) are described in `KLineChart-return`. When drawing over K-line data, the drawing calls for each bar must start with ```begin(bar)``` and end with ```close(bar)```.
 
 Draw the K-lines with a close-price line overlaid.
 
@@ -4214,6 +4214,97 @@ fn main() {
         c.barcolor(if bar.Close > bar.Open { "rgba(255, 0, 0, 0.2)" } else { "rgba(0, 0, 0, 0.2)" }, "{}");
         c.plot(bar.High, r#"{"title": "high"}"#);
         c.plot(bar.Low, r#"{"title": "low"}"#);
+        c.close();
+    }
+}
+```
+
+Mark the executed orders and draw a stop-loss line: move the line when the stop price changes and remove it after the position is closed.
+
+```javascript
+function main() {
+    var c = KLineChart({overlay: true})
+    var records = exchange.GetRecords()
+    if (!records) return
+    var n = 0, stop = 0
+    for (var bar of records) {
+        c.begin(bar)
+        if (stop == 0 && bar.Close > bar.Open) {
+            // Open: mark the order and draw a stop-loss line
+            n++
+            stop = bar.Low
+            c.order("open" + n, {side: "buy", price: bar.Close, qty: 1, text: "Long"})
+            c.draw("stop", {type: "line", x1: bar.Time, y1: stop, x2: bar.Time + 3600000, y2: stop, extend: "right", color: "#ef5350"})
+        } else if (stop > 0 && bar.Low <= stop) {
+            // Close: mark the order and remove the stop-loss line
+            c.order("close" + n, {side: "sell", close: true, price: stop, qty: 1, text: "Stop"})
+            c.remove("stop")
+            stop = 0
+        } else if (stop > 0 && bar.Low > stop * 1.01) {
+            // Move the line up as the price rises: same id, only the fields that change
+            stop = bar.Low
+            c.draw("stop", {y1: stop, y2: stop})
+        }
+        c.close()
+    }
+}
+```
+
+```python
+def main():
+    c = KLineChart({"overlay": True})
+    records = exchange.GetRecords()
+    if not records:
+        return
+    n = 0
+    stop = 0
+    for bar in records:
+        c.begin(bar)
+        if stop == 0 and bar.Close > bar.Open:
+            # Open: mark the order and draw a stop-loss line
+            n += 1
+            stop = bar.Low
+            c.order("open" + str(n), {"side": "buy", "price": bar.Close, "qty": 1, "text": "Long"})
+            c.draw("stop", {"type": "line", "x1": bar.Time, "y1": stop, "x2": bar.Time + 3600000, "y2": stop, "extend": "right", "color": "#ef5350"})
+        elif stop > 0 and bar.Low <= stop:
+            # Close: mark the order and remove the stop-loss line
+            c.order("close" + str(n), {"side": "sell", "close": True, "price": stop, "qty": 1, "text": "Stop"})
+            c.remove("stop")
+            stop = 0
+        elif stop > 0 and bar.Low > stop * 1.01:
+            # Move the line up as the price rises: same id, only the fields that change
+            stop = bar.Low
+            c.draw("stop", {"y1": stop, "y2": stop})
+        c.close()
+```
+
+```rust
+fn main() {
+    let mut c = KLineChart::new(r#"{"overlay": true}"#);
+    let Ok(records) = exchange.GetRecords(None, None, None) else { return };
+    let mut n = 0;
+    let mut stop = 0.0;
+    for bar in &records {
+        c.begin(bar);
+        if stop == 0.0 && bar.Close > bar.Open {
+            // Open: mark the order and draw a stop-loss line
+            n += 1;
+            stop = bar.Low;
+            c.order(&format!("open{}", n), &format!(r#"{{"side": "buy", "price": {}, "qty": 1, "text": "Long"}}"#, bar.Close));
+            c.draw("stop", &format!(
+                r##"{{"type": "line", "x1": {}, "y1": {}, "x2": {}, "y2": {}, "extend": "right", "color": "#ef5350"}}"##,
+                bar.Time, stop, bar.Time + 3600000, stop
+            ));
+        } else if stop > 0.0 && bar.Low <= stop {
+            // Close: mark the order and remove the stop-loss line
+            c.order(&format!("close{}", n), &format!(r#"{{"side": "sell", "close": true, "price": {}, "qty": 1, "text": "Stop"}}"#, stop));
+            c.remove("stop");
+            stop = 0.0;
+        } else if stop > 0.0 && bar.Low > stop * 1.01 {
+            // Move the line up as the price rises: same id, only the fields that change
+            stop = bar.Low;
+            c.draw("stop", &format!(r#"{{"y1": {}, "y2": {}}}"#, stop, stop));
+        }
         c.close();
     }
 }
@@ -27590,6 +27681,9 @@ Fields:
 - `plotchar(series, title, char, location, color, offset, text, textcolor, editable, size, show_last, display, overlay)` (function): Draws a shape with any Unicode character. ```location```, ```size``` and ```display``` take the same values as in ```plotshape()```.
 - `plotcandle(open, high, low, close, title, color, wickcolor, editable, show_last, bordercolor, display, overlay)` (function): Draws a candlestick. ```display```: ```none``` or ```all```.
 - `signal(direction, price, qty, id)` (function): Not in Pine: draws a trading signal. ```direction```: ```long```, ```closelong```, ```short```, ```closeshort```; ```price``` is the vertical position of the mark; ```qty``` is the quantity; the optional ```id``` replaces the default text (the direction).
+- `order(id, options)` (function): Not in Pine: marks an executed order on the chart. ```id``` is a string or a number (a string in ```Rust```); calling it again with the same ```id``` changes that mark, and only the fields that change are needed. See the remarks for the fields of ```options```.
+- `draw(id, options)` (function): Not in Pine: draws a shape (line, label, box, polyline or table). Calling it again with the same ```id``` changes that shape, and only the fields that change are needed. See the remarks for the fields of ```options```.
+- `remove(id)` (function): Not in Pine: removes what ```order()``` or ```draw()``` added under this ```id```.
 - `reset(remain)` (function): Not in Pine: clears the chart data; ```remain``` is the number of data points to keep, all are cleared when omitted. ```Rust``` requires ```remain```.
 
 All parameters after the first can be omitted. ```JavaScript``` cannot pass arguments by name, so use an object ```{name: value}```, for example ```c.fill(h, l, {color: "rgba(255, 0, 0, 0.2)", title: "fill"})``` or ```c.plotshape(bar.Low, {style: "diamond"})```; ```Python``` uses keyword arguments, for example ```c.plotshape(bar.Low, style = "diamond")```; in ```Rust``` the last parameter of each method is a JSON string of options (```"{}"``` for none), for example ```c.plot(bar.High, r#"{"title": "high"}"#)```, and the first parameter of ```plotshape()``` and ```plotchar()``` is a boolean that draws on the bar when true.
@@ -27599,6 +27693,20 @@ Colors can be written as ```"rgba(255, 0, 0, 0.2)"``` or ```"#FF0000"```.
 Values for ```plot()```: ```style```: ```stepline_diamond```, ```stepline```, ```cross```, ```areabr```, ```area```, ```circles```, ```columns```, ```histogram```, ```linebr```, ```line```; ```display```: ```none``` or ```all```. A ```NaN``` value (```None``` in ```Python```) leaves the point out, which together with ```linebr``` draws a broken line.
 
 Values for ```plotshape()```: ```style```: ```diamond```, ```square```, ```label_down```, ```label_up```, ```arrow_down```, ```arrow_up```, ```circle```, ```flag```, ```triangle_down```, ```triangle_up```, ```cross```, ```xcross```; ```location```: ```abovebar```, ```belowbar```, ```top```, ```bottom```, ```absolute```; ```size```: ```10px```, ```14px```, ```20px```, ```40px```, ```80px``` (Pine ```size.tiny```, ```size.small```, ```size.normal```, ```size.large```, ```size.huge```; ```size.auto``` is ```size.small```); ```display```: ```none``` or ```all```.
+
+Fields of ```options``` for ```order()```: ```side``` is ```buy``` or ```sell```; ```price``` is the filled price; ```qty``` is the filled quantity; ```text``` is the text on the mark; ```close``` is a boolean, true for an order that closes a position; ```time``` is the time of the fill (timestamp in milliseconds), the time of the current bar when omitted.
+
+Fields of ```options``` for ```draw()```: ```type``` is the kind of shape and decides the other fields. Horizontal coordinates are timestamps in milliseconds, vertical coordinates are prices. Shapes are drawn on the main chart by default, and on the sub-chart when ```overlay``` is false.
+
+| type | Shape | Fields |
+| - | - | - |
+| line | Line | x1, y1, x2, y2, color, width, style (solid, dashed, dotted), extend (left, right, both: the side to extend to) |
+| label | Label | x, y, text, color, textColor, size, style (label_down, label_up and others, as in plotshape()) |
+| box | Box | left, top, right, bottom, bgcolor, borderColor, borderWidth, text |
+| polyline | Polyline | points ([[x, y], ...]), closed (whether the ends are joined), lineColor, fillColor, lineWidth |
+| table | Table | position (top_right, bottom_left and others), cells ([{column, row, text, textColor, bgcolor}, ...]) |
+
+Call ```order()```, ```draw()``` and ```remove()``` between ```begin(bar)``` and ```close(bar)```; the chart is updated with them at ```close(bar)```. Use either ```order()``` or ```signal()``` in one chart: when both are used, only the ```signal()``` marks are shown.
 
 See also: `KLineChart`, `KLineChart-options`
 
