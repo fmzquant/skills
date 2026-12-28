@@ -238,7 +238,7 @@ def build_pine(src, dst):
     group = lambda name: name.split(".")[0] if "." in name else ""
     for l in open(src, encoding="utf-8"):
         kind, _, rest = l.strip().partition(" ")
-        if kind in ("s", "g", "g@"):
+        if kind in ("s", "s@", "g", "g@"):
             for name in rest.split(): values.setdefault(group(name), []).append(name)
         elif kind in ("f", "f@"):
             name = rest.split("(")[0]

@@ -447,7 +447,7 @@ Variables: `syminfo.ticker`, `syminfo.tickerid`, `syminfo.main_tickerid`, `symin
 
 ## ta.*
 
-Variables: `ta.tr`, `ta.obv`, `ta.accdist`, `ta.iii`, `ta.nvi`, `ta.pvi`, `ta.pvt`, `ta.wad`, `ta.wvad`, `ta.vwap`
+Variables: `ta.accdist`, `ta.tr`, `ta.obv`, `ta.iii`, `ta.nvi`, `ta.pvi`, `ta.pvt`, `ta.wad`, `ta.wvad`, `ta.vwap`
 
 - `ta.accdist(length)`
 - `ta.alma(series, length, offset, sigma, floor)`
