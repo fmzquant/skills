@@ -39258,10 +39258,12 @@ Polygon链上的预测市场。交易所对象通过Polymarket的CLOB（中央�
 | Builder API Key | 是 | Polymarket Builder API Key。（详见表下） |
 | Builder API Secret | 是 | Polymarket Builder API Secret，与```BuilderKey```、```BuilderPassphrase```一起用于relayer认证。 |
 | Builder API Passphrase | 是 | Polymarket Builder API Passphrase，与```BuilderKey```、```BuilderSecret```一起用于relayer认证。 |
+| 专线网关 | 否 | 可不填。（详见表下） |
 
 表中长说明的其余部分：
 
 - Builder API Key：与```BuilderSecret```、```BuilderPassphrase```三项都必须填写（缺一项启动时报错），用于赎回、合并、拆分时向relayer认证；下单用的CLOB接口凭据由私钥自动派生，不用这三项。
+- 专线网关：已开通Polymarket专线（AWS PrivateLink）时填网关域名，例如```nex-gateway.prod.defi.euw2.polymarket.sh```（可带```https://```，不能带路径）。填了以后CLOB接口（下单、撤单、订单、余额、账户成交、订单簿）和WebSocket行情推送、账户私有流都走专线；Gamma（市场信息、市场列表）、data（持仓、市场成交）和relayer（赎回、合并、拆分）仍走公网。这个域名只在开通专线的VPC里能解析，其它机器填了会连不上，不会退回公网。不填走公网。
 
 ##### 交易对与合约代码
 
@@ -39311,7 +39313,7 @@ Polygon链上的预测市场。交易所对象通过Polymarket的CLOB（中央�
 - ```batchOrders```：每个对象：```symbol```（完整品种代码）、```side```（```buy```/```sell```）、```price```（小于等于0为市价单）、```amount```（份额），可选```option```对象，键与下单参数相同（```orderType```、```expiration```、```postOnly```、```deferExec```、```slippage```，见注意事项）。
 - ```market```：```symbol```取该市场任一选项的品种代码；刚创建、还不在```exchange.GetMarkets()```当前页里的市场（例如短周期的涨跌盘）也能查到。没有配置私钥也可以调用。
 - ```market```的返回值：品种代码格式不对或市场不存在时报错。
-- ```base```：```exchange.IO("base", kind, url)```切换各服务的地址，```kind```只能是```gamma```（市场信息、市场列表）、```data```（持仓、市场成交）、```relayer```（赎回、合并、拆分）或```clob```（同一参形式，切换CLOB地址）。一参形式只接受```http://```、```https://```开头的地址，其它值报错。
+- ```base```：```exchange.IO("base", kind, url)```切换各服务的地址，```kind```只能是```gamma```（市场信息、市场列表）、```data```（持仓、市场成交）、```relayer```（赎回、合并、拆分）或```clob```（同一参形式，切换CLOB地址）。一参形式只接受```http://```、```https://```开头的地址，其它值报错。切换地址不影响WebSocket推送的地址；要让下单和推送都走Polymarket专线，填配置项```Gateway```。
 - ```gamma```：也可以把指令名写成完整的服务地址、第二个参数写路径，例如```exchange.IO("https://gamma-api.polymarket.com", "/markets/slug/will-btc-100k")```。
 
 通用指令```currency```见`exchange.IO`。

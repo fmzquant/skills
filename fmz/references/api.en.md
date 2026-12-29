@@ -39394,10 +39394,12 @@ A prediction market on the Polygon chain. The exchange object places orders and 
 | Builder API Key | Yes | The Polymarket Builder API Key. (more below the table) |
 | Builder API Secret | Yes | The Polymarket Builder API Secret, used with ```BuilderKey``` and ```BuilderPassphrase``` for relayer authentication. |
 | Builder API Passphrase | Yes | The Polymarket Builder API Passphrase, used with ```BuilderKey``` and ```BuilderSecret``` for relayer authentication. |
+| Private Gateway | No | Optional. (more below the table) |
 
 The rest of the longer descriptions in the table:
 
 - Builder API Key: It and ```BuilderSecret``` and ```BuilderPassphrase``` are all required (startup fails if any is missing) and authenticate to the relayer for redeem, merge and split; the CLOB API credentials used for orders are derived from the private key automatically and do not use these three.
+- Private Gateway: If you have Polymarket private connectivity (AWS PrivateLink), enter the gateway host, e.g. ```nex-gateway.prod.defi.euw2.polymarket.sh``` (```https://``` allowed, no path). The CLOB API (orders, cancels, open orders, balance, account fills, order books), the WebSocket market push and the private account stream then go over the private link; Gamma (market information and lists), data (positions, market trades) and relayer (redeem, merge, split) still use the public internet. The host resolves only inside the VPC with the private endpoint; on other machines the connection fails rather than falling back to the public internet. Leave empty to use the public internet.
 
 ##### Trading Pairs and Contract Codes
 
@@ -39447,7 +39449,7 @@ The rest of the longer descriptions in the table:
 - ```batchOrders```: Each object has ```symbol``` (full instrument code), ```side``` (```buy```/```sell```), ```price``` (0 or below is a market order), ```amount``` (shares), and an optional ```option``` object with the same keys as the order parameters (```orderType```, ```expiration```, ```postOnly```, ```deferExec```, ```slippage```; see the notes).
 - ```market```: ```symbol``` is the instrument code of either outcome of the market; a market that was just created and is not on the current page of ```exchange.GetMarkets()``` (a short-period Up/Down market, for example) is found too. It works without a private key.
 - ```market``` returns: An error when the instrument code is malformed or the market does not exist.
-- ```base```: ```exchange.IO("base", kind, url)``` switches the address of a service, where ```kind``` is ```gamma``` (market information and lists), ```data``` (positions and market trades), ```relayer``` (redeem, merge, split) or ```clob``` (the CLOB address, as in the one-argument form). The one-argument form accepts only addresses starting with ```http://``` or ```https://```; anything else fails.
+- ```base```: ```exchange.IO("base", kind, url)``` switches the address of a service, where ```kind``` is ```gamma``` (market information and lists), ```data``` (positions and market trades), ```relayer``` (redeem, merge, split) or ```clob``` (the CLOB address, as in the one-argument form). The one-argument form accepts only addresses starting with ```http://``` or ```https://```; anything else fails. Switching addresses does not change the WebSocket push addresses; to send both trading and push over a Polymarket private connection, fill in the ```Gateway``` option.
 - ```gamma```: ```exchange.IO("gamma", "/markets/slug/will-btc-100k")```; the address follows ```exchange.IO("base", "gamma", url)```. The command name may also be a full service address with the path as the second argument, e.g. ```exchange.IO("https://gamma-api.polymarket.com", "/markets/slug/will-btc-100k")```.
 
 For the common command ```currency``` see `exchange.IO`.
